@@ -4,6 +4,7 @@ import { Banknote, RotateCcw, ShieldCheck, Truck } from "lucide-react";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { ProductRail } from "@/components/storefront/ProductRail";
 import { HeroCarousel } from "@/components/storefront/HeroCarousel";
+import { TestimonialCarousel } from "@/components/storefront/TestimonialCarousel";
 import { heroImageSrc } from "@/features/content/hero";
 import { fillTemplate, gateFallbackClaims } from "@/features/content/site-content";
 import { categoryTree, listProducts } from "@/server/catalog/queries";
@@ -14,7 +15,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { PRODUCT_GRID } from "@/features/catalog/types";
 import { formatMoney } from "@/lib/money";
 import { absoluteUrl, jsonLd } from "@/lib/seo";
-import { cardCls, containerWide, sectionCls, sectionHeadingCls } from "@/components/storefront/recipes";
+import { containerWide, sectionCls, sectionHeadingCls } from "@/components/storefront/recipes";
 import { requireStaff } from "@/server/auth/session";
 import { publicLink } from "@/lib/admin-link";
 export const dynamic = "force-dynamic";
@@ -151,13 +152,16 @@ export default async function HomePage() {
 
       {trust.length > 0 && (
       <section aria-label="Why shop with us"
-        className={`mt-4 grid grid-cols-2 border-y border-border md:mt-6 ${trust.length === 1 ? "grid-cols-1 md:grid-cols-1" : trust.length === 2 ? "md:mx-auto md:max-w-3xl md:grid-cols-2" : trust.length === 3 ? "md:grid-cols-3" : "md:grid-cols-4"}`}>
+        className={trust.length === 1
+          // One item: compact centred pill, never a stretched full-width bar.
+          ? "mx-auto mt-4 flex w-fit max-w-full items-center justify-center rounded-full border border-border bg-surface/60 px-5 py-2.5 md:mt-6"
+          : `mt-4 grid grid-cols-2 border-y border-border md:mt-6 ${trust.length === 2 ? "md:mx-auto md:max-w-3xl md:grid-cols-2" : trust.length === 3 ? "md:grid-cols-3" : "md:grid-cols-4"}`}>
         {trust.map(({ Icon, title, body }, i) => (
-          <div key={title} className={`flex items-start gap-2.5 px-3 py-3.5 sm:px-4 md:justify-center ${i % 2 === 1 && trust.length > 1 ? "border-l border-border" : ""} ${i >= 2 ? "border-t border-border md:border-t-0" : ""} ${i > 0 ? "md:border-l md:border-border" : ""} ${trust.length === 3 && i === 2 ? "col-span-2 md:col-span-1" : ""} ${trust.length === 1 ? "justify-center text-center md:py-4" : ""}`}>
-            <Icon size={18} aria-hidden className="mt-0.5 shrink-0 text-muted-foreground" />
+          <div key={title} className={`flex gap-2.5 ${trust.length === 1 ? "items-center text-center" : "items-start px-3 py-3.5 sm:px-4 md:justify-center"} ${i % 2 === 1 && trust.length > 1 ? "border-l border-border" : ""} ${i >= 2 ? "border-t border-border md:border-t-0" : ""} ${i > 0 ? "md:border-l md:border-border" : ""} ${trust.length === 3 && i === 2 ? "col-span-2 md:col-span-1" : ""}}`}>
+            <Icon size={18} aria-hidden className={`${trust.length === 1 ? "" : "mt-0.5"} shrink-0 text-muted-foreground`} />
             <span className="min-w-0">
-              <span className="block break-words text-sm font-semibold leading-snug">{title}</span>
-              {body ? <span className="mt-0.5 block break-words text-[13px] leading-snug tabular-nums text-muted-foreground">{body}</span> : null}
+              <span className={`${trust.length === 1 ? "inline" : "block"} break-words text-sm font-semibold leading-snug`}>{title}</span>
+              {body ? <span className={`${trust.length === 1 ? "ml-1.5 inline" : "mt-0.5 block"} break-words text-[13px] leading-snug tabular-nums text-muted-foreground`}>{body}</span> : null}
             </span>
           </div>
         ))}
@@ -169,7 +173,7 @@ export default async function HomePage() {
           <SectionHeading title={c.homeCategoriesTitle} href="/categories" viewAllLabel={c.homeViewAllLabel} />
           <div className={roots.length <= 2
             ? `-mx-2.5 mt-3 grid gap-1.5 sm:mx-0 sm:mt-4 sm:gap-4 ${roots.length === 1 ? "max-w-md grid-cols-1" : "grid-cols-2 lg:max-w-3xl"}`
-            : "-mx-4 mt-3 flex snap-x snap-proximity [touch-action:pan-x_pan-y] gap-1.5 overflow-x-auto scroll-smooth overscroll-x-contain px-1.5 pb-1 [scrollbar-width:none] sm:-mx-6 sm:mt-4 sm:gap-3 sm:px-6 lg:-mx-8 lg:px-8 [&::-webkit-scrollbar]:hidden"}>
+            : "-mx-4 mt-3 flex snap-x snap-proximity [touch-action:pan-x_pan-y] gap-1.5 overflow-x-auto scroll-smooth overscroll-x-contain px-1.5 pb-1 [scrollbar-width:none] sm:-mx-6 sm:mt-4 sm:gap-3 sm:px-6 lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden"}>
             {roots.map((c) => (
               <Link key={c.id} href={`/shop?category=${c.slug}`}
                 className={`group relative aspect-square overflow-hidden rounded-md bg-surface sm:aspect-[4/5] sm:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${roots.length > 2 ? "w-[31%] shrink-0 snap-start sm:w-[23.5%] lg:w-[15.8%]" : ""}`}>
@@ -247,15 +251,7 @@ export default async function HomePage() {
       {testimonials.length > 0 && (
         <section className="mt-10 md:mt-14">
           {c.homeTestimonialsTitle ? <h2 className="text-lg leading-tight sm:text-xl">{c.homeTestimonialsTitle}</h2> : null}
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:gap-4">
-            {testimonials.map((t) => (
-              <figure key={t.id} className={`${cardCls} flex flex-col lg:p-5`}>
-                <p className="text-sm text-accent"><span aria-hidden>★★★★★</span><span className="sr-only">Rated 5 out of 5 stars</span></p>
-                <blockquote className="mt-2 text-sm leading-relaxed lg:text-[15px]">{t.body}</blockquote>
-                <figcaption className="mt-auto pt-3 text-sm font-semibold">{t.title}</figcaption>
-              </figure>
-            ))}
-          </div>
+          <TestimonialCarousel items={testimonials} />
         </section>
       )}
     </div>

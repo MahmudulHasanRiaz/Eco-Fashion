@@ -3,7 +3,7 @@ import { formatDhakaDate } from "@/lib/date";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  Bell, ChevronRight, CircleHelp, Heart, LayoutDashboard, LockKeyhole,
+  ArrowLeft, Bell, ChevronRight, CircleHelp, Heart, LayoutDashboard, LockKeyhole,
   LogOut, MapPin, Package, Pencil, Plus, RotateCcw, ShieldCheck,
   ShoppingBag, Star, Trash2, Truck, UserRound,
 } from "lucide-react";
@@ -48,19 +48,25 @@ const toneCls: Record<StatusTone, string> = {
   danger: "bg-danger-surface text-danger",
 };
 
-function Section({ id, title, action, children }: {
-  id: string; title: string; action?: React.ReactNode; children: React.ReactNode;
+function Section({ id, title, action, hideTitle, children }: {
+  id: string; title: string; action?: React.ReactNode; hideTitle?: boolean; children: React.ReactNode;
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24">
-      <div className="mb-2.5 flex min-h-11 items-center justify-between gap-3">
-        <h2 id={`${id}-title`} className="text-base font-bold tracking-tight sm:text-lg">{title}</h2>
+      <div className={`mb-2.5 flex min-h-11 items-center justify-between gap-3 ${hideTitle && !action ? "hidden" : ""}`}>
+        <h2 id={`${id}-title`} className={`text-base font-bold tracking-tight sm:text-lg ${hideTitle ? "sr-only" : ""}`}>{title}</h2>
         {action}
       </div>
       {children}
     </section>
   );
 }
+
+export type AccountView = "overview" | "orders" | "addresses" | "profile" | "security" | "preferences" | "help";
+const VIEW_TITLES: Record<AccountView, string> = {
+  overview: "My account", orders: "Orders", addresses: "Saved addresses",
+  profile: "Profile", security: "Security", preferences: "Preferences", help: "Help",
+};
 
 function CompactEmpty({ title, body, href, label, onAction }: {
   title: string; body: string; href?: string; label: string; onAction?: () => void;
@@ -96,7 +102,7 @@ function Toggle({ label, hint, checked, onChange }: {
   );
 }
 
-export function AccountPanel({ isAdmin = false }: { isAdmin?: boolean }) {
+export function AccountPanel({ isAdmin = false, view = "overview" }: { isAdmin?: boolean; view?: AccountView }) {
   const { currencySymbol, wishlist, count: bagCount, add } = useCart();
   const toast = useToast();
   const { data: session, isPending } = authClient.useSession();
@@ -114,7 +120,6 @@ export function AccountPanel({ isAdmin = false }: { isAdmin?: boolean }) {
   const [orders, setOrders] = useState<OrderRow[] | null>(null);
   const [ordersError, setOrdersError] = useState(false);
   const [ordersRetry, setOrdersRetry] = useState(0);
-  const [showAllOrders, setShowAllOrders] = useState(false);
   const [reorderNote, setReorderNote] = useState<Record<string, string>>({});
 
   const [addressList, setAddressList] = useState<AddressRow[] | null>(null);
@@ -341,7 +346,7 @@ export function AccountPanel({ isAdmin = false }: { isAdmin?: boolean }) {
   }
 
   if (isPending) return (
-    <div role="status" aria-label="Loading account" className="mx-auto max-w-5xl xl:max-w-6xl py-6">
+    <div role="status" aria-label="Loading account" className="w-full py-6">
       <Skeleton className="h-24 rounded-lg" />
       <div className="mt-4 grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <Skeleton className="hidden h-72 rounded-lg lg:block" />
@@ -417,24 +422,35 @@ export function AccountPanel({ isAdmin = false }: { isAdmin?: boolean }) {
     </div>
   );
 
-  const menu: { href: string; icon: typeof Package; label: string; meta?: string }[] = [
-    { href: "#orders", icon: Package, label: "Orders",
+  const menu: { href: string; icon: typeof Package; label: string; meta?: string; view?: AccountView }[] = [
+    { href: "/account", icon: UserRound, label: "Overview", view: "overview" },
+    { href: "/account/orders", icon: Package, label: "Orders", view: "orders",
       meta: orders === null ? undefined : activeOrders ? `${activeOrders} active` : `${orders.length}` },
-    { href: "#addresses", icon: MapPin, label: "Addresses",
+    { href: "/account/addresses", view: "addresses", icon: MapPin, label: "Addresses",
       meta: addressList === null ? undefined : `${addressList.length}` },
     { href: "/wishlist", icon: Heart, label: "Wishlist", meta: `${wishlist.length}` },
     { href: "/cart", icon: ShoppingBag, label: "My bag", meta: bagCount ? `${bagCount}` : undefined },
-    { href: "#profile", icon: UserRound, label: "Profile" },
-    { href: "#security", icon: LockKeyhole, label: "Security" },
-    { href: "#preferences", icon: Bell, label: "Preferences" },
-    { href: "#help", icon: CircleHelp, label: "Help" },
+    { href: "/account/profile", icon: Pencil, label: "Profile", view: "profile" },
+    { href: "/account/security", view: "security", icon: LockKeyhole, label: "Security" },
+    { href: "/account/preferences", view: "preferences", icon: Bell, label: "Preferences" },
+    { href: "/account/help", view: "help", icon: CircleHelp, label: "Help" },
     ...(staff ? [{ href: "/admin", icon: LayoutDashboard, label: "Admin dashboard" }] : []),
   ];
-  const visibleOrders = showAllOrders ? (orders ?? []) : (orders ?? []).slice(0, 5);
+  const visibleOrders = view === "overview" ? (orders ?? []).slice(0, 3) : (orders ?? []);
 
   return (
-    <div className="mx-auto max-w-5xl xl:max-w-6xl py-5 sm:py-8">
-      {/* Compact profile header */}
+    <div className="w-full py-5 sm:py-8">
+      {view !== "overview" ? (
+        <div className="flex items-center gap-2">
+          <Link href="/account" aria-label="Back to account overview"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-md hover:bg-surface focus-visible:outline-2 focus-visible:outline-ring">
+            <ArrowLeft size={19} aria-hidden />
+          </Link>
+          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{VIEW_TITLES[view]}</h1>
+        </div>
+      ) : null}
+      {/* Compact profile header — overview only */}
+      {view === "overview" ? (
       <header className={`${cardCls} flex min-w-0 items-center gap-3 sm:gap-4`}>
         {user.image ? (
           <img src={user.image} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover sm:h-16 sm:w-16" />
@@ -464,20 +480,21 @@ export function AccountPanel({ isAdmin = false }: { isAdmin?: boolean }) {
             ) : null}
           </p>
         </div>
-        <Link href="#profile" className={buttonClasses("outline", "hidden shrink-0 sm:inline-flex")}>
+        <Link href="/account/profile" className={buttonClasses("outline", "hidden shrink-0 sm:inline-flex")}>
           <Pencil size={15} aria-hidden /> Edit profile
         </Link>
       </header>
-      {notice ? <p role="status" className={alertCls("success", "mt-4 font-medium")}>{notice}</p> : null}
+      ) : null}
+      {notice && view === "overview" ? <p role="status" className={alertCls("success", "mt-4 font-medium")}>{notice}</p> : null}
 
       <div className="mt-5 grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
         {/* Menu: list pattern on mobile, sticky rail on desktop */}
-        <nav aria-label="Account" className="lg:sticky lg:top-20">
+        <nav aria-label="Account" className={`lg:sticky lg:top-20 ${view === "overview" ? "" : "hidden lg:block"}`}>
           <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface-raised lg:divide-y-0 lg:border-0 lg:bg-transparent lg:p-0">
-            {menu.map(({ href, icon: Icon, label, meta }) => (
+            {menu.map(({ href, icon: Icon, label, meta, view: itemView }) => (
               <li key={href + label}>
-                <Link href={href}
-                  className="flex min-h-11 items-center gap-3 px-3.5 py-2.5 text-sm font-medium transition-colors duration-(--motion-fast) hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring lg:rounded-md lg:px-3">
+                <Link href={href} aria-current={itemView === view ? "page" : undefined}
+                  className={`flex min-h-11 items-center gap-3 px-3.5 py-2.5 text-sm font-medium transition-colors duration-(--motion-fast) hover:bg-surface focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring lg:rounded-md lg:px-3 ${itemView === view ? "bg-surface font-semibold lg:bg-surface" : ""}`}>
                   <Icon size={18} aria-hidden className="shrink-0 text-muted-foreground" />
                   <span className="min-w-0 flex-1 truncate">{label}</span>
                   {meta ? <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{meta}</span> : null}
@@ -493,8 +510,9 @@ export function AccountPanel({ isAdmin = false }: { isAdmin?: boolean }) {
         </nav>
 
         <div className="min-w-0 space-y-8">
-          {/* Orders */}
-          <Section id="orders" title="Orders"
+          {/* Orders: overview preview (latest 3) + full list on its page */}
+          {(view === "overview" || view === "orders") ? (
+          <Section id="orders" title={view === "overview" ? "Recent orders" : "Orders"} hideTitle={view === "orders"}
             action={<Link href="/orders" className="inline-flex min-h-11 items-center text-sm font-semibold underline">Track guest order</Link>}>
             {ordersError ? (
               <div role="alert" className={alertCls("danger")}>
@@ -588,18 +606,32 @@ export function AccountPanel({ isAdmin = false }: { isAdmin?: boolean }) {
                     );
                   })}
                 </ul>
-                {orders.length > 5 ? (
-                  <button onClick={() => setShowAllOrders((v) => !v)}
-                    className={buttonClasses("outline", "mt-3 w-full sm:w-auto")}>
-                    {showAllOrders ? "Show fewer orders" : `Show all ${orders.length} orders`}
-                  </button>
+                {view === "overview" && orders.length > 3 ? (
+                  <Link href="/account/orders" className={buttonClasses("outline", "mt-3 w-full sm:w-auto")}>
+                    View all {orders.length} orders
+                  </Link>
                 ) : null}
               </>
             )}
           </Section>
+          ) : null}
 
+          {view === "overview" && addressList?.length ? (
+            <Section id="default-address" title="Default address">
+              {(() => { const a = (addressList.find((x) => x.isDefault) ?? addressList[0])!; return (
+                <Link href="/account/addresses" className={`${cardCls} flex min-h-11 items-center gap-3 !py-3.5 transition-colors duration-(--motion-fast) hover:bg-surface focus-visible:outline-2 focus-visible:outline-ring`}>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-surface"><MapPin size={18} aria-hidden /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold">{a.label} · {a.name}</span>
+                    <span className="block truncate text-xs text-muted-foreground">{a.addressLine}{a.thana ? `, ${a.thana}` : ""}, {a.district}</span>
+                  </span>
+                  <ChevronRight size={17} aria-hidden className="shrink-0 text-muted-foreground" />
+                </Link> ); })()}
+            </Section>
+          ) : null}
           {/* Addresses */}
-          <Section id="addresses" title="Saved addresses"
+          {view === "addresses" ? (
+          <Section id="addresses" title="Saved addresses" hideTitle
             action={!showAddressForm && addressList?.length ? (
               <button onClick={startAddAddress} className={buttonClasses("outline", "!h-10 px-4")}>
                 <Plus size={15} aria-hidden /> Add address
@@ -720,8 +752,10 @@ export function AccountPanel({ isAdmin = false }: { isAdmin?: boolean }) {
               </form>
             ) : null}
           </Section>
+          ) : null}
 
-          {/* Wishlist strip */}
+          {/* Wishlist strip — overview only */}
+          {view === "overview" ? (
           <Section id="wishlist" title="Wishlist">
             <Link href="/wishlist"
               className={`${cardCls} flex min-h-11 items-center gap-3 !py-3.5 transition-colors duration-(--motion-fast) hover:bg-surface focus-visible:outline-2 focus-visible:outline-ring`}>
@@ -739,9 +773,11 @@ export function AccountPanel({ isAdmin = false }: { isAdmin?: boolean }) {
               <ChevronRight size={17} aria-hidden className="shrink-0 text-muted-foreground" />
             </Link>
           </Section>
+          ) : null}
 
           {/* Profile */}
-          <Section id="profile" title="Profile">
+          {view === "profile" ? (
+          <Section id="profile" title="Profile" hideTitle>
             <form onSubmit={saveProfile} className={`${cardCls} grid gap-4`}>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -774,9 +810,11 @@ export function AccountPanel({ isAdmin = false }: { isAdmin?: boolean }) {
               </button>
             </form>
           </Section>
+          ) : null}
 
           {/* Security */}
-          <Section id="security" title="Security">
+          {view === "security" ? (
+          <Section id="security" title="Security" hideTitle>
             <div className={`${cardCls} grid gap-5`}>
               <form onSubmit={changePassword} className="grid gap-4">
                 <h3 className="text-sm font-bold">Change password</h3>
@@ -815,9 +853,11 @@ export function AccountPanel({ isAdmin = false }: { isAdmin?: boolean }) {
               ) : null}
             </div>
           </Section>
+          ) : null}
 
           {/* Preferences */}
-          <Section id="preferences" title="Preferences">
+          {view === "preferences" ? (
+          <Section id="preferences" title="Preferences" hideTitle>
             <div className={`${cardCls} !py-2 sm:!py-3`}>
               <Toggle label="Order updates" hint="Delivery and status news for your orders"
                 checked={prefs.orderUpdates}
@@ -838,9 +878,11 @@ export function AccountPanel({ isAdmin = false }: { isAdmin?: boolean }) {
               </div>
             </div>
           </Section>
+          ) : null}
 
           {/* Help */}
-          <Section id="help" title="Help">
+          {view === "help" ? (
+          <Section id="help" title="Help" hideTitle>
             <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface-raised">
               {[
                 { href: "/orders", label: "Track an order", hint: "With your order number and phone" },
@@ -865,6 +907,7 @@ export function AccountPanel({ isAdmin = false }: { isAdmin?: boolean }) {
               <LogOut size={16} aria-hidden /> Sign out
             </button>
           </Section>
+          ) : null}
         </div>
       </div>
     </div>

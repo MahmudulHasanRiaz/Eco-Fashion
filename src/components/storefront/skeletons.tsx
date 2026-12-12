@@ -117,7 +117,7 @@ export function ProductPageSkeleton() {
   return (
     <div role="status" aria-label="Loading product" className={`${containerWide} py-4 sm:py-6`}>
       <Skeleton className="mb-3 h-8 w-56" />
-      <div className="grid gap-5 md:grid-cols-2 md:gap-8 mx-auto w-full max-w-6xl lg:grid-cols-[minmax(0,36rem)_minmax(0,30rem)] lg:justify-center lg:gap-12">
+      <div className="grid gap-5 md:grid-cols-2 md:gap-8 w-full lg:grid-cols-[minmax(0,38rem)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] xl:gap-16">
         <div className="min-w-0">
           <Skeleton className="product-image -mx-4 w-[calc(100%+2rem)] rounded-none sm:mx-0 sm:w-full sm:rounded-lg" />
           <div className="mt-3 hidden gap-2 sm:flex">
@@ -178,7 +178,7 @@ export function CartPageSkeleton() {
   return (
     <div role="status" aria-label="Loading bag" className={`${containerWide} py-4 sm:py-6`}>
       <Skeleton className="h-9 w-32" />
-      <div className="mt-6 grid items-start gap-6 mx-auto w-full max-w-6xl lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
+      <div className="mt-6 grid items-start gap-6 w-full lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
         <CartRows count={3} />
         <Skeleton className="h-80 rounded-lg" />
       </div>
@@ -204,7 +204,7 @@ export function CheckoutPageSkeleton() {
     <div role="status" aria-label="Loading checkout" className={`${containerWide} py-4 sm:py-6`}>
       <Skeleton className="h-7 w-32" />
       <Skeleton className="mb-4 mt-1 h-4 w-64 max-w-full" />
-      <div className="grid items-start gap-5 mx-auto w-full max-w-6xl lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
+      <div className="grid items-start gap-5 w-full lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
         <div className="space-y-5">
           <Skeleton className="h-11 w-full rounded-md lg:hidden" />
           <div><Skeleton className="mb-2.5 h-6 w-32" /><FormFields count={2} /></div>

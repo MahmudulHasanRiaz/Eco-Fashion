@@ -28,6 +28,18 @@ const policyLinkCls =
   "-mx-1.5 flex min-h-10 min-w-0 items-center break-words rounded-md px-1.5 py-0.5 leading-snug text-muted-foreground transition-colors duration-(--motion-fast) hover:text-brand hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring lg:min-h-9";
 const trustCls = "flex min-h-10 min-w-0 items-center gap-1.5 leading-snug";
 
+function SocialIcon({ name }: { name: string }) {
+  const common = "h-[17px] w-[17px]";
+  if (name === "facebook") return (
+    <svg aria-hidden viewBox="0 0 24 24" className={common} fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5Z"/></svg>);
+  if (name === "instagram") return (
+    <svg aria-hidden viewBox="0 0 24 24" className={common} fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>);
+  if (name === "youtube") return (
+    <svg aria-hidden viewBox="0 0 24 24" className={common} fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.3 5 12 5 12 5s-6.3 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8c1.5.4 7.8.4 7.8.4s6.3 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15.2V8.8L15.5 12 10 15.2Z"/></svg>);
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className={common} fill="currentColor"><path d="M16.6 3c.4 2 1.7 3.4 3.9 3.6v3c-1.5 0-2.8-.5-3.9-1.3v6.2c0 3.4-2.4 5.5-5.4 5.5A5.2 5.2 0 0 1 6 14.8c0-3 2.4-5.3 5.6-5.1v3.1c-1.4-.3-2.6.6-2.6 2 0 1.2 1 2.1 2.2 2.1 1.3 0 2.3-1 2.3-2.6V3h3.1Z"/></svg>);
+}
+
 async function enabledGatewayNames(): Promise<string[]> {
   try {
     const { getDb, isDbConfigured } = await import("@/server/db");
@@ -50,10 +62,10 @@ export async function Footer() {
   const roots = categories.filter((c) => !c.parentId && c.count > 0).slice(0, 3);
   const otherPages = pages.filter((p) => !LEGAL_SLUGS.has(p.slug)).slice(0, 2);
   const socials = [
-    { label: "Facebook", href: config.social.facebook },
-    { label: "Instagram", href: config.social.instagram },
-    { label: "TikTok", href: config.social.tiktok },
-    { label: "YouTube", href: config.social.youtube },
+    { label: "Facebook", href: config.social.facebook, Icon: "facebook" },
+    { label: "Instagram", href: config.social.instagram, Icon: "instagram" },
+    { label: "TikTok", href: config.social.tiktok, Icon: "tiktok" },
+    { label: "YouTube", href: config.social.youtube, Icon: "youtube" },
   ].filter((s) => s.href);
   const year = new Date().getFullYear();
   const c = config.content; // admin-editable copy; empty hides the element
@@ -125,13 +137,32 @@ export async function Footer() {
               {socials.map((s) => (
                 <li key={s.label}>
                   <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${config.storeName} on ${s.label}`}
-                    className="inline-flex min-h-10 items-center rounded-md border border-border bg-background px-2.5 text-[13px] lg:min-h-10 lg:px-3 font-semibold text-foreground transition-colors duration-(--motion-fast) hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-ring">
-                    {s.label}
+                    className="grid h-10 w-10 place-items-center rounded-md border border-border bg-background text-foreground transition-colors duration-(--motion-fast) hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-ring">
+                    <SocialIcon name={s.Icon} />
                   </a>
                 </li>
               ))}
             </ul>
           )}
+          {(config.trust.delivery || (config.trust.exchange && c.footerExchangeLabel)) ? (
+            <ul className="mt-3 space-y-1 text-[13px] text-muted-foreground lg:text-sm">
+              {config.trust.delivery && (lowestFreeThreshold(config.shipping) > 0 ? c.footerFreeDeliveryLabel : c.footerDeliveryLabel) ? (
+                <li className="flex min-h-9 items-center gap-2">
+                  <Truck size={15} aria-hidden className="shrink-0" />
+                  {lowestFreeThreshold(config.shipping) > 0
+                    ? fillTemplate(c.footerFreeDeliveryLabel, { amount: formatMoney(lowestFreeThreshold(config.shipping), config.currency.symbol) })
+                    : c.footerDeliveryLabel}
+                </li>
+              ) : null}
+              {config.trust.exchange && c.footerExchangeLabel ? (
+                <li>
+                  <Link href="/pages/returns-and-refunds" className="-mx-1.5 flex min-h-9 items-center gap-2 rounded-md px-1.5 transition-colors duration-(--motion-fast) hover:text-brand hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring">
+                    <RotateCcw size={15} aria-hidden className="shrink-0" /> {c.footerExchangeLabel}
+                  </Link>
+                </li>
+              ) : null}
+            </ul>
+          ) : null}
         </div>
 
         <nav aria-label="Shop" className="min-w-0">
@@ -175,33 +206,17 @@ export async function Footer() {
       </div>
 
       <div className="border-t border-border">
-        <div className={`${containerWide} flex flex-col items-center gap-1 py-2.5 text-xs text-muted-foreground md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-x-6`}>
+        <div className={`${containerWide} flex flex-col items-center gap-1 py-2.5 text-xs text-muted-foreground md:grid md:grid-cols-3 md:items-center md:gap-x-6`}>
           {/* One tidy trust/payment row that wraps cleanly at any
               gateway count/name length — never a ragged 2-col grid. */}
-          <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-0.5 text-center tabular-nums md:justify-start md:gap-x-5 md:text-left">
+          <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-0.5 text-center tabular-nums md:order-2">
             {(config.codEnabled || gateways.length > 0) ? (
               <li className={`${trustCls} whitespace-nowrap`}><Banknote size={14} aria-hidden className="shrink-0" />
                 Pay with {[config.codEnabled ? "COD" : null, ...gateways.slice(0, 4)].filter(Boolean).join(", ")}{gateways.length > 4 ? ` +${gateways.length - 4} more` : ""}
               </li>
             ) : null}
-            {config.trust.delivery && (lowestFreeThreshold(config.shipping) > 0 ? c.footerFreeDeliveryLabel : c.footerDeliveryLabel) ? (
-              <li className={trustCls}>
-                <Truck size={14} aria-hidden className="shrink-0" />
-                {lowestFreeThreshold(config.shipping) > 0
-                  ? fillTemplate(c.footerFreeDeliveryLabel, { amount: formatMoney(lowestFreeThreshold(config.shipping), config.currency.symbol) })
-                  : c.footerDeliveryLabel}
-              </li>
-            ) : null}
-            {config.trust.exchange && c.footerExchangeLabel ? (
-              <li className="min-w-0">
-                <Link href="/pages/returns-and-refunds"
-                  className={`${trustCls} -mx-1.5 rounded-md px-1.5 transition-colors duration-(--motion-fast) hover:text-brand hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring`}>
-                  <RotateCcw size={14} aria-hidden className="shrink-0" /> {c.footerExchangeLabel}
-                </Link>
-              </li>
-            ) : null}
           </ul>
-          <p className="w-full text-center leading-snug md:w-auto md:whitespace-nowrap">
+          <p className="w-full text-center leading-snug md:order-1 md:w-auto md:text-left">
             {c.footerCopyright
               ? fillTemplate(c.footerCopyright, { year, store: config.storeName })
                   // Older saved copy: "© 2026 Store. All rights reserved."
@@ -209,7 +224,8 @@ export async function Footer() {
                   .replace(/\.\s+All rights reserved\.?$/i, ", all rights reserved")
                   .replace(/\.$/, "")
               : null}
-            {c.footerCopyright ? " · " : null}
+          </p>
+          <p className="text-center leading-snug md:order-3 md:text-right">
             Built with <a href="https://ecomate.bd" target="_blank" rel="noreferrer" className="font-semibold hover:text-brand hover:underline hover:underline-offset-4">EcoMate</a>
           </p>
         </div>

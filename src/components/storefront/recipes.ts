@@ -10,7 +10,8 @@
 
 /** Container scale. One left edge per tier, same gutters everywhere
  *  (header/footer included): 16px mobile, 24px sm, 32px lg. */
-export const containerWide = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 2xl:max-w-[90rem]";
+export const containerWide =
+  "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 xl:max-w-[86rem] 2xl:max-w-[100rem]";
 /** Reading pages (contact, CMS/legal). */
 export const containerContent = "mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8";
 /** Single-column transactional pages (order detail). Cart and checkout

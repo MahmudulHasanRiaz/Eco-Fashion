@@ -596,7 +596,7 @@ export function CheckoutForm({
       ref={formRef}
       onSubmit={submit}
       noValidate
-      className="mx-auto grid w-full max-w-6xl items-start gap-4 pb-20 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10 lg:pb-0"
+      className="grid w-full items-start gap-4 pb-20 sm:gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10 lg:pb-0"
     >
       <div className="space-y-4 sm:space-y-5">
         {/* Compact expandable summary — visible, one tap to inspect. */}

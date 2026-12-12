@@ -282,8 +282,8 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
     "flex min-h-11 cursor-pointer list-none items-center justify-between py-2 font-semibold [&::-webkit-details-marker]:hidden";
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-5 pb-24 md:grid-cols-2 md:gap-8 md:pb-0 lg:grid-cols-[minmax(0,36rem)_minmax(0,30rem)] lg:justify-center lg:gap-12">
-      <div className="min-w-0 self-start lg:sticky lg:top-20">
+    <div className="grid w-full gap-5 pb-24 md:grid-cols-2 md:gap-8 md:pb-0 lg:grid-cols-[minmax(0,38rem)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] xl:gap-16">
+      <div className="min-w-0 self-start lg:sticky lg:top-24">
         <div className="relative">
           <div
             ref={galleryRef}
@@ -370,13 +370,13 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
         ) : null}
       </div>
 
-      <div>
+      <div className="min-w-0 lg:max-w-[34rem]">
         {product.brand ? (
           <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             {product.brand}
           </p>
         ) : null}
-        <h1 className="mt-1 text-xl font-bold leading-snug [overflow-wrap:anywhere] sm:text-2xl">
+        <h1 className="mt-1 text-xl font-bold leading-snug [overflow-wrap:anywhere] sm:text-2xl lg:text-[1.75rem]">
           {product.name}
         </h1>
         {info.reviewCount ? (
@@ -400,7 +400,7 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
           </p>
         ) : null}
         <p className="mt-2.5 flex flex-wrap items-baseline gap-2 tabular-nums">
-          <span className="text-2xl font-bold">{priceLabel}</span>
+          <span className="text-2xl font-bold lg:text-3xl">{priceLabel}</span>
           {variant?.compareAtPrice ? (
             <span className="text-muted-foreground line-through">
               {formatMoney(variant.compareAtPrice, currencySymbol)}

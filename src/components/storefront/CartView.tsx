@@ -59,7 +59,7 @@ export function CartView({
     );
   }
   return (
-    <div className="mx-auto mt-4 grid w-full max-w-6xl items-start gap-5 pb-24 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10 lg:pb-0">
+    <div className="mt-4 grid w-full items-start gap-5 pb-24 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10 lg:pb-0">
       <div>
         {removed ? (
           <div
