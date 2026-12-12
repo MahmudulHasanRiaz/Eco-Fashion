@@ -111,15 +111,17 @@ export function ProductCard({ product, layout = "grid" }: { product: ProductSumm
           addedTimer.current = setTimeout(() => setAdded(false), 1600);
         }}
         className={`group/add ${overlay ? "absolute bottom-0.5 right-0.5 sm:bottom-1 sm:right-1" : "shrink-0"} grid h-10 w-10 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}>
-        {/* Minimal cute organic pebble (Boss reference): wider than tall,
-            flatter slanted top, left bulge, flatter bottom, rounded right.
-            SVG path for the exact shape; 38×30 visual inside 40px tap. */}
-        <span aria-hidden className={`relative grid h-[30px] w-[38px] place-items-center transition-transform duration-(--motion-fast) group-hover/add:scale-105 group-active/add:scale-95 motion-reduce:transform-none ${
+        {/* Boss-approved shape (preview cart-button-preview): small smooth
+            bent rounded square, lean baked into the SVG transform
+            (skew + tilt, no CSS rotation/wobble), ~30px visual inside
+            the preserved 40px tap target, plus ~10px. */}
+        <span aria-hidden className={`relative grid h-[29px] w-[30px] place-items-center transition-transform duration-(--motion-fast) group-hover/add:scale-105 group-active/add:scale-95 motion-reduce:transform-none ${
           added ? "text-brand-foreground" : "text-neutral-800 group-hover/add:text-brand-foreground"
         }`}>
-          <svg viewBox="0 0 38 30" className="absolute inset-0 h-full w-full -rotate-3 drop-shadow-[0_2px_6px_rgb(0_0_0/0.16)]" aria-hidden>
-            <path
-              d="M12 3.2C18 2.4 25 2.8 29.8 4.6C34.2 6.2 36.6 10 36.4 15C36.2 20.2 33 24.8 27.8 26.9C21.5 29 13 28.8 8.2 26.6C4 24.7 1.6 21 1.7 16.2C1.8 10.5 6.5 4.4 12 3.2Z"
+          <svg viewBox="0 0 30 29" className="absolute inset-0 h-full w-full drop-shadow-[0_2px_6px_rgb(0_0_0/0.16)]" aria-hidden>
+            <rect
+              x="1.25" y="0.75" width="27.5" height="27.5" rx="9.2"
+              transform="translate(15 14.5) rotate(-5) skewX(-11) translate(-15 -14.5)"
               strokeWidth="1"
               className={`stroke-black/10 transition-[fill] duration-(--motion-fast) dark:stroke-white/15 ${
                 added ? "fill-brand" : "fill-[#fff7ea] group-hover/add:fill-brand"
@@ -128,8 +130,8 @@ export function ProductCard({ product, layout = "grid" }: { product: ProductSumm
           </svg>
           <span className="relative">
             {added
-              ? <Check size={13} strokeWidth={1.8} aria-hidden />
-              : <Plus size={13} strokeWidth={1.5} aria-hidden />}
+              ? <Check size={10} strokeWidth={2} aria-hidden />
+              : <Plus size={10} strokeWidth={1.8} aria-hidden />}
           </span>
         </span>
         <span role="status" className="sr-only">{added ? "Added to bag" : ""}</span>
