@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Banknote,
-  Clock,
+  Check,
   Heart,
   RotateCcw,
+  Share2,
   ShoppingBag,
   Truck,
   X,
@@ -25,7 +26,7 @@ import {
   optionState,
   variantInStock,
 } from "@/features/catalog/variant-selection";
-import type { ShippingConfig } from "@/commerce/shipping";
+import { formatEta, type ShippingConfig } from "@/commerce/shipping";
 import { deliverySummaryLines, initialVariantChoice, priceRange } from "@/features/checkout/ux";
 import {
   colourImage,
@@ -100,7 +101,15 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
   const anyInStock = product.variants.some(variantInStock);
   const range = useMemo(() => priceRange(sortedVariants), [sortedVariants]);
   const maxQty = variant ? maxBuyQty(variant) : 1;
-  const off = variant ? discountPercent(variant.price, variant.compareAtPrice) : null;
+  // Compare/discount shows before a variant is chosen too, but only
+  // when every variant shares the same compare-at price (otherwise a
+  // single struck price would misrepresent the range).
+  const uniformCompare = (() => {
+    const values = [...new Set(sortedVariants.map((v) => v.compareAtPrice ?? 0))];
+    return values.length === 1 && values[0]! > 0 ? values[0]! : null;
+  })();
+  const compareAt = variant?.compareAtPrice ?? uniformCompare;
+  const off = discountPercent(variant?.price ?? range?.min ?? product.price, compareAt);
   const wished = wishlist.includes(product.id);
   const lowStock = inStock && variant && variant.stockQty > 0 && variant.stockQty <= 5;
   // Smart variant images. With colour variants and a colour chosen, the
@@ -109,21 +118,18 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
   // Before a colour is chosen — and for no/single-colour products — the
   // full gallery shows, selected-variant photos first.
   const hasColourVariants = colours.length > 1;
-  const gallery = useMemo(
-    () =>
-      hasColourVariants && colour
-        ? variantGalleryImages(
-            product.imageMeta,
-            { variantId: variant?.id, variantExternalId: variant?.externalId, colour },
-            product.variants,
-          )
-        : orderVariantImages(
-            product.imageMeta,
-            { variantId: variant?.id, variantExternalId: variant?.externalId, colour },
-            product.variants,
-          ),
-    [product, variant, colour, hasColourVariants],
-  );
+  const gallery =
+    hasColourVariants && colour
+      ? variantGalleryImages(
+          product.imageMeta,
+          { variantId: variant?.id, variantExternalId: variant?.externalId, colour },
+          product.variants,
+        )
+      : orderVariantImages(
+          product.imageMeta,
+          { variantId: variant?.id, variantExternalId: variant?.externalId, colour },
+          product.variants,
+        );
   const selectColour = (c: string) => {
     setColour(c);
     setColourPrompt(false);
@@ -131,14 +137,11 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
   };
   // Eager-load each colour's first photo so switching colour never flashes
   // a blank frame; the rest stay lazy.
-  const eagerUrls = useMemo(() => {
-    const urls = new Set<string>(gallery[0] ? [gallery[0].url] : []);
-    for (const c of colours) {
-      const first = colourImage(product.imageMeta, c, product.variants);
-      if (first) urls.add(first.url);
-    }
-    return urls;
-  }, [gallery, colours, product]);
+  const eagerUrls = new Set<string>(gallery[0] ? [gallery[0].url] : []);
+  for (const c of colours) {
+    const first = colourImage(product.imageMeta, c, product.variants);
+    if (first) eagerUrls.add(first.url);
+  }
   const activeImage = gallery[Math.min(img, Math.max(0, gallery.length - 1))];
 
   const viewedRef = useRef("");
@@ -166,7 +169,11 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
   // Sticky bar must never cover the review submit / footer links: hide
   // it while the reviews section or footer is on screen.
   useEffect(() => {
-    const targets = [document.getElementById("reviews"), document.querySelector("footer")]
+    const targets = [
+      document.getElementById("reviews"),
+      document.getElementById("related"),
+      document.querySelector("footer"),
+    ]
       .filter((el): el is HTMLElement => Boolean(el));
     if (!targets.length) return;
     const seen = new Map<Element, boolean>();
@@ -271,114 +278,326 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
     format: (poisha) => formatMoney(poisha, currencySymbol),
     content,
   });
+  // Buy-box trust: at most 3 compact lines — one delivery SUMMARY line
+  // (charge range + ETA range from settings), COD only while enabled,
+  // exchange only while configured. Full per-area detail lives once, in
+  // the Delivery block below the fold; claims never hardcode.
+  const codLine = info.codEnabled ? content.codLine.trim() : "";
+  const deliveryDetailLines = deliveryLines.filter((l) => l !== codLine);
+  const deliverySummary = (() => {
+    const ship = info.shipping;
+    if (!ship) return deliveryDetailLines[0] ?? "";
+    const charges =
+      ship.mode === "options" && ship.options.length
+        ? ship.options.map((o) => o.charge)
+        : [ship.defaultCharge, ...Object.values(ship.districtCharges)];
+    const etas =
+      ship.mode === "options" && ship.options.length
+        ? ship.options.map((o) => o.eta ?? ship.defaultEta)
+        : [ship.defaultEta, ...Object.values(ship.districtEtas)];
+    const lo = Math.min(...charges);
+    const hi = Math.max(...charges);
+    const charge =
+      hi === 0
+        ? "Free delivery"
+        : lo === hi
+          ? `Delivery ${formatMoney(lo, currencySymbol)}`
+          : `Delivery ${formatMoney(lo, currencySymbol)}–${formatMoney(hi, currencySymbol)}`;
+    const eta = formatEta({
+      min: Math.min(...etas.map((e) => e.min)),
+      max: Math.max(...etas.map((e) => e.max)),
+      unit: etas[0]?.unit ?? "days",
+    });
+    return `${charge} · ${eta}`;
+  })();
+  const trustLines = [
+    ...(deliverySummary ? [{ icon: Truck, text: deliverySummary }] : []),
+    ...(codLine ? [{ icon: Banknote, text: codLine }] : []),
+    ...(content.pdpExchangeLine.trim()
+      ? [{ icon: RotateCcw, text: content.pdpExchangeLine.trim() }]
+      : []),
+  ].slice(0, 3);
   const sizeCls = (selected: boolean, state: string) =>
-    `min-h-11 min-w-11 rounded-md border px-3 py-2 text-sm font-medium [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+    `min-h-11 min-w-11 rounded-[4px] border px-3 py-2 text-sm font-medium [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
       selected
         ? "border-brand bg-brand text-brand-foreground"
         : "border-border hover:border-border-strong"
     } ${state === "out-of-stock" ? "text-muted-foreground line-through opacity-60" : ""} disabled:cursor-not-allowed`;
-  const accordionCls = "border-t border-border";
-  const summaryCls =
-    "flex min-h-11 cursor-pointer list-none items-center justify-between py-2 font-semibold [&::-webkit-details-marker]:hidden";
+  const openZoom = (i: number) => {
+    setImg(i);
+    setZoomOpen(true);
+    setZoomed(false);
+  };
+  const galleryAlt = (image: (typeof gallery)[number] | null, i: number) =>
+    image?.alt ||
+    (image?.colour
+      ? `${product.name} — ${image.colour}`
+      : i === 0
+        ? product.name
+        : `${product.name} — image ${i + 1}`);
+  const galleryImages: ((typeof gallery)[number] | null)[] = gallery.length ? gallery : [null];
+  const [linkCopied, setLinkCopied] = useState(false);
+  // Share sits beside the title (never between accordions/sections):
+  // native share sheet where available, copy-link fallback elsewhere.
+  const shareProduct = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: product.name, url });
+        return;
+      } catch {
+        return; // user dismissed the sheet
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable: nothing sensible to fall back to */
+    }
+  };
+  const wishlistButton = (extra: string) => (
+    <button
+      aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
+      aria-pressed={wished}
+      onClick={() => toggleWishlist(product.id)}
+      className={`grid min-h-11 min-w-11 shrink-0 place-items-center rounded-[4px] border border-border hover:bg-surface focus-visible:outline-2 focus-visible:outline-ring ${extra}`}
+    >
+      <Heart size={16} className={wished ? "fill-accent text-accent" : ""} />
+    </button>
+  );
 
   return (
-    <div className="grid w-full gap-5 pb-24 md:grid-cols-2 md:gap-8 md:pb-0 lg:grid-cols-[minmax(0,38rem)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] xl:gap-16">
-      <div className="min-w-0 self-start lg:sticky lg:top-24">
-        <div className="relative">
-          <div
-            ref={galleryRef}
-            onScroll={(e) =>
-              setImg(
-                Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)),
-              )
-            }
-            className="-mx-4 flex snap-x snap-mandatory [touch-action:pan-x_pan-y] overflow-x-auto [scrollbar-width:none] sm:mx-0 sm:rounded-lg [&::-webkit-scrollbar]:hidden"
-            aria-label="Product images"
-          >
-            {(gallery.length ? gallery : [null]).map((image, i) => {
-              const src = image?.url ?? "";
-              return (
-              <div
+    <>
+    {/* Desktop geometry (audit 2026-12-13): 768-1023 gallery 52% /
+        info 48% (min 340), 1024-1279 54/46 (min 420), 1280-1535
+        56/44 (min 460), 1536+ gallery capped 820 at the left container
+        edge and info capped 560 at the RIGHT edge with breathing
+        space between — both edges always align with the header
+        container, no dead space, no wrap at any breakpoint. */}
+    <div className="grid w-full gap-5 md:grid-cols-[minmax(0,52fr)_minmax(340px,48fr)] md:gap-8 lg:grid-cols-[minmax(0,54fr)_minmax(420px,46fr)] lg:gap-10 xl:grid-cols-[minmax(0,56fr)_minmax(460px,44fr)] xl:gap-12 2xl:grid-cols-[minmax(0,820px)_minmax(460px,560px)] 2xl:justify-between">
+      <div className="min-w-0 w-full 2xl:max-w-[820px]">
+        {/* Mobile + tablet (<1024): swipe carousel + thumb row. */}
+        <div className="lg:hidden">
+          <div className="relative">
+            <div
+              ref={galleryRef}
+              onScroll={(e) =>
+                setImg(
+                  Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)),
+                )
+              }
+              className="-mx-4 flex snap-x snap-mandatory [touch-action:pan-x_pan-y] overflow-x-auto [scrollbar-width:none] sm:mx-0 sm:rounded-[4px] [&::-webkit-scrollbar]:hidden"
+              aria-label="Product images"
+            >
+              {galleryImages.map((image, i) => {
+                const src = image?.url ?? "";
+                return (
+                  <div
+                    key={image?.id ?? i}
+                    className="product-image relative w-full shrink-0 snap-center overflow-hidden bg-surface"
+                  >
+                    {src ? (
+                      <img
+                        src={src}
+                        srcSet={srcSetFor(src, [480, 640, 828, 1080, 1280, 1600])}
+                        sizes={PDP_SIZES}
+                        alt={galleryAlt(image, i)}
+                        fetchPriority={i === 0 ? "high" : undefined}
+                        loading={eagerUrls.has(src) ? "eager" : "lazy"}
+                        decoding="async"
+                        className="absolute inset-0 h-full w-full object-cover"
+                      />
+                    ) : (
+                      <ProductPlaceholder name={product.name} />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            {gallery.length > 0 && (
+              <button
+                aria-label="Zoom image"
+                onClick={() => openZoom(Math.min(img, gallery.length - 1))}
+                className="absolute bottom-3 right-3 grid min-h-11 min-w-11 place-items-center rounded-[4px] bg-background/90 hover:bg-background focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                <ZoomIn size={18} aria-hidden />
+              </button>
+            )}
+            {gallery.length > 0 && (gallery.length > 1 || (hasColourVariants && colour)) && (
+              <span className="absolute bottom-3 left-3 rounded-[4px] bg-black/60 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-white">
+                {Math.min(img, gallery.length - 1) + 1}/{gallery.length}
+              </span>
+            )}
+          </div>
+          {gallery.length > 1 ? (
+            <div className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Choose image">
+              {gallery.map((image, i) => (
+                <button
+                  key={image.id}
+                  onClick={() => goToImage(i)}
+                  aria-label={image.colour ? `Image ${i + 1} (${image.colour})` : `Image ${i + 1}`}
+                  aria-pressed={i === img}
+                  className={`h-16 w-12 shrink-0 overflow-hidden rounded-[4px] border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${i === img ? "border-brand" : "border-transparent"}`}
+                >
+                  <img
+                    src={image.url}
+                    srcSet={srcSetFor(image.url, [96, 192])}
+                    sizes={THUMB_SIZES}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        {/* Laptop (1024-1279): single image + 64px vertical thumb rail
+            + prev/next. Height capped to the viewport (minus header /
+            breadcrumb) so thumbs and the buy-box CTA stay in view. */}
+        <div className="hidden lg:flex lg:gap-3 xl:hidden">
+          {gallery.length > 1 ? (
+            <div
+              className="flex max-h-[calc(100svh-10rem)] w-16 shrink-0 flex-col gap-2 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              aria-label="Choose image"
+            >
+              {gallery.map((image, i) => (
+                <button
+                  key={image.id}
+                  onClick={() => setImg(i)}
+                  aria-label={image.colour ? `Image ${i + 1} (${image.colour})` : `Image ${i + 1}`}
+                  aria-pressed={i === img}
+                  className={`product-image relative w-16 shrink-0 overflow-hidden rounded-[4px] border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${i === img ? "border-brand" : "border-transparent"}`}
+                >
+                  <img
+                    src={image.url}
+                    srcSet={srcSetFor(image.url, [96, 192])}
+                    sizes={THUMB_SIZES}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <div className="relative min-w-0 flex-1">
+            <button
+              type="button"
+              aria-label="Zoom image"
+              disabled={!activeImage}
+              onClick={() => openZoom(Math.min(img, Math.max(0, gallery.length - 1)))}
+              className="product-image relative block max-h-[calc(100svh-10rem)] w-full cursor-zoom-in overflow-hidden rounded-[4px] bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-default"
+            >
+              {activeImage ? (
+                <img
+                  src={activeImage.url}
+                  srcSet={srcSetFor(activeImage.url, [480, 640, 828, 1080, 1280, 1600])}
+                  sizes={PDP_SIZES}
+                  alt={galleryAlt(activeImage, Math.min(img, gallery.length - 1))}
+                  fetchPriority="high"
+                  loading="eager"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              ) : (
+                <ProductPlaceholder name={product.name} />
+              )}
+            </button>
+            {gallery.length > 1 && (
+              <>
+                <button
+                  aria-label="Previous image"
+                  disabled={img <= 0}
+                  onClick={() => setImg(Math.max(0, img - 1))}
+                  className="absolute left-3 top-1/2 grid min-h-11 min-w-11 -translate-y-1/2 place-items-center rounded-[4px] bg-background/90 hover:bg-background focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40"
+                >
+                  <ChevronLeft size={20} aria-hidden />
+                </button>
+                <button
+                  aria-label="Next image"
+                  disabled={img >= gallery.length - 1}
+                  onClick={() => setImg(Math.min(gallery.length - 1, img + 1))}
+                  className="absolute right-3 top-1/2 grid min-h-11 min-w-11 -translate-y-1/2 place-items-center rounded-[4px] bg-background/90 hover:bg-background focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-40"
+                >
+                  <ChevronRight size={20} aria-hidden />
+                </button>
+                <span className="absolute bottom-3 left-3 rounded-[4px] bg-black/60 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-white">
+                  {Math.min(img, gallery.length - 1) + 1}/{gallery.length}
+                </span>
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Desktop >=1280: 2-column image grid, click = zoom. A single
+            image spans the column with a viewport-capped height. */}
+        <div className={`hidden xl:grid xl:gap-2.5 ${gallery.length > 1 ? "xl:grid-cols-2" : "xl:grid-cols-1"}`}>
+          {galleryImages.map((image, i) => {
+            const src = image?.url ?? "";
+            return (
+              <button
                 key={image?.id ?? i}
-                className="product-image relative w-full shrink-0 snap-center overflow-hidden bg-surface"
+                type="button"
+                aria-label={src ? `Zoom image ${i + 1}` : undefined}
+                disabled={!src}
+                onClick={() => openZoom(i)}
+                className={`product-image group relative block w-full overflow-hidden rounded-[4px] bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${src ? "cursor-zoom-in" : "cursor-default"} ${gallery.length <= 1 ? "max-h-[calc(100svh-9rem)]" : ""}`}
               >
                 {src ? (
                   <img
                     src={src}
-                    srcSet={srcSetFor(src, [480, 640, 828, 1080, 1280])}
+                    srcSet={srcSetFor(src, [480, 640, 828, 1080, 1280, 1600])}
                     sizes={PDP_SIZES}
-                    alt={
-                      image?.alt ||
-                      (image?.colour
-                        ? `${product.name} — ${image.colour}`
-                        : i === 0
-                          ? product.name
-                          : `${product.name} — image ${i + 1}`)
-                    }
+                    alt={galleryAlt(image, i)}
                     fetchPriority={i === 0 ? "high" : undefined}
                     loading={eagerUrls.has(src) ? "eager" : "lazy"}
                     decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-(--motion-slow) ease-out group-hover:scale-[1.03] motion-reduce:transform-none"
                   />
                 ) : (
                   <ProductPlaceholder name={product.name} />
                 )}
-              </div>
-              );
-            })}
-          </div>
-          {gallery.length > 0 && (
-            <button
-              aria-label="Zoom image"
-              onClick={() => {
-                setZoomOpen(true);
-                setZoomed(false);
-              }}
-              className="absolute bottom-3 right-3 grid min-h-11 min-w-11 place-items-center rounded-md bg-background/90 hover:bg-background focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              <ZoomIn size={18} aria-hidden />
-            </button>
-          )}
-          {gallery.length > 0 && (gallery.length > 1 || (hasColourVariants && colour)) && (
-            <span className="absolute bottom-3 left-3 rounded-md bg-black/60 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-white">
-              {Math.min(img, gallery.length - 1) + 1}/{gallery.length}
-            </span>
-          )}
-        </div>
-        {gallery.length > 1 ? (
-          <div className="mt-3 flex gap-2 overflow-x-auto pb-1" aria-label="Choose image">
-            {gallery.map((image, i) => (
-              <button
-                key={image.id}
-                onClick={() => goToImage(i)}
-                aria-label={image.colour ? `Image ${i + 1} (${image.colour})` : `Image ${i + 1}`}
-                aria-pressed={i === img}
-                className={`h-16 w-12 shrink-0 overflow-hidden rounded-md border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${i === img ? "border-brand" : "border-transparent"}`}
-              >
-                <img
-                  src={image.url}
-                  srcSet={srcSetFor(image.url, [96, 192])}
-                  sizes={THUMB_SIZES}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
               </button>
-            ))}
-          </div>
-        ) : null}
+            );
+          })}
+        </div>
       </div>
 
-      <div className="min-w-0 lg:max-w-[34rem]">
+      {/* Sticky buy-box (gallery scrolls, buy-box stays): top 80px
+          under the header, capped to the viewport with its own
+          scrollbar-free scroll so the CTA is never stranded. */}
+      <div className="min-w-0 w-full md:sticky md:top-20 md:self-start lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto lg:[scrollbar-width:none] lg:[&::-webkit-scrollbar]:hidden 2xl:max-w-[560px] 2xl:justify-self-end">
         {product.brand ? (
           <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             {product.brand}
           </p>
         ) : null}
-        <h1 className="mt-1 text-xl font-bold leading-snug [overflow-wrap:anywhere] sm:text-2xl lg:text-[1.75rem]">
-          {product.name}
-        </h1>
+        <div className="mt-1 flex items-start gap-3">
+          <h1 className="min-w-0 flex-1 text-xl font-bold leading-snug [overflow-wrap:anywhere] sm:text-2xl lg:text-[1.75rem] xl:text-[2rem]">
+            {product.name}
+          </h1>
+          {wishlistButton("xl:hidden")}
+          <button
+            aria-label={linkCopied ? "Link copied" : "Share this product"}
+            onClick={shareProduct}
+            className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-[4px] border border-border hover:bg-surface focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            {linkCopied ? (
+              <Check size={16} aria-hidden className="text-success" />
+            ) : (
+              <Share2 size={16} aria-hidden />
+            )}
+          </button>
+          <span aria-live="polite" className="sr-only">
+            {linkCopied ? "Link copied" : ""}
+          </span>
+        </div>
         {info.reviewCount ? (
           <p className="mt-1.5 text-sm tabular-nums">
             <a
@@ -394,16 +613,11 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
             </a>
           </p>
         ) : null}
-        {product.shortDescription ? (
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]">
-            {product.shortDescription}
-          </p>
-        ) : null}
-        <p className="mt-2.5 flex flex-wrap items-baseline gap-2 tabular-nums">
+        <p className="mt-2 flex flex-wrap items-baseline gap-2 tabular-nums">
           <span className="text-2xl font-bold lg:text-3xl">{priceLabel}</span>
-          {variant?.compareAtPrice ? (
+          {compareAt ? (
             <span className="text-muted-foreground line-through">
-              {formatMoney(variant.compareAtPrice, currencySymbol)}
+              {formatMoney(compareAt, currencySymbol)}
             </span>
           ) : null}
           {off ? (
@@ -430,20 +644,12 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
         {sizes.length > 0 && (
           <div
             ref={sizeGroupRef}
-            className={`mt-5 ${sizePrompt && pendingSize ? "-mx-2 rounded-md p-2 ring-2 ring-warning" : ""}`}
+            className={`mt-4 ${sizePrompt && pendingSize ? "-mx-2 rounded-md p-2 ring-2 ring-warning" : ""}`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]" id="pdp-size-label">
                 Size{size ? `: ${size}` : initial.sizeRequired ? " — please select" : ""}
               </p>
-              {info.sizeChart ? (
-                <a
-                  href="#pdp-size-chart"
-                  className="inline-flex min-h-10 items-center text-sm font-semibold underline underline-offset-2"
-                >
-                  Size chart
-                </a>
-              ) : null}
             </div>
             {sizePrompt && pendingSize ? (
               <p role="alert" className="mt-1 text-sm font-semibold text-warning">
@@ -478,7 +684,7 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
             {info.sizeChart ? (
               <details id="pdp-size-chart" className="mt-1">
                 <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold underline underline-offset-2 [&::-webkit-details-marker]:hidden">
-                  View size chart ▾
+                  Size guide ▾
                 </summary>
                 <div className="pb-2">{info.sizeChart}</div>
               </details>
@@ -489,7 +695,7 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
         {colours.length > 0 && (
           <div
             ref={colourGroupRef}
-            className={`mt-5 ${colourPrompt && pendingColour ? "-mx-2 rounded-md p-2 ring-2 ring-warning" : ""}`}
+            className={`mt-4 ${colourPrompt && pendingColour ? "-mx-2 rounded-md p-2 ring-2 ring-warning" : ""}`}
           >
             <p className="text-sm font-semibold [overflow-wrap:anywhere]" id="pdp-colour-label">
               Colour{colour ? `: ${colour}` : colourRequired ? " — please select" : ""}
@@ -522,7 +728,7 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
           </div>
         )}
 
-        <div ref={ctaRef} className="mt-6 flex flex-wrap items-center gap-2.5">
+        <div ref={ctaRef} className="mt-5 flex flex-nowrap items-center gap-2.5">
           <div className="flex shrink-0 items-center gap-1">
             <button
               aria-label="Decrease quantity"
@@ -549,7 +755,7 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
             onClick={(e) => addToBag(e.currentTarget)}
             className={buttonClasses(
               "outline",
-              `min-w-32 flex-1 whitespace-nowrap !px-3 ${ctaLabel.length > 12 ? "!text-xs" : ""}`,
+              `min-w-0 flex-1 whitespace-nowrap !rounded-[4px] !px-2 ${ctaLabel.length > 12 ? "!text-xs" : ""}`,
             )}
           >
             <ShoppingBag size={16} aria-hidden className="shrink-0" />
@@ -558,67 +764,56 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
           <button
             disabled={ctaDisabled}
             onClick={(e) => orderNow(e.currentTarget)}
-            className={buttonClasses("primary", "min-w-32 flex-1 whitespace-nowrap !px-3")}
+            className={buttonClasses("primary", "min-w-0 flex-1 whitespace-nowrap !rounded-[4px] !px-2")}
           >
             <Zap size={16} aria-hidden className="shrink-0" />
             {!anyInStock ? "Out of stock" : "Order now"}
           </button>
-          <button
-            aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
-            aria-pressed={wished}
-            onClick={() => toggleWishlist(product.id)}
-            className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-md border border-border hover:bg-surface focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            <Heart size={16} className={wished ? "fill-accent text-accent" : ""} />
-          </button>
+          {wishlistButton("hidden xl:grid")}
         </div>
         {qty >= maxQty && inStock && variant && variant.stockQty > 0 ? (
           <p className="mt-2 text-xs text-muted-foreground">Maximum available quantity selected.</p>
         ) : null}
 
-        <ul className="mt-6 divide-y divide-border border-y border-border text-sm tabular-nums">
-          {deliveryLines.map((line) => (
-            <li key={line} className="flex items-center gap-2.5 py-2.5">
-              {line.startsWith("Cash on delivery") ? (
-                <Banknote size={16} aria-hidden className="shrink-0 text-muted-foreground" />
-              ) : line.startsWith("Usually") ? (
-                <Clock size={16} aria-hidden className="shrink-0 text-muted-foreground" />
-              ) : (
-                <Truck size={16} aria-hidden className="shrink-0 text-muted-foreground" />
-              )}
-              <span className="[overflow-wrap:anywhere]">{line}</span>
-            </li>
-          ))}
-          {content.pdpExchangeLine.trim() ? (
-            <li className="flex items-center gap-2.5 py-2.5">
-              <RotateCcw size={16} aria-hidden className="shrink-0 text-muted-foreground" />
-              {content.pdpExchangeLine}
-            </li>
-          ) : null}
-        </ul>
+        {trustLines.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 border-y border-border py-2.5 text-sm tabular-nums">
+            {trustLines.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex min-w-0 items-center gap-1.5">
+                <Icon size={16} aria-hidden className="shrink-0 text-muted-foreground" />
+                <span className="min-w-0 [overflow-wrap:anywhere]">{text}</span>
+              </li>
+            ))}
+          </ul>
+        )}
 
-        <div className="mt-6">
-          {product.description ? (
-            <details open className={accordionCls}>
-              <summary className={summaryCls}>
-                Description{" "}
-                <span aria-hidden className="text-muted-foreground">
-                  ▾
-                </span>
-              </summary>
-              <div className="pb-4 text-sm">
+      </div>
+    </div>
+
+    {/* Description / Details / Delivery below the buy-box: full
+        container width, 7/12 + 5/12 on desktop, both edges aligned
+        with the header container. */}
+    <section
+      aria-label="Product information"
+      className="mt-10 grid gap-8 border-t border-border pt-8 md:mt-12 lg:mt-14 lg:grid-cols-12 lg:gap-12"
+    >
+      <div className="min-w-0 lg:col-span-7">
+        {product.description || product.shortDescription ? (
+          <>
+            <h2 className="text-base font-bold lg:text-lg">Description</h2>
+            <div className="mt-3 text-sm leading-relaxed">
+              {product.description ? (
                 <RichText body={product.description} />
-              </div>
-            </details>
-          ) : null}
-          <details className={accordionCls}>
-            <summary className={summaryCls}>
-              Details{" "}
-              <span aria-hidden className="text-muted-foreground">
-                ▾
-              </span>
-            </summary>
-            <dl className="grid gap-1.5 pb-4 text-sm [overflow-wrap:anywhere]">
+              ) : (
+                <p className="text-muted-foreground [overflow-wrap:anywhere]">
+                  {product.shortDescription}
+                </p>
+              )}
+            </div>
+          </>
+        ) : (
+          <>
+            <h2 className="text-base font-bold lg:text-lg">Details</h2>
+            <dl className="mt-3 grid gap-1.5 text-sm [overflow-wrap:anywhere]">
               <div className="flex gap-2">
                 <dt className="w-24 shrink-0 text-muted-foreground">SKU</dt>
                 <dd>{variant?.sku ?? product.sku}</dd>
@@ -642,37 +837,65 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
                 </div>
               ) : null}
             </dl>
-          </details>
-          <details className={`${accordionCls} border-b`}>
-            <summary className={summaryCls}>
-              Delivery &amp; returns{" "}
-              <span aria-hidden className="text-muted-foreground">
-                ▾
-              </span>
-            </summary>
-            <div className="grid gap-2 pb-4 text-sm text-muted-foreground">
-              {deliveryLines.map((line) => (
-                <p key={line}>{line}.</p>
+          </>
+        )}
+      </div>
+      <div className="grid min-w-0 content-start gap-8 lg:col-span-5">
+        {product.description || product.shortDescription ? (
+          <div>
+            <h2 className="text-base font-bold lg:text-lg">Details</h2>
+            <dl className="mt-3 grid gap-1.5 text-sm [overflow-wrap:anywhere]">
+              <div className="flex gap-2">
+                <dt className="w-24 shrink-0 text-muted-foreground">SKU</dt>
+                <dd>{variant?.sku ?? product.sku}</dd>
+              </div>
+              {product.brand ? (
+                <div className="flex gap-2">
+                  <dt className="w-24 shrink-0 text-muted-foreground">Brand</dt>
+                  <dd>{product.brand}</dd>
+                </div>
+              ) : null}
+              {product.category ? (
+                <div className="flex gap-2">
+                  <dt className="w-24 shrink-0 text-muted-foreground">Category</dt>
+                  <dd>{product.category}</dd>
+                </div>
+              ) : null}
+              {product.tags.length > 0 ? (
+                <div className="flex gap-2">
+                  <dt className="w-24 shrink-0 text-muted-foreground">Tags</dt>
+                  <dd>{product.tags.join(", ")}</dd>
+                </div>
+              ) : null}
+            </dl>
+          </div>
+        ) : null}
+        <div>
+          <h2 className="text-base font-bold lg:text-lg">Delivery &amp; returns</h2>
+          {deliveryDetailLines.length > 0 && (
+            <ul className="mt-3 grid gap-1.5 text-sm text-muted-foreground tabular-nums">
+              {deliveryDetailLines.map((line) => (
+                <li key={line} className="[overflow-wrap:anywhere]">{line}</li>
               ))}
-              {content.pdpExchangeLine.trim() ? <p>{content.pdpExchangeLine}.</p> : null}
-              <p className="flex flex-wrap gap-x-4">
-                <Link
-                  href="/pages/shipping-and-delivery"
-                  className="inline-flex min-h-11 items-center font-semibold text-foreground underline"
-                >
-                  Shipping policy
-                </Link>
-                <Link
-                  href="/pages/returns-and-refunds"
-                  className="inline-flex min-h-11 items-center font-semibold text-foreground underline"
-                >
-                  Returns &amp; refunds
-                </Link>
-              </p>
-            </div>
-          </details>
+            </ul>
+          )}
+          <p className="mt-2 flex flex-wrap gap-x-4">
+            <Link
+              href="/pages/shipping-and-delivery"
+              className="inline-flex min-h-11 items-center text-sm font-semibold underline"
+            >
+              Shipping policy
+            </Link>
+            <Link
+              href="/pages/returns-and-refunds"
+              className="inline-flex min-h-11 items-center text-sm font-semibold underline"
+            >
+              Returns &amp; refunds
+            </Link>
+          </p>
         </div>
       </div>
+    </section>
 
       {/* Sticky mobile add-to-bag (above bottom nav, hides when main CTA
           visible). One compact row at any width: price block shrinks its
@@ -734,7 +957,7 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
               src={activeImage.url}
               alt={activeImage.alt || product.name}
               onClick={() => setZoomed((z) => !z)}
-              className={`max-h-[86svh] w-auto cursor-zoom-in rounded-lg object-contain transition-transform duration-(--motion-base) motion-reduce:transition-none ${zoomed ? "scale-150 cursor-zoom-out" : ""}`}
+              className={`max-h-[86svh] w-auto cursor-zoom-in rounded-md object-contain transition-transform duration-(--motion-base) motion-reduce:transition-none ${zoomed ? "scale-150 cursor-zoom-out" : ""}`}
             />
           </div>
           {gallery.length > 1 && (
@@ -763,6 +986,6 @@ export function ProductPurchase({ product, info }: { product: ProductDetail; inf
           </p>
         </div>
       )}
-    </div>
+    </>
   );
 }

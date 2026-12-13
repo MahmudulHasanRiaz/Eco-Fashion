@@ -473,7 +473,14 @@ export function recordProductView(productId: string): void {
   void getDb().execute(sql`UPDATE products SET view_count = view_count + 1 WHERE id = ${productId}`).catch(() => {});
 }
 export async function relatedProducts(productId: string, categorySlug: string | null, limit = 8): Promise<ProductSummary[]> {
-  if (!categorySlug) return [];
-  const { items } = await listProducts({ categorySlug, perPage: limit + 1, sort: "best-selling" });
+  // Same-category first; when the product has no category (or is alone
+  // in it) fall back to best-sellers so the rail still shows whenever
+  // the store has other products — it must never silently vanish.
+  if (categorySlug) {
+    const { items } = await listProducts({ categorySlug, perPage: limit + 1, sort: "best-selling" });
+    const same = items.filter((i) => i.id !== productId).slice(0, limit);
+    if (same.length) return same;
+  }
+  const { items } = await listProducts({ perPage: limit + 1, sort: "best-selling" });
   return items.filter((i) => i.id !== productId).slice(0, limit);
 }

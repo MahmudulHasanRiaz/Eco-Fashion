@@ -10,7 +10,17 @@ import { ProductCard } from "./ProductCard";
  * renders nothing. Mobile matches the grid frame (6px edge, 6px gap,
  * 46vw cards) so images stay king; sm+ returns to container gutters.
  */
-export function ProductRail({ products, label }: { products: ProductSummary[]; label: string }) {
+export function ProductRail({
+  products,
+  label,
+  heading,
+}: {
+  products: ProductSummary[];
+  label: string;
+  /** When given, arrows sit in the heading row (PDP related) instead
+   *  of on their own row above the rail. */
+  heading?: React.ReactNode;
+}) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
   useEffect(() => {
@@ -27,15 +37,23 @@ export function ProductRail({ products, label }: { products: ProductSummary[]; l
     const el = trackRef.current;
     if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
   };
-  const btn = "hidden h-10 w-10 place-items-center rounded-md border border-border-strong hover:bg-surface focus-visible:outline-2 focus-visible:outline-ring md:grid";
+  const btn = "hidden h-10 w-10 place-items-center rounded-[4px] border border-border-strong hover:bg-surface focus-visible:outline-2 focus-visible:outline-ring md:grid";
+  const arrows = overflows ? (
+    <div className="hidden shrink-0 gap-2 md:flex">
+      <button type="button" aria-label={`Scroll ${label} back`} onClick={() => scrollBy(-1)} className={btn}><ChevronLeft size={18} /></button>
+      <button type="button" aria-label={`Scroll ${label} forward`} onClick={() => scrollBy(1)} className={btn}><ChevronRight size={18} /></button>
+    </div>
+  ) : null;
   return (
     <div className="relative min-w-0 max-w-full">
-      {overflows && (
-        <div className="mb-2 hidden justify-end gap-2 md:flex">
-          <button type="button" aria-label={`Scroll ${label} back`} onClick={() => scrollBy(-1)} className={btn}><ChevronLeft size={18} /></button>
-          <button type="button" aria-label={`Scroll ${label} forward`} onClick={() => scrollBy(1)} className={btn}><ChevronRight size={18} /></button>
+      {heading ? (
+        <div className="mb-4 flex items-center justify-between gap-3">
+          {heading}
+          {arrows}
         </div>
-      )}
+      ) : arrows ? (
+        <div className="mb-2 flex justify-end">{arrows}</div>
+      ) : null}
       <div ref={trackRef} role="region" aria-label={label} tabIndex={0}
         className="-mx-4 flex snap-x snap-mandatory [touch-action:pan-x_pan-y] gap-1.5 overflow-x-auto px-1.5 pb-2 [scrollbar-width:none] focus-visible:outline-2 focus-visible:outline-ring sm:-mx-6 sm:gap-4 sm:px-6 lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden">
         {products.map((p) => (

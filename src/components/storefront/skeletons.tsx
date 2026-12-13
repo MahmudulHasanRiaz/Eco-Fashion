@@ -116,17 +116,24 @@ export function WishlistPageSkeleton() {
 export function ProductPageSkeleton() {
   return (
     <div role="status" aria-label="Loading product" className={`${containerWide} py-4 sm:py-6`}>
-      <Skeleton className="mb-3 h-8 w-56" />
-      <div className="grid gap-5 md:grid-cols-2 md:gap-8 w-full lg:grid-cols-[minmax(0,38rem)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[minmax(0,42rem)_minmax(0,1fr)] xl:gap-16">
-        <div className="min-w-0">
-          <Skeleton className="product-image -mx-4 w-[calc(100%+2rem)] rounded-none sm:mx-0 sm:w-full sm:rounded-lg" />
-          <div className="mt-3 hidden gap-2 sm:flex">
+      <Skeleton className="mb-2 h-8 w-56" />
+      <div className="grid w-full gap-5 md:grid-cols-[minmax(0,52fr)_minmax(340px,48fr)] md:gap-8 lg:grid-cols-[minmax(0,54fr)_minmax(420px,46fr)] lg:gap-10 xl:grid-cols-[minmax(0,56fr)_minmax(460px,44fr)] xl:gap-12 2xl:grid-cols-[minmax(0,820px)_minmax(460px,560px)] 2xl:justify-between">
+        <div className="min-w-0 w-full 2xl:max-w-[820px]">
+          <div className="xl:hidden">
+            <Skeleton className="product-image -mx-4 w-[calc(100%+2rem)] rounded-none sm:mx-0 sm:w-full sm:rounded-[4px] lg:max-h-[calc(100svh-10rem)]" />
+            <div className="mt-3 flex gap-2 lg:hidden">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-16 w-12 shrink-0" />
+              ))}
+            </div>
+          </div>
+          <div className="hidden xl:grid xl:grid-cols-2 xl:gap-2.5">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-16 w-12 shrink-0" />
+              <Skeleton key={i} className="product-image w-full rounded-[4px]" />
             ))}
           </div>
         </div>
-        <div>
+        <div className="min-w-0 w-full 2xl:max-w-[560px] 2xl:justify-self-end">
           <Skeleton className="h-5 w-28" />
           <Skeleton className="mt-1 h-9 w-3/4" />
           <Skeleton className="mt-1.5 h-5 w-40" />
@@ -139,17 +146,29 @@ export function ProductPageSkeleton() {
               <Skeleton key={i} className="h-11 w-14" />
             ))}
           </div>
-          <div className="mt-6 flex flex-wrap items-center gap-2.5">
+          <div className="mt-6 flex flex-nowrap items-center gap-2.5">
             <Skeleton className="h-11 w-32 shrink-0" />
-            <Skeleton className="h-11 min-w-32 flex-1" />
-            <Skeleton className="h-11 min-w-32 flex-1" />
-            <Skeleton className="h-11 w-11 shrink-0 rounded-md" />
+            <Skeleton className="h-11 min-w-0 flex-1" />
+            <Skeleton className="h-11 min-w-0 flex-1" />
           </div>
           <div className="mt-6 border-y border-border">
-            {Array.from({ length: 4 }).map((_, i) => (
+            {Array.from({ length: 3 }).map((_, i) => (
               <Skeleton key={i} className="my-2.5 h-5 w-2/3" />
             ))}
           </div>
+        </div>
+      </div>
+      <div className="mt-10 grid gap-8 border-t border-border pt-8 lg:mt-14 lg:grid-cols-12 lg:gap-12">
+        <div className="lg:col-span-7">
+          <Skeleton className="h-6 w-32" />
+          <Skeleton className="mt-3 h-5 w-full" />
+          <Skeleton className="mt-2 h-5 w-5/6" />
+          <Skeleton className="mt-2 h-5 w-2/3" />
+        </div>
+        <div className="lg:col-span-5">
+          <Skeleton className="h-6 w-24" />
+          <Skeleton className="mt-3 h-5 w-3/4" />
+          <Skeleton className="mt-2 h-5 w-1/2" />
         </div>
       </div>
     </div>

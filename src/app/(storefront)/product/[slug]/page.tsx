@@ -16,7 +16,6 @@ import { FeedbackBanner } from "@/components/ui/toast";
 import {
   alertCls,
   breadcrumbCls,
-  breadcrumbCurrentCls,
   breadcrumbLinkCls,
   cardCls,
   containerWide,
@@ -157,7 +156,9 @@ export default async function ProductPage({
           {msg?.slice(0, 160) || "Your review could not be submitted."}
         </p>
       ) : null}
-      <nav aria-label="Breadcrumb" className={`${breadcrumbCls} mb-3 w-full`}>
+      {/* Compact 32px breadcrumb; product name lives in the h1 below,
+          never repeated here. */}
+      <nav aria-label="Breadcrumb" className={`${breadcrumbCls} mb-2 h-8 w-full [&_a]:min-h-8`}>
         <Link href="/" className={breadcrumbLinkCls}>
           Home
         </Link>
@@ -172,17 +173,15 @@ export default async function ProductPage({
             <span aria-hidden className="mx-1">
               /
             </span>
-            <Link href={`/shop?category=${product.categorySlug}`} className={breadcrumbLinkCls}>
+            <Link
+              href={`/shop?category=${product.categorySlug}`}
+              aria-current="page"
+              className={`${breadcrumbLinkCls} font-medium text-foreground`}
+            >
               {product.category}
             </Link>
           </>
         ) : null}
-        <span aria-hidden className="mx-1">
-          /
-        </span>
-        <span aria-current="page" className={`${breadcrumbCurrentCls} [overflow-wrap:anywhere]`}>
-          {product.name}
-        </span>
       </nav>
       {/* key: reset size/colour/qty/gallery state when navigating products */}
       <ProductPurchase
@@ -201,10 +200,10 @@ export default async function ProductPage({
                   src={chart.image}
                   alt={chart.title}
                   loading="lazy"
-                  className="w-full rounded-lg border border-border object-contain"
+                  className="w-full rounded-[4px] border border-border object-contain"
                 />
               )}
-              <div className="overflow-x-auto rounded-lg border border-border">
+              <div className="overflow-x-auto rounded-[4px] border border-border">
                 <table className="w-full text-sm tabular-nums" aria-label={chart.title}>
                   <tbody>
                     {(chart.rows as string[][]).map((row, i) => (
@@ -244,7 +243,16 @@ export default async function ProductPage({
           ) : undefined,
         }}
       />
-      <section id="reviews" className="mt-8 w-full scroll-mt-24 md:mt-12">
+      {related.length > 0 && (
+        <section id="related" className="mt-10 scroll-mt-24 md:mt-14">
+          <ProductRail
+            products={related}
+            label="Related products"
+            heading={<h2 className="text-lg font-bold">You may also like</h2>}
+          />
+        </section>
+      )}
+      <section id="reviews" className="mt-10 w-full scroll-mt-24 md:mt-14">
         <h2 className="text-lg font-bold tabular-nums">
           Reviews
           {reviews.length ? (
@@ -257,10 +265,12 @@ export default async function ProductPage({
             ""
           )}
         </h2>
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
-          <div className="grid content-start gap-4">
-            {reviews.map((r) => (
-              <article key={r.id} className={cardCls}>
+        {/* List 7/12 (first 6, rest behind Show more), form 5/12 sticky;
+            both columns top-aligned, empty state fills its column. */}
+        <div className="mt-4 grid items-start gap-4 lg:grid-cols-12 lg:gap-12">
+          <div className="grid content-start gap-4 lg:col-span-7">
+            {reviews.slice(0, 6).map((r) => (
+              <article key={r.id} className={`${cardCls} !rounded-[4px]`}>
                 <p className="text-sm">
                   <span className="font-semibold">{r.authorName}</span> ·{" "}
                   <span aria-hidden>
@@ -273,15 +283,43 @@ export default async function ProductPage({
                 <p className="mt-1 text-sm text-muted-foreground">{r.body}</p>
               </article>
             ))}
+            {reviews.length > 6 && (
+              <details className="group">
+                <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-[4px] border border-border-strong px-4 text-sm font-semibold hover:bg-surface [&::-webkit-details-marker]:hidden">
+                  Show all {reviews.length} reviews
+                  <span aria-hidden className="ml-2 text-muted-foreground transition-transform duration-(--motion-fast) group-open:rotate-180">▾</span>
+                </summary>
+                <div className="mt-4 grid content-start gap-4">
+                  {reviews.slice(6).map((r) => (
+                    <article key={r.id} className={`${cardCls} !rounded-[4px]`}>
+                      <p className="text-sm">
+                        <span className="font-semibold">{r.authorName}</span> ·{" "}
+                        <span aria-hidden>
+                          {"★".repeat(r.rating)}
+                          {"☆".repeat(Math.max(0, 5 - r.rating))}
+                        </span>
+                        <span className="sr-only">rated {r.rating} out of 5 stars</span>
+                      </p>
+                      {r.title && <p className="mt-1 font-medium">{r.title}</p>}
+                      <p className="mt-1 text-sm text-muted-foreground">{r.body}</p>
+                    </article>
+                  ))}
+                </div>
+              </details>
+            )}
             {reviews.length === 0 && (
-              <p className="text-sm text-muted-foreground">No reviews yet. Be the first.</p>
+              <div className={`${cardCls} !rounded-[4px] grid place-items-center px-4 py-10 text-center`}>
+                <p aria-hidden className="text-2xl tracking-[0.2em] text-border-strong">☆☆☆☆☆</p>
+                <p className="mt-2 font-semibold">No reviews yet</p>
+                <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                  Be the first to review this product — your review helps other
+                  shoppers choose the right size and colour.
+                </p>
+              </div>
             )}
           </div>
-          <details className={`${cardCls} group content-start !p-3 sm:!p-3.5`}>
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">
-              Write a review
-              <span aria-hidden className="text-muted-foreground transition-transform duration-(--motion-fast) group-open:rotate-180">▾</span>
-            </summary>
+          <div className={`${cardCls} !rounded-[4px] content-start !p-3 sm:!p-3.5 lg:sticky lg:top-20 lg:col-span-5`}>
+            <h3 className="font-semibold">Write a review</h3>
             <form action={submitReview} className="mt-2 grid content-start gap-2.5">
               <input type="hidden" name="productId" value={product.id} />
               <input type="hidden" name="returnTo" value={`/product/${product.slug}`} />
@@ -327,17 +365,9 @@ export default async function ProductPage({
                 <p className="text-xs text-muted-foreground">Reviews appear after moderation.</p>
               </div>
             </form>
-          </details>
+          </div>
         </div>
       </section>
-      {related.length > 0 && (
-        <section className="mt-10 md:mt-14">
-          <h2 className="text-lg font-bold">You may also like</h2>
-          <div className="mt-4">
-            <ProductRail products={related} label="Related products" />
-          </div>
-        </section>
-      )}
     </div>
   );
 }
