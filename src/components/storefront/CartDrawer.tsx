@@ -102,7 +102,7 @@ export function CartDrawer({ shipping, codEnabled, storePhone }: CartDrawerProps
         role="dialog"
         aria-modal="true"
         aria-label="Shopping bag"
-        className="animate-drawer absolute right-0 top-0 flex h-dvh w-[min(92vw,24rem)] flex-col bg-background shadow-lg"
+        className="animate-drawer absolute right-0 top-0 flex h-dvh w-full flex-col bg-background shadow-lg sm:w-96"
       >
         <div className="flex shrink-0 items-center justify-between border-b border-border px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
           <h2 className="text-base font-bold tabular-nums">Your bag ({units})</h2>
@@ -126,12 +126,16 @@ export function CartDrawer({ shipping, codEnabled, storePhone }: CartDrawerProps
               Loading your bag…
             </p>
           ) : items.length === 0 ? (
-            <EmptyState
-              title={content.emptyBagTitle}
-              body={content.emptyBagBody || undefined}
-              actionHref="/shop"
-              actionLabel="Start shopping"
-            />
+            <div className="flex min-h-full items-center justify-center py-6">
+              <div className="w-full max-w-sm" onClick={() => setDrawerOpen(false)}>
+                <EmptyState
+                  title={content.emptyBagTitle}
+                  body={content.emptyBagBody || undefined}
+                  actionHref="/shop"
+                  actionLabel="Start shopping"
+                />
+              </div>
+            </div>
           ) : (
             items.map((i) => (
               <div key={i.variantId} className="flex gap-3 border-b border-border py-2.5 last:border-b-0">
@@ -169,7 +173,7 @@ export function CartDrawer({ shipping, codEnabled, storePhone }: CartDrawerProps
         {removed ? (
           <div
             role="status"
-            className="flex items-center gap-2 border-t border-border bg-surface px-4 py-2 text-sm"
+            className="flex shrink-0 items-center gap-2 border-t border-border bg-surface px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 text-sm"
           >
             <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
               Removed <strong>{removed.name}</strong>
