@@ -139,7 +139,7 @@ export default async function ProductPage({
     ],
   };
   return (
-    <div className={`${containerWide} py-4 sm:py-6`}>
+    <div className={`${containerWide} pb-4 pt-1 sm:pb-6 sm:pt-2`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
       <script
         type="application/ld+json"
@@ -156,9 +156,9 @@ export default async function ProductPage({
           {msg?.slice(0, 160) || "Your review could not be submitted."}
         </p>
       ) : null}
-      {/* Compact 32px breadcrumb; product name lives in the h1 below,
-          never repeated here. */}
-      <nav aria-label="Breadcrumb" className={`${breadcrumbCls} mb-2 h-8 w-full [&_a]:min-h-8`}>
+      {/* Compact 28px breadcrumb, tiny equal gap; product name lives
+          in the h1 below, never repeated here. */}
+      <nav aria-label="Breadcrumb" className={`${breadcrumbCls} mb-1 h-7 w-full`}>
         <Link href="/" className={breadcrumbLinkCls}>
           Home
         </Link>

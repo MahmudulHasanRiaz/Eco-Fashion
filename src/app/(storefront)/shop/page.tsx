@@ -272,12 +272,12 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const { showing, hasMore, nextPage } = loadMoreState(result.total, pagesLoaded);
 
   return (
-    <div className={`${containerWide} py-3 sm:py-6`}>
+    <div className={`${containerWide} pb-3 pt-1 sm:pb-6 sm:pt-2`}>
       {/* One header line (Boss 2026-12-11): breadcrumb left, page name
           opposite on the same line — no big repeated title below.
           Count sits polished beside the name; long names wrap on the
           right while the trail truncates, never overlapping. */}
-      <div className="flex min-w-0 items-baseline justify-between gap-3">
+      <div className="flex min-h-7 min-w-0 items-center justify-between gap-3">
         <nav aria-label="Breadcrumb" className={`${breadcrumbCls} min-w-0 shrink`}>
           <Link href="/" className={breadcrumbLinkCls}>Home</Link>
           {activeCategory ? (

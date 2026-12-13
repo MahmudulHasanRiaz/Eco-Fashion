@@ -63,8 +63,8 @@ export function HomePageSkeleton() {
 
 export function ShopPageSkeleton() {
   return (
-    <div role="status" aria-label="Loading shop" className={`${containerWide} py-4 sm:py-6`}>
-      <Skeleton className="h-8 w-40" />
+    <div role="status" aria-label="Loading shop" className={`${containerWide} pb-3 pt-1 sm:pb-6 sm:pt-2`}>
+      <Skeleton className="h-7 w-40" />
       <div className="flex items-center justify-between gap-4">
         <Skeleton className="h-9 w-36" />
         <Skeleton className="h-5 w-24" />
@@ -115,8 +115,8 @@ export function WishlistPageSkeleton() {
 
 export function ProductPageSkeleton() {
   return (
-    <div role="status" aria-label="Loading product" className={`${containerWide} py-4 sm:py-6`}>
-      <Skeleton className="mb-2 h-8 w-56" />
+    <div role="status" aria-label="Loading product" className={`${containerWide} pb-4 pt-1 sm:pb-6 sm:pt-2`}>
+      <Skeleton className="mb-1 h-7 w-56" />
       <div className="grid w-full gap-5 md:grid-cols-[minmax(0,52fr)_minmax(340px,48fr)] md:gap-8 lg:grid-cols-[minmax(0,54fr)_minmax(420px,46fr)] lg:gap-10 xl:grid-cols-[minmax(0,56fr)_minmax(460px,44fr)] xl:gap-12 2xl:grid-cols-[minmax(0,820px)_minmax(460px,560px)] 2xl:justify-between">
         <div className="min-w-0 w-full 2xl:max-w-[820px]">
           <div className="xl:hidden">
@@ -319,8 +319,8 @@ export function ContactPageSkeleton() {
 
 export function CmsPageSkeleton() {
   return (
-    <div role="status" aria-label="Loading page" className={`${containerContent} py-8 sm:py-10`}>
-      <Skeleton className="h-8 w-44" />
+    <div role="status" aria-label="Loading page" className={`${containerContent} pb-8 pt-1 sm:pb-10 sm:pt-2`}>
+      <Skeleton className="mb-1 h-7 w-44" />
       <Skeleton className="h-9 w-64 max-w-full" />
       <div className="mt-6 grid max-w-[65ch] gap-4">
         <Skeleton className="h-5 w-full" />

@@ -46,8 +46,8 @@ export default async function CmsPage({ params }: { params: Promise<{ slug: stri
     }
   }
   return (
-    <div className={`${containerContent} py-8 sm:py-10`}>
-      <nav aria-label="Breadcrumb" className={breadcrumbCls}>
+    <div className={`${containerContent} pb-8 pt-1 sm:pb-10 sm:pt-2`}>
+      <nav aria-label="Breadcrumb" className={`${breadcrumbCls} mb-1`}>
         <Link href="/" className={breadcrumbLinkCls}>Home</Link>
         <span aria-hidden className="mx-1">/</span>
         <span aria-current="page" className={breadcrumbCurrentCls}>{page.title}</span>

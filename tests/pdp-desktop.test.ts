@@ -56,7 +56,7 @@ describe("PDP desktop geometry (audit 2026-12-13)", () => {
     const crumbStart = page.indexOf('aria-label="Breadcrumb"');
     const crumb = page.slice(crumbStart, page.indexOf("</nav>", crumbStart));
     expect(crumb).not.toContain("{product.name}");
-    expect(crumb).toContain("h-8");
+    expect(crumb).toContain("h-7");
   });
 
   it("PDP_SIZES mirrors real columns; srcSet reaches 1600", () => {

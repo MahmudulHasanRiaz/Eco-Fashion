@@ -54,12 +54,13 @@ export function chipCls(active = false, extra = ""): string {
 /** Removable active-filter chip. */
 export const filterChipCls = `${chipBase} bg-surface hover:bg-surface-hover`;
 
-/** Compact breadcrumb: 28px rows, not 44px (audit: 44px rows pushed
- *  products ~264px down the mobile shop page). */
-export const breadcrumbCls = "flex flex-wrap items-center text-[13px] text-muted-foreground md:text-sm";
+/** Compact breadcrumb (Boss 2026-12-13): 28px row, text vertically
+ *  centred, tiny equal visual gap above/below (~5px in-row + 4px page
+ *  padding). Pages using it must start at pt-1, never py-4/py-8. */
+export const breadcrumbCls = "flex min-h-7 flex-wrap items-center text-[13px] leading-none text-muted-foreground md:text-sm";
 export const breadcrumbLinkCls =
-  "flex min-h-10 items-center rounded-sm px-0.5 hover:underline focus-visible:outline-2 focus-visible:outline-ring";
-export const breadcrumbCurrentCls = "min-h-10 content-center px-0.5 font-medium text-foreground";
+  "flex min-h-7 items-center rounded-sm px-0.5 hover:underline focus-visible:outline-2 focus-visible:outline-ring";
+export const breadcrumbCurrentCls = "flex min-h-7 items-center px-0.5 font-medium text-foreground";
 
 import { inputCls } from "@/components/ui/classes";
 
