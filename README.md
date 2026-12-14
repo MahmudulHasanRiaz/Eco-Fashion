@@ -127,3 +127,17 @@ Themes → Add theme → Upload zip. Details in
   dark and light.
 - Each folder keeps its own README with platform-specific setup, settings
   and limitations. This file is the map; those are the manuals.
+
+## Downloading one project as a zip
+
+Every push to `main` builds three ready-to-upload zips automatically
+(GitHub → **Actions** → latest **Release · project zips** run → **Artifacts**):
+
+- `eco-fashion-nextjs.zip` — the Next.js store, `package.json` at the zip
+  root, no `node_modules`/`.next`. Upload this to your Node host
+  (e.g. Hostinger) and redeploy.
+- `eco-fashion-wordpress-theme.zip` — WordPress theme upload zip.
+- `eco-fashion-shopify-theme.zip` — Shopify theme upload zip.
+
+Tagged releases (`v*`) also attach the same three zips to the GitHub
+Release, so a permanent download link exists for each version.

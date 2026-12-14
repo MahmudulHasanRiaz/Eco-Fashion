@@ -1,13 +1,14 @@
-name: Release · theme zips
+name: Release · project zips
 on:
   push:
+    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
 jobs:
   zips:
     runs-on: ubuntu-latest
@@ -18,12 +19,23 @@ jobs:
         run: python3 .github/scripts/validate-shopify.py shopify
       - name: Build zips
         run: |
+          (cd nextjs && zip -qr ../eco-fashion-nextjs.zip . -x 'node_modules/*' '.next/*' 'test-results/*' 'playwright-report/*' 'coverage/*' '.env' '.env.local' '.env.production' '.env.development' '*.log' '*.tsbuildinfo' '.DS_Store' '.github/*')
           (cd wordpress && zip -qr ../eco-fashion-wordpress-theme.zip eco-fashion)
           (cd shopify && zip -qr ../eco-fashion-shopify-theme.zip . -x '.*')
+          ls -lh eco-fashion-*.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: eco-fashion-themes-${{ github.ref_name }}
+          name: eco-fashion-zips-${{ github.ref_name }}-${{ github.sha }}
           path: |
+            eco-fashion-nextjs.zip
             eco-fashion-wordpress-theme.zip
             eco-fashion-shopify-theme.zip
           if-no-files-found: error
+          retention-days: 90
+      - name: Publish GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" eco-fashion-nextjs.zip eco-fashion-wordpress-theme.zip eco-fashion-shopify-theme.zip --clobber
