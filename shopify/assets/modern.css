@@ -382,9 +382,23 @@ html[data-header-hidden="true"] .archive__toolbar{top:0}
 @media(hover:hover){.card:hover .card__img--second{opacity:1}}
 .quick-view-btn{position:absolute;right:6px;bottom:6px;z-index:2;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg);cursor:pointer;opacity:.92}
 @media(hover:hover){.quick-view-btn{opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}.card:hover .quick-view-btn,.quick-view-btn:focus-visible{opacity:1;transform:none}}
-/* Load more */
+/* Hybrid pagination: auto-load x2, then Load more gate */
 .load-more-wrap{display:grid;justify-items:center;gap:6px;margin-top:20px}
-.load-more-count{margin:0;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.load-more-sentinel{display:block;width:1px;height:1px}
+.load-more-count{margin:0;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:center}
+.load-more-btn{min-width:min(320px,100%)}
+.load-more-btn[aria-disabled="true"]{opacity:.65;pointer-events:none}
+/* Button stays hidden only while auto-load is armed (JS on); no-JS and
+   Save-Data shoppers always see the real link. */
+html.eco-modern [data-hybrid-pagination][data-pagination-mode="hybrid"]:not(.is-gated) .load-more-btn{display:none}
+.load-more-wrap.is-end .load-more-count{padding:6px 0 2px}
+.hybrid-skel{min-width:0}
+[data-archive][data-view="list"] .hybrid-skel{grid-template-columns:112px minmax(0,1fr);align-items:start}
+[data-archive][data-view="list"] .hybrid-skel .eco-skel:first-child{grid-row:span 2;max-height:128px}
+@media(min-width:640px){[data-archive][data-view="list"] .hybrid-skel{grid-template-columns:160px minmax(0,1fr)}[data-archive][data-view="list"] .hybrid-skel .eco-skel:first-child{max-height:170px}}
+@keyframes hybrid-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hybrid-new{animation:hybrid-in .35s var(--eco-out,ease) both}
+@media(prefers-reduced-motion:reduce){.hybrid-new{animation:none}}
 /* Quick view: compact bottom sheet (mobile) / centred modal (desktop).
    Scroll area + sticky action footer (safe-area aware) so qty/Add/Order
    are always visible and nothing is cut off at the bottom. */

@@ -44,8 +44,18 @@ What the theme does instead:
 Collection pages (Shop / `collection/all` and every collection) have a
 sticky desktop filter sidebar (or a desktop drawer, section setting
 **Filter layout**), a mobile filter drawer, category chips, sort,
-grid/list toggle, load-more or page numbers, active-filter chips and a
+grid/list toggle, hybrid pagination (next 2 pages auto-load on scroll,
+then a Load more button; button-only and page numbers also available),
+active-filter chips and a
 product count — all section settings in the theme editor.
+
+Hybrid pagination (collection + search, section setting **Pagination**,
+default): scrolling auto-loads the next 2 pages with skeleton cards,
+then Load more gates each further page so the footer stays reachable.
+The URL updates to the last loaded page (filters/sort preserved), and
+returning from a product restores the loaded pages and scroll position.
+Save-Data/2G shoppers get the button immediately; with no JS the button
+is a normal next-page link.
 
 Facet groups (brand/vendor, product type, size, colour, availability,
 price) come from Shopify admin → **Search & Discovery → Filters**:

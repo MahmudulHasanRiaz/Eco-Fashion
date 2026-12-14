@@ -322,6 +322,7 @@
   });
   /* AJAX archive swap replaces section HTML: re-apply view */
   new MutationObserver(function () {
+    if (typeof hybridInitAll === 'function') hybridInitAll();
     document.querySelectorAll('[data-archive]:not([data-view])').forEach(function (sec) {
       var saved = null;
       try { saved = localStorage.getItem('eco-archive-view'); } catch (e) {}
@@ -329,40 +330,348 @@
     });
   }).observe(document.body, { childList: true, subtree: true });
 
-  /* Load more: fetch next page, append cards, update button/count */
-  document.addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-load-more]');
-    if (!btn || btn.disabled) return;
-    var url = btn.dataset.nextUrl;
-    if (!url) return;
-    var sec = btn.closest('[data-archive]') || document;
+  /* Hybrid pagination (collection + search archives).
+     Best-for-platform flow: the next 2 pages auto-load as the shopper
+     scrolls (IntersectionObserver sentinel, 600px lookahead), then a
+     Load more button gates every further page so the footer stays
+     reachable and the shopper keeps control. Fetches use the Section
+     Rendering API (?section_id=) instead of full pages when possible.
+     The URL is replaceState'd to the last loaded page (filters/sort
+     ride along in paginate.next.url), and page + scroll position are
+     kept in sessionStorage: coming back from a product re-loads the
+     earlier pages above the current one and restores the exact scroll
+     spot (bfcache restores are left to the browser). Skeleton cards
+     hold the grid shape while a page loads. Save-Data / 2G shoppers
+     skip auto-load and get the button straight away. The button is a
+     real link, so no-JS still paginates normally. */
+  var hybridStates = [];
+  var hybridFirstInit = true;
+  var hybridSaveData = !!(navigator.connection &&
+    (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || '')));
+
+  function hybridKey() {
+    var u = new URL(location.href);
+    u.searchParams.delete('page');
+    u.searchParams.delete('section_id');
+    return 'eco-archive:' + u.pathname + '?' + u.searchParams.toString();
+  }
+  function hybridStored(key) {
+    try { return JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) { return null; }
+  }
+  function hybridSave(st, fromProduct) {
+    try {
+      var prev = hybridStored(st.key) || {};
+      sessionStorage.setItem(st.key, JSON.stringify({
+        page: st.page, y: window.scrollY, ts: Date.now(),
+        fromProduct: !!fromProduct, handle: prev.handle || null
+      }));
+    } catch (e) {}
+  }
+  function hybridCardKey(el) {
+    if (el.dataset && el.dataset.productId) return 'p' + el.dataset.productId;
+    var a = el.querySelector && el.querySelector('a[href]');
+    return a ? 'u' + a.getAttribute('href') : null;
+  }
+  function hybridSkeletons(st, prepend) {
+    var cols = 2;
+    try { cols = getComputedStyle(st.grid).gridTemplateColumns.split(' ').length || 2; } catch (e) {}
+    var list = st.sec && st.sec.dataset.view === 'list';
+    var n = list ? 3 : Math.min(8, Math.max(2, cols * 2));
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < n; i++) {
+      var card = document.createElement('div');
+      card.className = 'eco-skel-card hybrid-skel';
+      card.setAttribute('aria-hidden', 'true');
+      card.innerHTML = '<span class="eco-skel"></span><span class="eco-skel eco-skel-line"></span><span class="eco-skel eco-skel-line eco-skel-line--short"></span>';
+      frag.appendChild(card);
+    }
+    if (prepend && st.grid.firstChild) st.grid.insertBefore(frag, st.grid.firstChild);
+    else st.grid.appendChild(frag);
+    st.grid.setAttribute('aria-busy', 'true');
+    return st.grid.querySelectorAll('.hybrid-skel');
+  }
+  function hybridClearSkeletons(st) {
+    st.grid.querySelectorAll('.hybrid-skel').forEach(function (el) { el.remove(); });
+    st.grid.removeAttribute('aria-busy');
+  }
+  function hybridFetch(st, url) {
+    if (st.prefetch && st.prefetch.url === url) return st.prefetch.promise;
+    var fetchUrl = url;
+    var secEl = st.wrap.closest('.shopify-section');
+    if (secEl && secEl.id) {
+      var u = new URL(url, location.href);
+      u.searchParams.set('section_id', secEl.id.replace(/^shopify-section-/, ''));
+      fetchUrl = u.pathname + u.search;
+    }
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 12000) : null;
+    var promise = fetch(fetchUrl, {
+      headers: { 'Accept': 'text/html' }, credentials: 'same-origin',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.text();
+    }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      if (!doc.querySelector('[data-archive-grid]')) throw new Error('no grid');
+      return doc;
+    }).finally(function () { if (timer) clearTimeout(timer); });
+    /* A failed prefetch must not poison the real click: drop the cache. */
+    promise.catch(function () { if (st.prefetch && st.prefetch.url === url) st.prefetch = null; });
+    st.prefetch = { url: url, promise: promise };
+    return promise;
+  }
+  function hybridGate(st) {
+    if (!st.btn) return;
+    var gated = st.mode !== 'hybrid' || st.autoLeft <= 0 || st.failures > 0 ||
+      typeof IntersectionObserver === 'undefined';
+    st.wrap.classList.toggle('is-gated', gated);
+    if (!st.loading && !st.failures) st.btn.textContent = st.label;
+  }
+  function hybridEnd(st, doc) {
+    st.nextUrl = null;
+    if (st.observer) st.observer.disconnect();
+    if (st.btn) st.btn.remove();
+    st.btn = null;
+    st.wrap.classList.add('is-end');
+    var nextCount = doc && doc.querySelector('.load-more-count');
+    if (nextCount && st.count) st.count.textContent = nextCount.textContent;
+  }
+  function hybridAppend(st, doc, prepend) {
+    var nextGrid = doc.querySelector('[data-archive-grid]');
+    if (!nextGrid) return 0;
+    var seen = {};
+    st.grid.querySelectorAll(':scope > *').forEach(function (el) {
+      var k = hybridCardKey(el); if (k) seen[k] = 1;
+    });
+    var frag = document.createDocumentFragment();
+    var added = 0;
+    Array.prototype.forEach.call(nextGrid.children, function (card) {
+      var k = hybridCardKey(card);
+      if (k && seen[k]) return;
+      if (k) seen[k] = 1;
+      var node = document.importNode(card, true);
+      if (!prepend) node.classList.add('hybrid-new');
+      frag.appendChild(node);
+      added++;
+    });
+    if (prepend && st.grid.firstChild) st.grid.insertBefore(frag, st.grid.firstChild);
+    else st.grid.appendChild(frag);
+    if (window.syncWishlistStates) window.syncWishlistStates(st.grid);
+    return added;
+  }
+  function hybridLoadNext(st, source) {
+    if (st.loading || !st.nextUrl || !st.wrap.isConnected) return;
+    st.loading = true;
+    var url = st.nextUrl;
+    hybridSkeletons(st, false);
+    if (st.btn) { st.btn.setAttribute('aria-disabled', 'true'); st.btn.textContent = 'Loading…'; }
+    hybridFetch(st, url).then(function (doc) {
+      if (!st.wrap.isConnected) return;
+      hybridClearSkeletons(st);
+      hybridAppend(st, doc, false);
+      var nextWrap = doc.querySelector('[data-hybrid-pagination]');
+      var nextBtn = doc.querySelector('[data-load-more]');
+      st.page = nextWrap ? (parseInt(nextWrap.dataset.currentPage, 10) || st.page + 1) : st.page + 1;
+      st.failures = 0;
+      st.allowNav = false;
+      if (source === 'auto' && st.autoLeft > 0) st.autoLeft--;
+      var nextCount = doc.querySelector('.load-more-count');
+      if (nextCount && st.count) st.count.textContent = nextCount.textContent;
+      try { history.replaceState(history.state, '', url); } catch (e) {}
+      hybridSave(st, false);
+      if (nextBtn && nextBtn.dataset.nextUrl) {
+        st.nextUrl = nextBtn.dataset.nextUrl;
+        if (st.btn) { st.btn.href = st.nextUrl; st.btn.dataset.nextUrl = st.nextUrl; }
+      } else {
+        hybridEnd(st, doc);
+      }
+    }).catch(function () {
+      if (!st.wrap.isConnected) return;
+      hybridClearSkeletons(st);
+      st.failures++;
+      st.autoLeft = 0; /* never yank a scrolling shopper to a new page */
+      if (st.btn) {
+        st.btn.textContent = st.failures >= 2 ? st.label : 'Couldn’t load — try again';
+        if (st.failures >= 2) st.allowNav = true; /* last resort: real link */
+      }
+    }).finally(function () {
+      st.loading = false;
+      if (st.btn) st.btn.removeAttribute('aria-disabled');
+      hybridGate(st);
+      /* Short page / tall screen: sentinel may still be in range and
+         IntersectionObserver will not re-fire while it stays visible. */
+      if (st.autoLeft > 0 && st.nextUrl && st.sentinel && st.wrap.isConnected) {
+        requestAnimationFrame(function () {
+          if (!st.loading && st.autoLeft > 0 && st.sentinel.getBoundingClientRect().top < window.innerHeight + 600) {
+            hybridLoadNext(st, 'auto');
+          }
+        });
+      }
+    });
+  }
+  function hybridRestorePrev(st, isInitial) {
+    var stored = hybridStored(st.key);
+    var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+    var backForward = nav.type === 'back_forward';
+    var shopperLoaded = stored && stored.page >= st.page && Date.now() - (stored.ts || 0) < 30 * 60 * 1000;
+    /* Direct deep links (shared ?page=20) keep normal pagination;
+       only restore when this shopper actually loaded through, came
+       back, or landed inside the hybrid auto range. */
+    if (!shopperLoaded && !backForward && st.page > 3) return;
+    if (st.page - 1 > 12 && !shopperLoaded) return;
+    var urls = [];
+    for (var p = 1; p < st.page; p++) {
+      var u = new URL(location.href);
+      u.searchParams.set('page', String(p));
+      u.searchParams.delete('section_id');
+      urls.push(u.pathname + u.search);
+    }
+    st.loading = true;
+    hybridSkeletons(st, true);
+    var docs = new Array(urls.length);
+    var chain = Promise.resolve();
+    urls.forEach(function (url, i) {
+      /* Batches of 3: fast return without hammering the storefront. */
+      if (i % 3 === 0) {
+        chain = chain.then(function () {
+          return Promise.all(urls.slice(i, i + 3).map(function (u2, j) {
+            return hybridFetch(st, u2).then(function (doc) { docs[i + j] = doc; });
+          }));
+        });
+      }
+    });
+    chain.then(function () {
+      if (!st.wrap.isConnected) return;
+      hybridClearSkeletons(st);
+      /* Prepend newest-first so page order ends up 1..N top to bottom. */
+      for (var i = docs.length - 1; i >= 0; i--) if (docs[i]) hybridAppend(st, docs[i], true);
+      var restoreScroll = isInitial && stored && (backForward || stored.fromProduct) &&
+        Date.now() - (stored.ts || 0) < 30 * 60 * 1000;
+      if (restoreScroll) {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            window.scrollTo({ top: stored.y || 0, behavior: 'instant' });
+          });
+        });
+        hybridSave(st, false);
+      }
+    }).catch(function () {
+      if (st.wrap.isConnected) hybridClearSkeletons(st);
+    }).finally(function () {
+      st.loading = false;
+      st.prefetch = null;
+      hybridGate(st);
+      if (st.autoLeft > 0 && st.nextUrl && st.sentinel && st.wrap.isConnected &&
+          st.sentinel.getBoundingClientRect().top < window.innerHeight + 600) {
+        hybridLoadNext(st, 'auto');
+      }
+    });
+  }
+  function hybridInit(wrap) {
+    if (wrap.dataset.hybridInit) return;
+    wrap.dataset.hybridInit = '1';
+    var sec = wrap.closest('[data-archive]') || document;
     var grid = sec.querySelector('[data-archive-grid]');
     if (!grid) return;
-    btn.disabled = true;
-    var label = btn.textContent;
-    btn.textContent = 'Loading…';
-    fetch(url, { headers: { 'Accept': 'text/html' } })
-      .then(function (r) { if (!r.ok) throw 0; return r.text(); })
-      .then(function (html) {
-        var doc = new DOMParser().parseFromString(html, 'text/html');
-        var nextGrid = doc.querySelector('[data-archive-grid]');
-        if (nextGrid) {
-          Array.prototype.forEach.call(nextGrid.children, function (card) { grid.appendChild(document.importNode(card, true)); });
+    var btn = wrap.querySelector('[data-load-more]');
+    var page = parseInt(wrap.dataset.currentPage, 10) || 1;
+    var mode = wrap.dataset.paginationMode || 'hybrid';
+    var autoPages = parseInt(wrap.dataset.autoPages, 10) || 2;
+    var st = {
+      wrap: wrap, sec: sec, grid: grid, btn: btn,
+      count: wrap.querySelector('.load-more-count'),
+      sentinel: wrap.querySelector('[data-load-sentinel]'),
+      label: btn ? btn.textContent.trim() : 'Load more',
+      mode: mode, page: page,
+      nextUrl: btn ? (btn.dataset.nextUrl || btn.getAttribute('href')) : null,
+      autoLeft: (mode === 'hybrid' && !hybridSaveData)
+        ? Math.max(0, autoPages - (page - 1)) : 0,
+      loading: false, failures: 0, allowNav: false,
+      observer: null, prefetch: null, key: hybridKey()
+    };
+    hybridStates.push(st);
+    var isInitial = hybridFirstInit;
+    hybridGate(st);
+    if (st.sentinel && typeof IntersectionObserver !== 'undefined') {
+      st.observer = new IntersectionObserver(function (entries) {
+        if (entries.some(function (en) { return en.isIntersecting; }) &&
+            st.autoLeft > 0 && !st.loading) {
+          hybridLoadNext(st, 'auto');
         }
-        var nextBtn = doc.querySelector('[data-load-more]');
-        var wrap = btn.closest('.load-more-wrap');
-        if (nextBtn && nextBtn.dataset.nextUrl) {
-          btn.dataset.nextUrl = nextBtn.dataset.nextUrl;
-          btn.disabled = false; btn.textContent = label;
-          var count = wrap && wrap.querySelector('.load-more-count');
-          var nextCount = doc.querySelector('.load-more-count');
-          if (count && nextCount) count.textContent = nextCount.textContent;
-        } else if (wrap) { wrap.remove(); }
-        if (window.syncWishlistStates) window.syncWishlistStates(grid);
-        try { history.replaceState(null, '', url); } catch (err) {}
-      })
-      .catch(function () { btn.disabled = false; btn.textContent = label; location.href = url; });
+      }, { rootMargin: '600px 0px' });
+      st.observer.observe(st.sentinel);
+    }
+    if (btn) {
+      ['pointerenter', 'focus', 'touchstart'].forEach(function (ev) {
+        btn.addEventListener(ev, function () {
+          if (st.nextUrl && !st.loading) hybridFetch(st, st.nextUrl).catch(function () {});
+        }, { passive: true });
+      });
+    }
+    if (page > 1) hybridRestorePrev(st, isInitial);
+    else if (!st.nextUrl) hybridEnd(st, null);
+  }
+  function hybridInitAll() {
+    hybridStates = hybridStates.filter(function (st) {
+      if (st.wrap.isConnected) return true;
+      if (st.observer) st.observer.disconnect();
+      return false;
+    });
+    document.querySelectorAll('[data-hybrid-pagination]').forEach(hybridInit);
+    hybridFirstInit = false;
+  }
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-load-more]');
+    if (btn) {
+      var st = hybridStates.filter(function (s) { return s.btn === btn; })[0];
+      if (!st || st.allowNav) return; /* allowNav: let the real link work */
+      e.preventDefault();
+      hybridLoadNext(st, 'button');
+      return;
+    }
+    /* Remember the exact spot before leaving for a product page. */
+    var link = e.target.closest('[data-archive-grid] a[href*="/products/"]');
+    if (link && hybridStates.length) {
+      var cur = hybridStates.filter(function (s) { return s.wrap.isConnected; })[0];
+      if (cur) {
+        hybridSave(cur, true);
+        try {
+          var saved = hybridStored(cur.key) || {};
+          var card = link.closest('[data-handle]');
+          saved.handle = card ? card.dataset.handle : null;
+          sessionStorage.setItem(cur.key, JSON.stringify(saved));
+        } catch (err) {}
+      }
+    }
   });
+  var hybridScrollTick = false;
+  addEventListener('scroll', function () {
+    if (hybridScrollTick) return;
+    hybridScrollTick = true;
+    requestAnimationFrame(function () {
+      hybridScrollTick = false;
+      hybridStates.forEach(function (st) {
+        if (st.wrap.isConnected && st.page > 1) hybridSave(st, false);
+      });
+    });
+  }, { passive: true });
+  addEventListener('pagehide', function () {
+    hybridStates.forEach(function (st) {
+      if (!st.wrap.isConnected) return;
+      var prev = hybridStored(st.key);
+      hybridSave(st, !!(prev && prev.fromProduct));
+    });
+  });
+  addEventListener('pageshow', function (e) {
+    if (!e.persisted) return; /* bfcache: DOM + scroll already restored */
+    hybridStates.forEach(function (st) {
+      st.loading = false;
+      hybridClearSkeletons(st);
+      hybridGate(st);
+    });
+  });
+  hybridInitAll();
 
   /* Quick view dialog: /products/{handle}.js. Compact bottom sheet on
      mobile, centred modal on desktop. Variant pills inside (no

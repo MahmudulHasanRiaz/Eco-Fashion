@@ -615,7 +615,7 @@ function dedupeReco(){
 document.addEventListener('click',e=>{
  if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
  const a=e.target.closest('a[href]');
- if(!a||a.target==='_blank'||a.hasAttribute('download')||a.hasAttribute('data-open-cart'))return;
+ if(!a||a.target==='_blank'||a.hasAttribute('download')||a.hasAttribute('data-open-cart')||a.hasAttribute('data-load-more'))return;
  try{const u=new URL(a.href,location.href);
   if(u.origin!==location.origin)return;
   if(u.pathname===location.pathname&&u.search===location.search)return;
