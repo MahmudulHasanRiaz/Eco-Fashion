@@ -646,8 +646,21 @@
         place.textContent = (cfg.placeOrder || 'Place order') + ' · ' + total;
       }
       var topBody = form.querySelector('[data-eco-co-top-body]');
+      var topDetails = topBody ? topBody.closest('details') : null;
+      /* v1.17.4 flash root: browser form-restoration could reload
+         with the top summary <details> open, showing the cloned
+         bottom summary expanded for a beat before settling.
+         Force closed on first paint; clone lazily on first open
+         so no summary content exists in the closed bar at all. */
+      if (topDetails && !topDetails.dataset.ecoInit) {
+        topDetails.dataset.ecoInit = '1';
+        topDetails.removeAttribute('open');
+        topDetails.addEventListener('toggle', function () {
+          if (topDetails.open) syncSummary();
+        });
+      }
       var table = form.querySelector('#order_review table.eco-review-table, #order_review table.shop_table');
-      if (topBody && table && topBody.dataset.ecoSig !== table.innerHTML.length + ':' + total) {
+      if (topBody && table && topDetails && topDetails.open && topBody.dataset.ecoSig !== table.innerHTML.length + ':' + total) {
         topBody.dataset.ecoSig = table.innerHTML.length + ':' + total;
         var clone = table.cloneNode(true);
         clone.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });

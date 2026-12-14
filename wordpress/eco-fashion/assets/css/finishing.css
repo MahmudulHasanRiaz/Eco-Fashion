@@ -1911,3 +1911,6 @@ body .eco-switch-row input:checked+.eco-switch::after{transform:translateX(17px)
   body .eco-shop__filter-actions{position:sticky;bottom:0;z-index:3;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 16px -12px rgba(0,0,0,.25)}
   body .eco-shop__filter-form{padding-bottom:12px}
 }
+
+/* v1.17.4: closed top summary can never flash expanded content */
+body .eco-co-topsummary:not([open])>.eco-co-topsummary__body{display:none!important}
