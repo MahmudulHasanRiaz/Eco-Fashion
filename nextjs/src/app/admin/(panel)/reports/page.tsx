@@ -39,15 +39,15 @@ export default async function ReportsPage() {
   const cards = [["Today", today], ["Last 7 days", week], ["Last 30 days", month]] as const;
   const m = (v: number) => formatMoney(v, config.currency.symbol);
   return <div><PageHeader title="Reports">
-      <a href="/api/admin/export?type=products" className={`${btnGhost} flex-1 sm:flex-none`}>Products CSV</a>
-      <a href="/api/admin/export?type=orders" className={`${btnGhost} flex-1 sm:flex-none`}>Orders CSV</a>
-      <a href="/api/admin/export?type=customers" className={`${btnGhost} flex-1 sm:flex-none`}>Customers CSV</a>
+      <a href="/api/admin/export?type=products" className={`${btnGhost} min-h-9 flex-1 text-xs sm:flex-none sm:text-sm`}>Products CSV</a>
+      <a href="/api/admin/export?type=orders" className={`${btnGhost} min-h-9 flex-1 text-xs sm:flex-none sm:text-sm`}>Orders CSV</a>
+      <a href="/api/admin/export?type=customers" className={`${btnGhost} min-h-9 flex-1 text-xs sm:flex-none sm:text-sm`}>Customers CSV</a>
     </PageHeader>
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid grid-cols-3 gap-2 sm:gap-3">
       {cards.map(([label, s]) => <Card key={label} title={label}>
-        <p className="truncate text-xl font-bold tabular-nums sm:text-2xl">{m(s.revenue)}</p><p className="text-sm text-muted-foreground tabular-nums">{s.orders} orders</p></Card>)}
+        <p className="truncate text-base font-bold tabular-nums sm:text-2xl">{m(s.revenue)}</p><p className="text-xs text-muted-foreground tabular-nums sm:text-sm">{s.orders} orders</p></Card>)}
     </div>
-    <div className="mt-4 grid gap-4 lg:grid-cols-2">
+    <div className="mt-3 grid gap-3 lg:grid-cols-2">
       <Card title="Top products (30 days)">
         <div className="grid gap-2 text-sm">
           {top.map((p) => <div key={p.sku} className="flex items-center justify-between gap-3"><span className="min-w-0 truncate" title={p.name}>{p.name} <span className="text-muted-foreground tabular-nums">× {p.qty}</span></span><span className="shrink-0 font-semibold tabular-nums">{m(p.revenue)}</span></div>)}

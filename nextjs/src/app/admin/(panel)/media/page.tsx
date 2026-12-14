@@ -39,12 +39,12 @@ export default async function MediaPage({ searchParams }: {
       <Card title="Upload images">
         <MediaUploader />
         <p className="mt-2 text-xs text-muted-foreground">
-          Storage: {storage.driver === "r2" ? "Cloudflare R2" : "Local (public/uploads)"}.
+          Storage: {storage.driver === "r2" ? "Cloudflare R2" : "Local uploads"}.
           Images here can be reused in products, categories, content, size charts and logo/favicon.
         </p>
       </Card>
 
-      <div className="mt-5 flex flex-wrap items-center gap-3">
+      <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <ListSearch action="/admin/media" q={q} className="min-w-0 flex-1"
           placeholder="Search name, alt text or URL" label="Search media" />
         <ResultsSummary page={page} total={total} noun="images" perPage={PAGE_SIZE} />

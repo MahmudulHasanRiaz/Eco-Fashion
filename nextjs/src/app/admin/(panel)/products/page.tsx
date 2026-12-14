@@ -8,8 +8,8 @@ export const metadata = { title: "Products" };
 import { loadStoreConfig } from "@/server/settings/load";
 import { formatMoney } from "@/lib/money";
 import { ADMIN_PER_PAGE, clampPage, parsePage } from "@/lib/admin-list";
-import { AdminAlert, AdminEmptyState, Badge, ConfirmButton, Field, PageHeader, SavedBanner, SearchableSelect, btnCls, filterBarCls, filterFieldCls, filterFieldSmCls, filterSearchCls, inputCls, selectCls, tableCls, tableWrapCls, tdCls, tdNumCls, thCls, thNumCls, trCls, SubmitButton } from "@/components/admin/ui";
-import { ClearFilters, MobileCard, Pagination, ResultsSummary } from "@/components/admin/list-ui";
+import { AdminAlert, AdminEmptyState, Badge, ConfirmButton, Field, PageHeader, SavedBanner, SearchableSelect, btnCls, filterFieldCls, filterFieldSmCls, filterSearchCls, inputCls, selectCls, tableCls, tableWrapCls, tdCls, tdNumCls, thCls, thNumCls, trCls, SubmitButton } from "@/components/admin/ui";
+import { ClearFilters, FilterDrawer, MobileCard, Pagination, ResultsSummary } from "@/components/admin/list-ui";
 import { escapeLikePattern } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
@@ -109,7 +109,7 @@ export default async function ProductsPage({ searchParams }: {
           This product is synced from EcoMate and is managed there. It stays sellable in this store.
         </AdminAlert>
       )}
-      <form className={filterBarCls} role="search">
+      <FilterDrawer active={filtersActive}>
         <Field label="Search" className={filterSearchCls}>
           <input autoComplete="off" name="q" defaultValue={q} placeholder="Name or SKU" className={inputCls} />
         </Field>
@@ -128,7 +128,7 @@ export default async function ProductsPage({ searchParams }: {
             <option value="">All stock</option><option value="in">In stock</option><option value="out">Out of stock</option>
           </select>
         </Field>
-      </form>
+      </FilterDrawer>
       <div className="mb-2 flex items-center justify-between gap-2">
         <ResultsSummary page={page} total={total} noun="products" />
         <ClearFilters href="/admin/products" active={filtersActive} />
@@ -146,7 +146,7 @@ export default async function ProductsPage({ searchParams }: {
       ) : (
         <>
           {/* Mobile: card rows — every field and action reachable at 360px. */}
-          <div className="grid gap-2 md:hidden">
+          <div className="grid min-w-0 grid-cols-1 gap-2 md:hidden">
             {rows.map((p) => (
               <MobileCard key={p.id}>
                 <div className="flex items-start gap-3">
@@ -158,7 +158,7 @@ export default async function ProductsPage({ searchParams }: {
                       {p.categoryId ? ` · ${catName.get(p.categoryId) ?? ""}` : ""} · {variantLabel(p)}
                     </p>
                   </div>
-                  <p className="shrink-0 font-bold tabular-nums">{formatMoney(p.price, config.currency.symbol)}</p>
+                  <p className="max-w-[38%] shrink-0 break-words text-right font-bold tabular-nums">{formatMoney(p.price, config.currency.symbol)}</p>
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   {statusBadge(p)}{stockBadge(p)}

@@ -8,8 +8,8 @@ import { deleteBlocked, saveBlocked } from "@/server/admin/actions";
 import { loadStoreConfig } from "@/server/settings/load";
 import { formatMoney } from "@/lib/money";
 import { ADMIN_PER_PAGE, clampPage, parsePage } from "@/lib/admin-list";
-import { AdminEmptyState, Badge, Card, ConfirmButton, Field, PageHeader, SavedBanner, alertCls, filterBarCls, filterFieldCls, filterSearchCls, inputCls, selectCls, tableCls, tableWrapCls, tdCls, tdNumCls, thCls, thNumCls, trCls, SubmitButton } from "@/components/admin/ui";
-import { ClearFilters, ForbiddenState, MobileCard, Pagination, ResultsSummary } from "@/components/admin/list-ui";
+import { AdminEmptyState, Badge, Card, ConfirmButton, Field, PageHeader, SavedBanner, alertCls, filterFieldCls, filterSearchCls, inputCls, selectCls, tableCls, tableWrapCls, tdCls, tdNumCls, thCls, thNumCls, trCls, SubmitButton } from "@/components/admin/ui";
+import { ClearFilters, FilterDrawer, ForbiddenState, MobileCard, Pagination, ResultsSummary } from "@/components/admin/list-ui";
 import { escapeLikePattern } from "@/lib/validate";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Customers" };
@@ -53,7 +53,7 @@ export default async function CustomersPage({ searchParams }: {
   return (
     <div>
       <PageHeader title="Customers" /><SavedBanner saved={saved} />
-      <form className={filterBarCls} role="search">
+      <FilterDrawer>
         <Field label="Search" className={filterSearchCls}>
           <input autoComplete="off" name="q" defaultValue={q} placeholder="Name, phone or email" className={inputCls} />
         </Field>
@@ -63,7 +63,7 @@ export default async function CustomersPage({ searchParams }: {
             <option value="">All customers</option><option value="yes">Has account</option><option value="guest">Guest checkout</option>
           </select>
         </Field>
-      </form>
+      </FilterDrawer>
       <div className="mb-3 flex flex-wrap gap-1.5 text-xs font-medium">
         <Badge>{total} customer{total === 1 ? "" : "s"}</Badge><Badge>{blockedTotal} blocked</Badge>
       </div>

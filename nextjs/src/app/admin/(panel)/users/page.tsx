@@ -7,8 +7,8 @@ import { StepUpField } from "@/components/admin/step-up-field";
 import { loadRawSetting } from "@/server/settings/load";
 import { requireStaff } from "@/server/auth/session";
 import { ADMIN_PER_PAGE, clampPage, parsePage } from "@/lib/admin-list";
-import { AdminAlert, AdminEmptyState, Badge, Card, ConfirmButton, Field, PageHeader, SavedBanner, checkboxCls, filterBarCls, inputCls, selectCls, SubmitButton } from "@/components/admin/ui";
-import { ClearFilters, Pagination, ResultsSummary } from "@/components/admin/list-ui";
+import { AdminAlert, AdminEmptyState, Badge, Card, ConfirmButton, Field, PageHeader, SavedBanner, checkboxCls, inputCls, selectCls, SubmitButton } from "@/components/admin/ui";
+import { ClearFilters, FilterDrawer, Pagination, ResultsSummary } from "@/components/admin/list-ui";
 import { TwoFactorPanel } from "@/components/admin/TwoFactorPanel";
 import { escapeLikePattern } from "@/lib/validate";
 export const dynamic = "force-dynamic";
@@ -52,7 +52,7 @@ export default async function UsersPage({ searchParams }: {
       )}
       <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card title="Staff">
-          <form className={filterBarCls} role="search">
+          <FilterDrawer>
             <Field label="Search" className="min-w-40 flex-1">
               <input autoComplete="off" name="q" defaultValue={q} placeholder="Name or email" className={inputCls} />
             </Field>
@@ -63,7 +63,7 @@ export default async function UsersPage({ searchParams }: {
                 <option value="manager">Manager</option><option value="staff">Staff</option>
               </select>
             </Field>
-          </form>
+          </FilterDrawer>
           <div className="mb-2 flex items-center justify-between gap-2">
             <ResultsSummary page={page} total={total} noun="staff users" />
             <ClearFilters href="/admin/users" active={filtersActive} />

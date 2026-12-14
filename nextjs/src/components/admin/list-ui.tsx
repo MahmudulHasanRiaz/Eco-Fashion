@@ -1,7 +1,8 @@
 "use client";
 import { useId, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Plus, Search, SlidersHorizontal, X } from "lucide-react";
+import { useEffect } from "react";
 import { ADMIN_PER_PAGE, pageCount, pageRange } from "@/lib/admin-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { btnCompactCls, inputCls } from "./ui";
@@ -121,7 +122,7 @@ export function MobileCard({ children, tone = "raised" }: {
   children: React.ReactNode; tone?: "raised" | "plain";
 }) {
   return (
-    <div className={`rounded-lg border border-border p-3 ${tone === "raised" ? "bg-surface-raised" : "bg-background"}`}>
+    <div className={`min-w-0 max-w-full overflow-hidden rounded-lg border border-border p-3 ${tone === "raised" ? "bg-surface-raised" : "bg-background"}`}>
       {children}
     </div>
   );
@@ -221,5 +222,47 @@ export function AddAtTop({ label, children, defaultOpen = false }: {
       </summary>
       <div className="border-t border-border p-4">{children}</div>
     </details>
+  );
+}
+
+/** Mobile: filters live in a drawer behind a Filters button (never an open
+ *  stack above the list). Desktop: the same form inline as a filter bar. */
+export function FilterDrawer({ children, active = false }: {
+  children: React.ReactNode; active?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [open ]);
+  return (
+    <>
+      <div className="mb-3 md:hidden">
+        <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog"
+          className="inline-flex min-h-10 items-center gap-2 rounded-md border border-border-strong px-3 text-sm font-semibold">
+          <SlidersHorizontal size={16} aria-hidden />Filters
+          {active && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-foreground px-1 text-[11px] font-bold text-background">•</span>}
+        </button>
+      </div>
+      {open && <button type="button" aria-label="Close filters" onClick={() => setOpen(false)}
+        className="fixed inset-0 z-40 bg-black/50 md:hidden" />}
+      <form role="search" aria-label="Filters"
+        className={open
+          ? "fixed inset-y-0 right-0 z-50 flex w-[86vw] max-w-sm flex-col gap-3 overflow-y-auto bg-background p-4 shadow-xl [&>label]:w-full [&>label]:max-w-none md:static md:z-auto md:w-auto md:max-w-none md:flex-row md:flex-wrap md:items-end md:gap-2 md:overflow-visible md:bg-transparent md:p-0 md:shadow-none"
+          : "mb-3 hidden flex-wrap items-end gap-2 md:flex"}>
+        <div className="flex items-center justify-between md:hidden">
+          <p className="text-base font-bold">Filters</p>
+          <button type="button" onClick={() => setOpen(false)} aria-label="Close filters"
+            className="grid h-10 w-10 place-items-center rounded-md border border-border-strong">
+            <X size={18} aria-hidden />
+          </button>
+        </div>
+        {children}
+      </form>
+    </>
   );
 }

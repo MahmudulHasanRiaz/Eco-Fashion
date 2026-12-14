@@ -4,8 +4,8 @@ import { getDb } from "@/server/db";
 import { adminAuditLog } from "@/server/db/schema";
 import { requireStaffPage } from "@/server/auth/session";
 import { ADMIN_PER_PAGE, clampPage, parsePage } from "@/lib/admin-list";
-import { AdminEmptyState, Card, Field, PageHeader, SubmitButton, filterBarCls, filterFieldCls, filterSearchCls, inputCls, selectCls } from "@/components/admin/ui";
-import { ClearFilters, Pagination, ResultsSummary } from "@/components/admin/list-ui";
+import { AdminEmptyState, Card, Field, PageHeader, SubmitButton, filterFieldCls, filterSearchCls, inputCls, selectCls } from "@/components/admin/ui";
+import { ClearFilters, FilterDrawer, Pagination, ResultsSummary } from "@/components/admin/list-ui";
 import { escapeLikePattern } from "@/lib/validate";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Audit log" };
@@ -60,10 +60,10 @@ export default async function AuditPage({ searchParams }: {
     <div>
       <PageHeader title="Audit log" />
       <p className="mb-3 text-sm text-muted-foreground">
-        Sensitive admin actions (payment gateways, coupons, payment verification,
-        staff, settings, bridge secrets). Kept for 12 months.
+        Admin actions — products, media, categories, orders, payments, coupons,
+        staff, settings and bridge changes. Kept for 12 months.
       </p>
-      <form className={filterBarCls} role="search">
+      <FilterDrawer active={Boolean(q || action || actor || sp.from || sp.to)}>
         <Field label="Search" className={filterSearchCls}>
           <input name="q" defaultValue={q} placeholder="Action, entity, detail or user" className={inputCls} />
         </Field>
@@ -76,10 +76,10 @@ export default async function AuditPage({ searchParams }: {
         <Field label="User" className={filterFieldCls}>
           <input name="actor" defaultValue={actor} placeholder="Email contains" className={inputCls} />
         </Field>
-        <Field label="From"><input type="date" name="from" defaultValue={sp.from ?? ""} className={inputCls} /></Field>
-        <Field label="To"><input type="date" name="to" defaultValue={sp.to ?? ""} className={inputCls} /></Field>
+        <Field label="From" className={filterFieldCls}><input type="date" name="from" defaultValue={sp.from ?? ""} className={`${inputCls} min-w-0`} /></Field>
+        <Field label="To" className={filterFieldCls}><input type="date" name="to" defaultValue={sp.to ?? ""} className={`${inputCls} min-w-0`} /></Field>
         <SubmitButton admin variant="outline">Filter</SubmitButton>
-      </form>
+      </FilterDrawer>
       <div className="mb-2 flex items-center justify-between gap-2">
         <ResultsSummary page={page} total={total} noun="entries" />
         <ClearFilters href="/admin/audit" active={Boolean(q || action || actor || sp.from || sp.to)} />
@@ -90,7 +90,7 @@ export default async function AuditPage({ searchParams }: {
             actionHref="/admin/audit" actionLabel="Clear filters" />
         ) : (
           <AdminEmptyState title="No audit entries yet"
-            body="Sensitive admin actions — settings, payment verification, coupons, staff and bridge changes — will be recorded here as they happen." />
+            body="Admin actions — products, media, categories, orders, payments, settings and staff changes — will be recorded here as they happen." />
         )
       ) : (
         <Card>

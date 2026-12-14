@@ -83,3 +83,21 @@ describe("display + form helpers", () => {
     expect(dedupeUrls(["/uploads/a.jpg"], ["/uploads/a.jpg"])).toEqual([]);
   });
 });
+
+describe("media upload limits (Hostinger regression)", () => {
+  it("server action body limit covers 10 x 5 MB uploads", async () => {
+    const { readFileSync } = await import("node:fs");
+    const cfg = readFileSync("next.config.ts", "utf8");
+    // Next's default 1 MB server-action limit rejected real photos with a
+    // generic error page; the advertised 10 x 5 MB needs >= 50 MB.
+    expect(cfg).toContain('bodySizeLimit: "55mb"');
+  });
+  it("local uploads dir honours UPLOADS_DIR", async () => {
+    const { localUploadsDir } = await import("@/server/storage");
+    const prev = process.env.UPLOADS_DIR;
+    process.env.UPLOADS_DIR = "/tmp/eco-uploads";
+    expect(localUploadsDir()).toBe("/tmp/eco-uploads");
+    if (prev === undefined) delete process.env.UPLOADS_DIR; else process.env.UPLOADS_DIR = prev;
+    expect(localUploadsDir()).toContain("uploads");
+  });
+});

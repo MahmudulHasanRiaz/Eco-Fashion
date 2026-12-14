@@ -1,5 +1,5 @@
 import { createHash, createHmac, randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { decryptSecret } from "@/lib/crypto";
 import { loadRawSetting } from "@/server/settings/load";
@@ -10,6 +10,23 @@ export interface StorageConfig {
   endpoint?: string; bucket?: string; accessKeyId?: string;
   secretAccessKeyEnc?: string; publicUrl?: string;
 }
+/** Directory local uploads are written to. Defaults to public/uploads;
+ *  set UPLOADS_DIR on hosts where the app/public folder is read-only or
+ *  wiped on redeploy (files are served by the /uploads route either way). */
+export function localUploadsDir(): string {
+  return process.env.UPLOADS_DIR
+    ? path.resolve(process.env.UPLOADS_DIR)
+    : path.join(process.cwd(), "public", "uploads");
+}
+function localWriteError(e: unknown): Error {
+  const code = (e as NodeJS.ErrnoException)?.code;
+  if (code === "EACCES" || code === "EPERM" || code === "EROFS")
+    return new Error(
+      "Upload folder is not writable on this host. Make public/uploads writable, " +
+      "or set UPLOADS_DIR to a writable folder outside the app, then try again.");
+  return e instanceof Error ? e : new Error("Upload failed.");
+}
+
 /** Local storage by default; R2/S3 when configured in admin (Boss decision). */
 export async function loadStorageConfig(): Promise<StorageConfig> {
   return (await loadRawSetting<StorageConfig>("storage")) ?? { driver: "local" };
@@ -47,7 +64,15 @@ export function r2ConfigError(cfg: StorageConfig): string | null {
 }
 
 export async function testStorage(cfg: StorageConfig): Promise<{ ok: boolean; message: string }> {
-  if (cfg.driver === "local") return { ok: true, message: "Local storage active (public/uploads)." };
+  if (cfg.driver === "local") {
+    try {
+      const dir = localUploadsDir();
+      await mkdir(dir, { recursive: true });
+      const probe = path.join(dir, ".storage-test");
+      await writeFile(probe, "ok"); await unlink(probe);
+      return { ok: true, message: `Local storage active (${dir}).` };
+    } catch (e) { return { ok: false, message: localWriteError(e).message }; }
+  }
   const cfgError = r2ConfigError(cfg);
   if (cfgError) return { ok: false, message: cfgError };
   try {
@@ -180,9 +205,11 @@ export async function storeUpload(file: File): Promise<string> {
     if (!res.ok) throw new Error(`R2 upload failed (${res.status})`);
     return `${cfg.publicUrl!.replace(/\/$/, "")}/uploads/${name}`;
   }
-  const dir = path.join(process.cwd(), "public", "uploads");
-  await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, name), buf);
+  const dir = localUploadsDir();
+  try {
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, name), buf);
+  } catch (e) { throw localWriteError(e); }
   return `/uploads/${name}`;
 }
 
@@ -204,8 +231,7 @@ export async function deleteStoredUpload(storageKey: string, driver: string): Pr
     if (!res.ok && res.status !== 404) throw new Error(`R2 delete failed (${res.status})`);
     return;
   }
-  const { unlink } = await import("node:fs/promises");
-  await unlink(path.join(process.cwd(), "public", storageKey)).catch((e: NodeJS.ErrnoException) => {
+  await unlink(path.join(localUploadsDir(), path.basename(storageKey))).catch((e: NodeJS.ErrnoException) => {
     if (e.code !== "ENOENT") throw e;
   });
 }

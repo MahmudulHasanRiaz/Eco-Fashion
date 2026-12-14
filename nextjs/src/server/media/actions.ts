@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStaff } from "@/server/auth/session";
+import { auditLog } from "@/server/admin/audit";
 import { MAX_MEDIA_FILES_PER_UPLOAD } from "./logic";
 import {
   deleteAsset, listAssets, toDto, updateAssetAlt, uploadAsset, type MediaAssetDto,
@@ -34,6 +35,7 @@ export async function uploadMediaForPicker(
     try { assets.push(toDto(await uploadAsset(file, staff.id))); }
     catch (e) { errors.push(`${file.name}: ${e instanceof Error ? e.message : "Upload failed."}`); }
   }
+  if (assets.length) await auditLog(staff, "media.upload", undefined, `${assets.length} image(s)`);
   if (!assets.length && !errors.length) errors.push("Choose at least one image.");
   revalidatePath("/admin/media");
   return { assets, errors };
@@ -49,6 +51,7 @@ export async function uploadMedia(f: FormData) {
     try { await uploadAsset(file, staff.id); saved++; }
     catch (e) { errors.push(`${file.name}: ${e instanceof Error ? e.message : "Upload failed."}`); }
   }
+  if (saved) await auditLog(staff, "media.upload", undefined, `${saved} image(s)`);
   revalidatePath("/admin/media");
   if (errors.length)
     redirect(`/admin/media?error=${encodeURIComponent(`${saved} uploaded. ${errors.join(" ")}`)}`);
@@ -56,11 +59,12 @@ export async function uploadMedia(f: FormData) {
 }
 
 export async function deleteMedia(f: FormData) {
-  await guard();
+  const staff = await guard();
   const result = await deleteAsset(String(f.get("id") ?? "")).catch((e: unknown) => ({
     ok: false as const,
     error: e instanceof Error ? e.message : "Delete failed.",
   }));
+  if (result.ok) await auditLog(staff, "media.delete", String(f.get("id") ?? ""));
   revalidatePath("/admin/media");
   if (!result.ok)
     redirect(`/admin/media?error=${encodeURIComponent(result.error)}`);

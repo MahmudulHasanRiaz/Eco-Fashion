@@ -6,8 +6,8 @@ import { getDb } from "@/server/db";
 import { categories, coupons, products, reviews, sizeCharts } from "@/server/db/schema";
 import { deleteCoupon, deleteSizeChart, moderateReview, saveCoupon, saveSizeChart } from "@/server/admin/actions";
 import { ADMIN_PER_PAGE, clampPage, parsePage } from "@/lib/admin-list";
-import { AdminAlert, AdminEmptyState, Badge, Card, ConfirmButton, Field, PageHeader, SavedBanner, SearchableSelect, checkboxCls, checkboxRowCls, filterBarCls, inputCls, selectCls, textareaCls, SubmitButton } from "@/components/admin/ui";
-import { AddAtTop, ClearFilters, ForbiddenState, ListSearch, MobileCard, Pagination, ResultsSummary, RowEditor } from "@/components/admin/list-ui";
+import { AdminAlert, AdminEmptyState, Badge, Card, ConfirmButton, Field, PageHeader, SavedBanner, SearchableSelect, checkboxCls, checkboxRowCls, inputCls, selectCls, textareaCls, SubmitButton } from "@/components/admin/ui";
+import { AddAtTop, ClearFilters, FilterDrawer, ForbiddenState, ListSearch, MobileCard, Pagination, ResultsSummary, RowEditor } from "@/components/admin/list-ui";
 import { MediaPicker } from "@/components/admin/MediaPicker";
 import { loadStoreConfig } from "@/server/settings/load";
 export const dynamic = "force-dynamic";
@@ -151,7 +151,7 @@ export default async function MarketingPage({ searchParams }: {
         </Card>
         )}
         <Card title="Reviews moderation">
-          <form className={filterBarCls} role="search">
+          <FilterDrawer>
             {q && <input type="hidden" name="q" value={q} />}
             <Field label="Status" className="min-w-0 flex-1">
               <select name="reviewStatus" defaultValue={reviewStatus} className={selectCls}>
@@ -161,7 +161,7 @@ export default async function MarketingPage({ searchParams }: {
             </Field>
             <SubmitButton admin variant="outline">Filter</SubmitButton>
             <ClearFilters href="/admin/marketing" active={Boolean(reviewStatus)} />
-          </form>
+          </FilterDrawer>
           <div className="mb-2"><ResultsSummary page={reviewPage} total={reviewTotal} noun="reviews" /></div>
           {revs.length === 0 ? (
             <AdminEmptyState title={reviewStatus ? "No reviews with this status" : "No reviews yet"}

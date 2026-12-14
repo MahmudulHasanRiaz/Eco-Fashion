@@ -78,7 +78,7 @@ describe("admin alignment recipes", () => {
       expect(src, page).toContain("tableWrapCls");
       expect(src, page).toContain("<colgroup>");
       expect(src, page).toContain("tdNumCls");
-      expect(src, page).toContain("filterBarCls");
+      expect(src, page).toContain("FilterDrawer"); // mobile drawer, desktop inline
       expect(src, page).toContain("AdminEmptyState");
     }
   });

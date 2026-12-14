@@ -240,10 +240,11 @@ export async function saveProduct(f: FormData) {
   });
   const { enqueueProductUpdated } = await import("@/bridge/outbound");
   await enqueueProductUpdated(id, values.sku).catch(() => false);
+  await auditLog(actorOf(actor), "product.save", name, values.sku);
   done("/admin/products");
 }
 export async function deleteProduct(f: FormData) {
-  await guard(); const db = getDb();
+  const actor = await guard(); const db = getDb();
   const existing = await db.select().from(t.products).where(eq(t.products.id, str(f, "id"))).limit(1);
   // EcoMate-synced products are managed in EcoMate (they stay sellable here).
   if (existing[0]?.source === "ecomate") fail("/admin/products", "synced-readonly");
@@ -251,10 +252,11 @@ export async function deleteProduct(f: FormData) {
   await db.delete(t.products).where(eq(t.products.id, str(f, "id")));
   const { enqueueProductUpdated } = await import("@/bridge/outbound");
   await enqueueProductUpdated(str(f, "id"), sku).catch(() => false);
+  await auditLog(actorOf(actor), "product.delete", existing[0]?.name, sku);
   done("/admin/products");
 }
 export async function duplicateProduct(f: FormData) {
-  await guard(); const db = getDb(); const srcId = str(f, "id");
+  const actor = await guard(); const db = getDb(); const srcId = str(f, "id");
   const [src] = await db.select().from(t.products).where(eq(t.products.id, srcId)).limit(1);
   if (!src) fail("/admin/products", "Product not found.");
   const id = randomUUID(); const suffix = randomUUID().slice(0, 6);
@@ -282,10 +284,11 @@ export async function duplicateProduct(f: FormData) {
     for (const m of imgs) await tx.insert(t.media).values({ ...m, id: randomUUID(), productId: id,
       variantId: m.variantId ? variantMap.get(m.variantId) ?? null : null, externalId: null, source: "local", isDemo: false, createdAt: now(), updatedAt: now() });
   });
+  await auditLog(actorOf(actor), "product.duplicate", src.name);
   redirect(`/admin/products/${id}?saved=1`);
 }
 export async function setProductStatus(f: FormData) {
-  await guard(); const db = getDb(); const id = str(f, "id"); const status = str(f, "status");
+  const actor = await guard(); const db = getDb(); const id = str(f, "id"); const status = str(f, "status");
   if (!["published", "draft", "archived"].includes(status)) fail("/admin/products", "Invalid status.");
   const [existing] = await db.select().from(t.products).where(eq(t.products.id, id)).limit(1);
   if (!existing) fail("/admin/products", "Product not found.");
@@ -297,6 +300,7 @@ export async function setProductStatus(f: FormData) {
       fail("/admin/products", "price-needed");
   }
   await db.update(t.products).set({ status, updatedAt: now() }).where(eq(t.products.id, id));
+  await auditLog(actorOf(actor), "product.status", existing.name, status);
   done("/admin/products");
 }
 export async function addDemoData() {
@@ -471,7 +475,7 @@ export async function removeDemoData() {
 
 /* ---------- Taxonomy ---------- */
 export async function saveTaxonomy(f: FormData) {
-  await guard(); const db = getDb(); const kind = str(f, "kind"); const id = str(f, "id") || randomUUID();
+  const actor = await guard(); const db = getDb(); const kind = str(f, "kind"); const id = str(f, "id") || randomUUID();
   const name = str(f, "name"); const slug = str(f, "slug") || slugify(name);
   if (kind === "category") {
     let parentId = str(f, "parentId") || null;
@@ -501,10 +505,11 @@ export async function saveTaxonomy(f: FormData) {
     else await db.insert(t.tags).values({ id, name, slug, createdAt: now(), updatedAt: now() });
   }
   await refreshAllSearchText().catch(() => {});
+  await auditLog(actorOf(actor), `${kind || "taxonomy"}.save`, name);
   done("/admin/taxonomy");
 }
 export async function deleteTaxonomy(f: FormData) {
-  await guard(); const db = getDb(); const kind = str(f, "kind"); const id = str(f, "id");
+  const actor = await guard(); const db = getDb(); const kind = str(f, "kind"); const id = str(f, "id");
   await db.transaction(async (tx) => {
     if (kind === "category") {
       // Sub-categories become top level instead of pointing at a deleted parent.
@@ -516,6 +521,7 @@ export async function deleteTaxonomy(f: FormData) {
   });
   // Deleted taxonomy names must leave product search_text (denorm drift).
   await refreshAllSearchText().catch(() => {});
+  await auditLog(actorOf(actor), `${kind || "taxonomy"}.delete`, id);
   done("/admin/taxonomy");
 }
 

@@ -7,8 +7,8 @@ import { ORDER_STATUSES, ORDER_STATUS_LABELS } from "@/commerce/order-status";
 import { loadStoreConfig } from "@/server/settings/load";
 import { formatMoney } from "@/lib/money";
 import { ADMIN_PER_PAGE, clampPage, parsePage } from "@/lib/admin-list";
-import { AdminEmptyState, Badge, Field, PageHeader, SearchableSelect, filterBarCls, filterFieldCls, filterSearchCls, inputCls, tableCls, tableWrapCls, tdCls, tdNumCls, thCls, thNumCls, trCls, SubmitButton } from "@/components/admin/ui";
-import { ClearFilters, MobileCard, Pagination, ResultsSummary } from "@/components/admin/list-ui";
+import { AdminEmptyState, Badge, Field, PageHeader, SearchableSelect, filterFieldCls, filterSearchCls, inputCls, tableCls, tableWrapCls, tdCls, tdNumCls, thCls, thNumCls, trCls, SubmitButton } from "@/components/admin/ui";
+import { ClearFilters, FilterDrawer, MobileCard, Pagination, ResultsSummary } from "@/components/admin/list-ui";
 import { requireStaff } from "@/server/auth/session";
 import { maskPhone } from "@/lib/validate";
 import { orderSourceLabel } from "@/commerce/manual-order";
@@ -70,7 +70,7 @@ export default async function OrdersPage({ searchParams }: {
       <PageHeader title="Orders">
         {!isStaffOnly && <Link href="/admin/orders/new" className={btnCls}>New order</Link>}
       </PageHeader>
-      <form className={filterBarCls} role="search">
+      <FilterDrawer>
         <Field label="Search" className={filterSearchCls}>
           <input autoComplete="off" name="q" defaultValue={q} placeholder="Order no, phone or name" className={inputCls} />
         </Field>
@@ -88,7 +88,7 @@ export default async function OrdersPage({ searchParams }: {
         <Field label="To" className={filterFieldCls}>
           <input name="to" type="date" defaultValue={to} className={dateInputCls} />
         </Field>
-      </form>
+      </FilterDrawer>
       <div className="mb-2 flex items-center justify-between gap-2">
         <ResultsSummary page={page} total={total} noun="orders" />
         <ClearFilters href="/admin/orders" active={filtersActive} />
