@@ -2113,3 +2113,32 @@ body .eco-cat .eco-cat__label small{white-space:nowrap;
  body .eco-pdp-gallery{border-radius:0}
  body .eco-pdp-gallery__img{border-radius:0}
 }
+
+
+/* v1.18.5 (Boss): login one clean surface + PDP gallery true
+   full-bleed.
+   Login root: modern.css gives .eco-auth__panel a card shadow
+   (eco-shadow-md) inside the .eco-auth card, so the form read as a
+   second white card floating over a different background strip
+   below it. Panel is now transparent/flat — tabs+form sit directly
+   on the single .eco-auth surface, register panel included.
+   PDP root: the v1.18.4 bleed used `body .eco-pdp-gallery-wrap`
+   (0,1,1), which loses to the earlier
+   `body.woocommerce .eco-pdp__grid.product>.eco-pdp-gallery-wrap
+   {width:100%;margin:0}` pin — and width:100% alone can never
+   expand past the grid column anyway. Same-or-higher specificity
+   selector + width calc(100% + 2*gutter) makes the gallery truly
+   edge-to-edge; thumbs re-inset to the gutter line. */
+body .eco-auth__panel{background:transparent;border:0;
+  box-shadow:none;border-radius:0}
+@media(max-width:767.98px){
+  body.woocommerce .eco-pdp__grid.product>.eco-pdp-gallery-wrap{
+    width:calc(100% + 2 * var(--eco-gutter));
+    margin-inline:calc(-1 * var(--eco-gutter))}
+  body .eco-pdp-gallery{border-radius:0}
+  body .eco-pdp-gallery__img{border-radius:0}
+  body .eco-pdp-thumbs{margin-inline:0;
+    padding-inline:var(--eco-gutter);
+    scroll-padding-inline:var(--eco-gutter)}
+  body .eco-pdp{overflow-x:clip}
+}
