@@ -59,13 +59,24 @@
       panels.forEach(function (p) {
         p.hidden = p.getAttribute('data-eco-auth-panel') !== name;
       });
-      try { history.replaceState(null, '', name === 'register' ? '#register' : '#login'); } catch (e) {}
+      // Query param, not hash: the server reads ?auth= on reload and
+      // renders that panel first-paint, so no other-panel flash.
+      try {
+        var url = new URL(window.location.href);
+        if (name === 'register') url.searchParams.set('auth', 'register');
+        else url.searchParams.delete('auth');
+        url.hash = '';
+        history.replaceState(null, '', url);
+      } catch (e) {}
     }
     tabs.forEach(function (t) {
       t.addEventListener('click', function () { select(t.getAttribute('data-eco-auth-tab')); });
       auth.querySelectorAll('[data-eco-auth-goto]').forEach(function (b) { b.addEventListener('click', function () { select(b.getAttribute('data-eco-auth-goto')); }); });
     });
-    select(window.location.hash === '#register' ? 'register' : 'login');
+    // Server already rendered the right panel (?auth= / POST); only a
+    // legacy #register link needs a client switch.
+    if (window.location.hash === '#register') select('register');
+    else if (window.location.hash === '#login') select('login');
   }
 
   /* ---------- Cart qty pill: step, then submit Woo update_cart ---------- */

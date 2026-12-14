@@ -1,7 +1,10 @@
 <?php
 /**
  * Login / register — tabbed card. All Woo field names, hooks, nonces and
- * actions unchanged; without JS both forms simply stack.
+ * actions unchanged. The active panel is decided server-side (default
+ * login, ?auth=register, or a register POST) and the inactive panel is
+ * rendered with the hidden attribute, so first paint already shows only
+ * the right form — no flash of the other panel while footer JS loads.
  *
  * @package Eco_Fashion
  */
@@ -14,17 +17,20 @@ wp_enqueue_script( 'eco-parity-account', get_template_directory_uri() . '/assets
 do_action( 'woocommerce_before_customer_login_form' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 
 $eco_registration = 'yes' === get_option( 'woocommerce_enable_myaccount_registration' );
+// phpcs:disable WordPress.Security.NonceVerification.Recommended,WordPress.Security.NonceVerification.Missing -- read-only tab choice, no state change.
+$eco_auth_tab = ( $eco_registration && ( isset( $_POST['register'] ) || ( isset( $_GET['auth'] ) && 'register' === sanitize_key( wp_unslash( $_GET['auth'] ) ) ) ) ) ? 'register' : 'login';
+// phpcs:enable
 ?>
 
 <div class="eco-auth<?php echo $eco_registration ? ' eco-auth--tabs' : ''; ?>" data-eco-auth>
 	<?php if ( $eco_registration ) : ?>
 		<div class="eco-auth__tabs" role="tablist" aria-label="<?php esc_attr_e( 'Sign in or create account', 'eco-fashion' ); ?>">
-			<button type="button" role="tab" id="eco-tab-login" aria-controls="eco-panel-login" aria-selected="true" data-eco-auth-tab="login"><?php esc_html_e( 'Login', 'woocommerce' ); ?></button>
-			<button type="button" role="tab" id="eco-tab-register" aria-controls="eco-panel-register" aria-selected="false" data-eco-auth-tab="register"><?php esc_html_e( 'Register', 'woocommerce' ); ?></button>
+			<button type="button" role="tab" id="eco-tab-login" class="<?php echo 'login' === $eco_auth_tab ? 'is-on' : ''; ?>" aria-controls="eco-panel-login" aria-selected="<?php echo 'login' === $eco_auth_tab ? 'true' : 'false'; ?>" data-eco-auth-tab="login"><?php esc_html_e( 'Login', 'woocommerce' ); ?></button>
+			<button type="button" role="tab" id="eco-tab-register" class="<?php echo 'register' === $eco_auth_tab ? 'is-on' : ''; ?>" aria-controls="eco-panel-register" aria-selected="<?php echo 'register' === $eco_auth_tab ? 'true' : 'false'; ?>" data-eco-auth-tab="register"><?php esc_html_e( 'Register', 'woocommerce' ); ?></button>
 		</div>
 	<?php endif; ?>
 
-	<div class="eco-auth__panel" id="eco-panel-login" role="tabpanel" aria-labelledby="eco-tab-login" data-eco-auth-panel="login">
+	<div class="eco-auth__panel" id="eco-panel-login" role="tabpanel" aria-labelledby="eco-tab-login" data-eco-auth-panel="login"<?php echo 'login' === $eco_auth_tab ? '' : ' hidden'; ?>>
 		<h2 class="eco-acct-title"><?php esc_html_e( 'Welcome back', 'eco-fashion' ); ?></h2>
 		<p class="eco-auth__sub"><?php esc_html_e( 'Sign in to track orders and check out faster.', 'eco-fashion' ); ?></p>
 
@@ -67,7 +73,7 @@ $eco_registration = 'yes' === get_option( 'woocommerce_enable_myaccount_registra
 	</div>
 
 	<?php if ( $eco_registration ) : ?>
-		<div class="eco-auth__panel" id="eco-panel-register" role="tabpanel" aria-labelledby="eco-tab-register" data-eco-auth-panel="register">
+		<div class="eco-auth__panel" id="eco-panel-register" role="tabpanel" aria-labelledby="eco-tab-register" data-eco-auth-panel="register"<?php echo 'register' === $eco_auth_tab ? '' : ' hidden'; ?>>
 			<h2 class="eco-acct-title"><?php esc_html_e( 'Create account', 'eco-fashion' ); ?></h2>
 			<p class="eco-auth__sub"><?php esc_html_e( 'Faster checkout, order tracking and wishlist in one place.', 'eco-fashion' ); ?></p>
 
