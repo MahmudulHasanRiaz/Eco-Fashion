@@ -34,6 +34,17 @@ function eco_fashion_checkout_agree_text() {
 }
 add_filter( 'woocommerce_checkout_privacy_policy_text', 'eco_fashion_checkout_agree_text' );
 
+/** One short line on Register (replaces Woo's long privacy paragraph). */
+function eco_fashion_register_agree_text() {
+	return sprintf(
+		/* translators: 1: Terms link, 2: Policy link. */
+		__( 'By creating an account you agree to our %1$s and %2$s.', 'eco-fashion' ),
+		'<a href="' . esc_url( eco_fashion_legal_url( 'terms-and-conditions' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Terms', 'eco-fashion' ) . '</a>',
+		'<a href="' . esc_url( eco_fashion_legal_url( 'privacy-policy' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Policy', 'eco-fashion' ) . '</a>'
+	);
+}
+add_filter( 'woocommerce_registration_privacy_policy_text', 'eco_fashion_register_agree_text' );
+
 /**
  * Terms presentation mode (Boss, v1.17.1; Woo-system rework v1.17.2).
  *

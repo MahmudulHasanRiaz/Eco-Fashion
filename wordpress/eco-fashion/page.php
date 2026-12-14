@@ -34,7 +34,8 @@ while ( have_posts() ) :
 	<?php if ( $eco_is_woo ) : ?>
 		<div class="eco-container eco-section eco-woo">
 			<?php // Order-received renders its own thank-you heading. ?>
-			<?php if ( ! ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) ) ) : ?>
+			<?php // Logged-out account: auth card has its own title; page h1 would duplicate it. ?>
+			<?php if ( ! ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) ) && ! ( function_exists( 'is_account_page' ) && is_account_page() && ! is_user_logged_in() ) ) : ?>
 				<h1><?php the_title(); ?></h1>
 			<?php endif; ?>
 			<?php the_content(); ?>

@@ -1934,3 +1934,69 @@ body .eco-co-topsummary:not([open])>.eco-co-topsummary__body{display:none!import
 @media(max-width:600px){
   body.admin-bar .eco-shop__sidebar{top:var(--header-h,52px)}
 }
+
+/* ===== v1.17.8 card actions (Boss) =====
+   Desktop (hover+fine pointer): heart + eye only on card hover /
+   focus-within (wishlisted heart stays, so state is never hidden).
+   Mobile/touch: eye gone, heart small + always, plus always. */
+body .eco-card .eco-pebble{opacity:1!important;transform:none!important}
+@media(hover:hover) and (pointer:fine){
+  body .eco-card .eco-heart,body .eco-card .eco-qv-btn{
+    opacity:0;transform:translateY(-4px);pointer-events:none;
+    transition:opacity .18s ease,transform .18s ease}
+  body .eco-card:hover .eco-heart,body .eco-card:hover .eco-qv-btn,
+  body .eco-card:focus-within .eco-heart,body .eco-card:focus-within .eco-qv-btn,
+  body .eco-card .eco-heart.is-on{
+    opacity:1;transform:none;pointer-events:auto}
+}
+@media(hover:none),(pointer:coarse),(max-width:767.98px){
+  body .eco-card .eco-qv-btn{display:none!important}
+  body .eco-card .eco-heart{
+    opacity:1!important;transform:none!important;pointer-events:auto;
+    width:32px;height:32px;min-width:32px;min-height:32px;top:2px;right:2px}
+  body .eco-card .eco-heart .eco-ic{width:14px;height:14px}
+  body .eco-card .eco-heart::before{width:24px;height:24px;margin:-12px 0 0 -12px}
+}
+
+/* ===== v1.17.8 login/register polish (Boss) =====
+   Nested card root: Woo's own form.login/form.register border+padding
+   sat inside the .eco-auth card. One card only.
+   Disabled-look root: my-account body has no .woocommerce class, so
+   body.woocommerce .button never applied and Woo's grey button won
+   over .eco-btn--black. Auth submit is solid black, always. */
+body .eco-auth{padding:16px;margin-top:4px}
+@media(min-width:640px){body .eco-auth{padding:20px;margin-top:16px}}
+body .eco-auth form.woocommerce-form-login,body .eco-auth form.woocommerce-form-register,
+body .eco-auth form.login,body .eco-auth form.register{
+  border:0;padding:0;margin:0;background:none;box-shadow:none;border-radius:0}
+/* Tab bar 40px total: 32 button + 3+3 padding + 1+1 border */
+body .eco-auth__tabs{padding:3px;margin-bottom:12px}
+body .eco-auth__tabs button{min-height:32px;height:32px;padding:0 10px;font-size:14px;line-height:1}
+body .eco-auth .eco-acct-title{font-size:20px;margin:0 0 2px}
+body .eco-auth__sub{font-size:13px;margin:0 0 12px}
+body .eco-auth .eco-acct-form .form-row{margin:0 0 10px}
+body .eco-auth .eco-acct-form label{margin-bottom:4px}
+body .eco-auth .required{display:none!important}
+body .eco-auth .eco-acct-form input[type="text"],body .eco-auth .eco-acct-form input[type="email"],
+body .eco-auth .eco-acct-form input[type="password"]{min-height:44px;padding:10px 40px 10px 12px}
+body .eco-auth__row{margin:0 0 10px!important}
+body .eco-auth__row label{min-height:32px}
+body .eco-auth__lost{padding:6px 0}
+body .eco-auth .eco-btn--block,body .eco-auth button[type="submit"].button{
+  background:#111113;color:#fff;border:1px solid #111113;opacity:1;
+  min-height:46px;font-size:15px;font-weight:650;cursor:pointer}
+html[data-theme="dark"] body .eco-auth .eco-btn--block,
+html[data-theme="dark"] body .eco-auth button[type="submit"].button{
+  background:#f4f4f5;color:#111113;border-color:#f4f4f5}
+@media(hover:hover){
+  body .eco-auth .eco-btn--block:hover,body .eco-auth button[type="submit"].button:hover{opacity:.88}}
+body .eco-auth__switch{margin:10px 0 0}
+body .eco-auth .woocommerce-privacy-policy-text{
+  font-size:12px;line-height:1.4;color:var(--muted);margin:0 0 10px}
+body .eco-auth .woocommerce-privacy-policy-text p{margin:0}
+body .eco-auth .woocommerce-privacy-policy-text a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+/* Password eye double root: Woo paints its own glyph in ::after
+   (content "\e010") and modern.css masks the same ::after, so glyph
+   + masked eye stacked. Clear the glyph; one masked eye remains. */
+body .show-password-input::after{content:""!important;font-family:inherit!important}
+body .eco-auth .show-password-input{width:34px;height:34px;right:4px}
