@@ -231,16 +231,21 @@ function eco_fashion_bd_states( $states ) {
 add_filter( 'woocommerce_states', 'eco_fashion_bd_states' );
 
 /**
- * Admin-configurable field order (Customizer → Checkout), same keys
- * and default as the Next storefront: phone, name, district, thana,
- * address. Unknown keys dropped, missing keys appended in default
+ * Admin-configurable field order (Customizer → Checkout), Boss order:
+ * phone, name, full address, then district + thana side by side.
+ * Unknown keys dropped, missing keys appended in default
  * order — the form can never lose a field to a typo.
  *
  * @return string[]
  */
 function eco_fashion_checkout_field_order() {
-	$known   = array( 'phone', 'name', 'district', 'thana', 'address' );
+	$known   = array( 'phone', 'name', 'address', 'district', 'thana' );
 	$raw     = (string) get_theme_mod( 'eco_checkout_field_order', implode( ',', $known ) );
+	// v1.16.12: the old saved default migrates to the Boss order;
+	// a genuinely custom order is still honoured.
+	if ( 'phone,name,district,thana,address' === preg_replace( '/\s+/', '', strtolower( $raw ) ) ) {
+		$raw = implode( ',', $known );
+	}
 	$out     = array();
 	foreach ( preg_split( '/[\s,]+/', strtolower( $raw ) ) as $key ) {
 		if ( in_array( $key, $known, true ) && ! in_array( $key, $out, true ) ) {
@@ -393,7 +398,7 @@ function eco_fashion_checkout_address_fields( $fields, $group ) {
 				'required'     => ! $email_optional,
 				'class'        => array( 'form-row-wide', 'eco-co-field', 'eco-co-email' ),
 				'autocomplete' => 'email',
-				'priority'     => 80,
+				'priority'     => 60,
 			)
 		);
 	}
@@ -413,7 +418,7 @@ function eco_fashion_checkout_address_fields( $fields, $group ) {
 				'class' => array( 'form-row-first', 'address-field', 'eco-co-field', 'eco-co-district' ),
 				'autocomplete' => 'address-level1',
 				'custom_attributes' => array( 'data-eco-district' => $group ),
-				'priority' => 30 + $pos( 'district' ),
+				'priority' => 10 + $pos( 'district' ),
 			) );
 		}
 	}
@@ -443,7 +448,7 @@ function eco_fashion_checkout_address_fields( $fields, $group ) {
 			'autocomplete'      => 'address-level2',
 			'options'           => $options,
 			'custom_attributes' => array( 'data-eco-thana' => $group ),
-			'priority'          => 30 + $pos( 'thana' ),
+			'priority'          => 10 + $pos( 'thana' ),
 		);
 	}
 	if ( 'hidden' === $mode( 'address', 'required' ) ) { unset( $fields[ $group . '_address_1' ] ); }
@@ -452,13 +457,13 @@ function eco_fashion_checkout_address_fields( $fields, $group ) {
 			$fields[ $group . '_address_1' ],
 			array(
 				'type'         => 'textarea',
-				'label'        => __( 'Address', 'eco-fashion' ),
+				'label'        => __( 'Full address', 'eco-fashion' ),
 				'placeholder'  => __( 'House, road, area', 'eco-fashion' ),
 				'required'     => 'required' === $mode( 'address', 'required' ),
 				'class'        => array( 'form-row-wide', 'eco-co-field', 'eco-co-address' ),
 				'autocomplete' => 'street-address',
-				'custom_attributes' => array( 'rows' => '2' ),
-				'priority'     => 30 + $pos( 'address' ),
+				'custom_attributes' => array( 'rows' => '1' ),
+				'priority'     => 10 + $pos( 'address' ),
 			)
 		);
 	}
@@ -493,7 +498,7 @@ function eco_fashion_checkout_address_fields( $fields, $group ) {
 			$fields[ $group . '_country' ]['required'] = true;
 			$fields[ $group . '_country' ]['class']    = array( 'form-row-wide', 'eco-co-field', 'eco-co-country' );
 		}
-		$fields[ $group . '_country' ]['priority'] = 85;
+		$fields[ $group . '_country' ]['priority'] = 65;
 	}
 	return $fields;
 }
@@ -545,7 +550,7 @@ function eco_fashion_checkout_locale_fields( $locale ) {
 		// lands in billing/shipping state natively — no manual
 		// duplicate district field anywhere.
 		'state'      => array( 'district', 'required', __( 'District', 'eco-fashion' ) ),
-		'address_1'  => array( 'address', 'required', __( 'Address', 'eco-fashion' ) ),
+		'address_1'  => array( 'address', 'required', __( 'Full address', 'eco-fashion' ) ),
 		'address_2'  => array( 'address2', 'hidden', null ),
 		'city'       => array( 'city', 'hidden', null ),
 		'postcode'   => array( 'postcode', 'hidden', null ),
@@ -1114,6 +1119,11 @@ function eco_fashion_checkout_assets() {
 			'deliveryInfo' => eco_fashion_checkout_flag( 'eco_checkout_delivery_info', true ) ? eco_fashion_delivery_info_lines() : array(),
 			'phoneHint'    => __( 'Enter a valid mobile number, e.g. 01712345678.', 'eco-fashion' ),
 			'placeOrder'   => __( 'Place order', 'eco-fashion' ),
+			'trustLine'    => ( function () {
+				$cod = get_option( 'woocommerce_cod_settings', array() );
+				$text = trim( (string) get_theme_mod( 'eco_trust_cod', 'Cash on delivery' ) );
+				return ( $text && is_array( $cod ) && 'yes' === ( $cod['enabled'] ?? '' ) ) ? $text : '';
+			} )(),
 			'fieldModes'   => array(
 				'name' => eco_fashion_checkout_field_mode( 'name', 'required' ),
 				'phone' => eco_fashion_checkout_field_mode( 'phone', 'required' ),

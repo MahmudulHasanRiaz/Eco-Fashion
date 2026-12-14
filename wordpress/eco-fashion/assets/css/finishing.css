@@ -1550,3 +1550,106 @@ body .eco-checkout #payment li.wc_payment_method>label{min-height:0}
   body.eco-payment-moved .eco-woo #order_review.eco-checkout__review{display:none!important}
   body.eco-checkout-minimal .eco-checkout{padding-bottom:0!important}
 }
+
+/* ===== v1.16.12 Boss checkout redesign =====
+   Order: Mobile → Name → Full address → District+Thana side by side.
+   No coupon at top (inside summary below Place order), no Delivery /
+   Additional-information titles, order note collapsed, payment
+   minimal, every field ONE compact height (District/Thana thin too). */
+body .eco-checkout{--eco-field-h:42px}
+@media(min-width:768px){body .eco-checkout{--eco-field-h:44px}}
+/* Title/gap compact */
+body.eco-checkout-minimal .eco-checkout-page{padding-block:12px 20px}
+body.eco-checkout-minimal .eco-checkout-page>h1{font-size:22px;margin:0 0 10px}
+body .eco-checkout__form{gap:12px}
+/* Top summary compact one row */
+body .eco-co-topsummary>summary{min-height:40px;padding:0 12px;font-size:13.5px}
+/* Field grid: 2 cols always; everything spans both except
+   District + Thana, which sit side by side even on mobile. */
+body .eco-checkout .woocommerce-billing-fields__field-wrapper,
+body .eco-checkout .woocommerce-shipping-fields__field-wrapper{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+body .eco-checkout .woocommerce-billing-fields__field-wrapper>.form-row,
+body .eco-checkout .woocommerce-shipping-fields__field-wrapper>.form-row{
+  grid-column:1/-1;margin:0;min-width:0}
+body .eco-checkout .eco-co-district,body .eco-checkout .eco-co-thana{
+  grid-column:auto!important;min-width:0}
+body .eco-checkout .form-row label{font-size:12.5px;font-weight:600;margin:0 0 3px}
+body .eco-checkout .form-row label .required{color:var(--accent);font-weight:600}
+/* ONE height for every field: input, native select, select2 shell,
+   address textarea. District/Thana no longer taller than the rest. */
+body .eco-checkout .form-row input:not([type=radio]):not([type=checkbox]),
+body .eco-checkout .form-row select,
+body .eco-checkout .form-row textarea{
+  height:var(--eco-field-h);min-height:var(--eco-field-h);
+  padding:0 12px;font-size:16px;line-height:1.3;box-sizing:border-box}
+@media(min-width:768px){
+  body .eco-checkout .form-row input:not([type=radio]):not([type=checkbox]),
+  body .eco-checkout .form-row select,
+  body .eco-checkout .form-row textarea{font-size:15px}}
+body .eco-checkout .form-row textarea{padding-top:10px;resize:none;overflow:hidden}
+body .eco-checkout .select2-container{width:100%!important}
+body .eco-checkout .select2-container--default .select2-selection--single{
+  height:var(--eco-field-h)!important;min-height:var(--eco-field-h);
+  display:flex;align-items:center;border-radius:4px}
+body .eco-checkout .select2-container--default .select2-selection__rendered{
+  line-height:calc(var(--eco-field-h) - 2px)!important;padding:0 30px 0 12px!important;
+  font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .eco-checkout .select2-container--default .select2-selection__arrow{
+  height:calc(var(--eco-field-h) - 2px)!important;top:1px}
+/* Order note collapsed toggle; no Additional-information title */
+body .eco-checkout .woocommerce-additional-fields>h3{display:none!important}
+body .eco-co-note-toggle{margin:2px 0 0}
+body .eco-co-note-toggle>summary{
+  min-height:36px;display:flex;align-items:center;gap:4px;cursor:pointer;
+  list-style:none;font-size:13.5px;font-weight:600;color:var(--ink)}
+body .eco-co-note-toggle>summary::-webkit-details-marker{display:none}
+body .eco-co-note-toggle>summary span{color:var(--muted);font-weight:500}
+body .eco-co-note-toggle>summary::after{content:"+";margin-left:auto;color:var(--muted);font-size:16px}
+body .eco-co-note-toggle[open]>summary::after{content:"–"}
+body .eco-co-note-toggle .form-row{margin:0}
+body .eco-co-note-toggle textarea{height:64px!important;min-height:64px;padding-top:10px}
+/* Payment minimal: visible radio, tight card */
+body .eco-checkout .eco-co-heading{margin:6px 0 0}
+body .eco-checkout #payment ul.payment_methods{gap:6px}
+body .eco-checkout #payment li.wc_payment_method{
+  padding:10px 12px;border-radius:6px;column-gap:10px;row-gap:1px}
+body .eco-checkout #payment li.wc_payment_method>input[type=radio]{
+  width:18px;height:18px;opacity:1!important;position:static;accent-color:var(--ink)}
+body .eco-checkout #payment li.wc_payment_method>label{font-size:14px;font-weight:600;line-height:1.35}
+body .eco-checkout #payment li.wc_payment_method>div.payment_box{font-size:12.5px;line-height:1.4}
+body .eco-checkout #payment li.wc_payment_method.is-on{border-color:var(--ink);box-shadow:none}
+/* Privacy one compact line-ish; trust line under Place order */
+body .eco-checkout .woocommerce-privacy-policy-text{
+  font-size:12px;line-height:1.45;color:var(--muted);margin:10px 0 0}
+body .eco-checkout .woocommerce-privacy-policy-text p{margin:0}
+body .eco-co-trust{
+  margin:8px 0 0;text-align:center;font-size:12.5px;font-weight:550;color:var(--muted)}
+/* Summary section BELOW Place order (mobile): title + table + coupon
+   inside it. Overrides the v1.16.8/11 hide-the-repeat rules. */
+@media(max-width:1023.98px){
+  body .eco-checkout__review-title{display:block;font-size:15px;font-weight:700;margin:8px 0 0}
+  body.eco-payment-moved .eco-woo #order_review.eco-checkout__review,
+  body .eco-woo #order_review.eco-checkout__review{
+    display:block!important;background:var(--surface);border:1px solid var(--line);
+    border-radius:6px;padding:14px;margin:0}
+  body .eco-checkout__review>table.eco-review-table{display:table}
+  body.eco-checkout-minimal .eco-checkout{padding-bottom:76px!important}
+}
+/* Coupon inside summary: collapsed toggle + one-row apply */
+body .eco-co-coupon{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+body .eco-co-coupon>summary{
+  min-height:32px;display:flex;align-items:center;cursor:pointer;list-style:none;
+  font-size:13.5px;font-weight:600}
+body .eco-co-coupon>summary::-webkit-details-marker{display:none}
+body .eco-co-coupon>summary::after{content:"+";margin-left:auto;color:var(--muted);font-size:16px}
+body .eco-co-coupon[open]>summary::after{content:"–"}
+body .eco-checkout #order_review form.woocommerce-form-coupon{
+  display:flex;gap:8px;margin:8px 0 0;padding:0;border:0}
+body .eco-checkout #order_review form.woocommerce-form-coupon .form-row{flex:1;margin:0}
+body .eco-checkout #order_review form.woocommerce-form-coupon input{
+  height:var(--eco-field-h);min-height:var(--eco-field-h)}
+body .eco-checkout #order_review form.woocommerce-form-coupon button{
+  min-height:var(--eco-field-h);padding:0 16px;border-radius:4px;flex:none}
+/* No coupon toggle at the top, ever */
+body.eco-checkout-minimal .woocommerce-form-coupon-toggle{display:none!important}

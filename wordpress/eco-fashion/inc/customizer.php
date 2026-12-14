@@ -71,7 +71,7 @@ function eco_fashion_customize( $wp_customize ) {
 		array( 'eco_shop_quick_view', 'eco_fashion_shop', __( 'Quick view button on product cards', 'eco-fashion' ), 'checkbox', true ),
 		array( 'eco_shop_rating_filter', 'eco_fashion_shop', __( 'Rating filter on shop page', 'eco-fashion' ), 'checkbox', true ),
 		array( 'eco_checkout_render_mode', 'eco_fashion_checkout', __( 'Checkout rendering', 'eco-fashion' ), 'select', 'classic' ),
-		array( 'eco_checkout_field_order', 'eco_fashion_checkout', __( 'Field order (phone,name,district,thana,address)', 'eco-fashion' ), 'text', 'phone,name,district,thana,address' ),
+		array( 'eco_checkout_field_order', 'eco_fashion_checkout', __( 'Field order (phone,name,address,district,thana)', 'eco-fashion' ), 'text', 'phone,name,address,district,thana' ),
 		array( 'eco_co_field_name', 'eco_fashion_checkout', __( 'Field: Name', 'eco-fashion' ), 'select', 'required' ),
 		array( 'eco_co_field_phone', 'eco_fashion_checkout', __( 'Field: Mobile', 'eco-fashion' ), 'select', 'required' ),
 		array( 'eco_co_field_email', 'eco_fashion_checkout', __( 'Field: Email (block checkout: email stays as Woo contact field)', 'eco-fashion' ), 'select', 'optional' ),

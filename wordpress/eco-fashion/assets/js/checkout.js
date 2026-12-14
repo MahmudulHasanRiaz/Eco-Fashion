@@ -152,18 +152,18 @@
         });
         return rows[0] || null;
       }
-      /* No Contact heading: mobile/name sit directly under the
-         summary (an empty Contact section read as a gap live). */
-      var deliveryRow = firstRow(deliveryIds);
-      if (deliveryRow) wrap.insertBefore(heading(labels.delivery || 'Delivery', deliveryInfoHtml()), deliveryRow);
+      /* v1.16.12 Boss: no Contact/Delivery section titles at all —
+         fields flow Mobile → Name → Full address → District+Thana.
+         Delivery (i) info, when configured, sits by the shipping
+         slot instead of a heading. */
       /* Shipping-method cards land right after the address fields. */
       var slot = document.createElement('div');
       slot.className = 'eco-co-shipping-slot';
       slot.setAttribute('data-eco-co-shipping-slot', '');
-      var addressRow = rowOf('billing_address_1');
+      var geoRow = rowOf('billing_thana') || rowOf('billing_district') || rowOf('billing_state') || rowOf('billing_address_1');
       var emailRow = rowOf('billing_email');
-      if (addressRow && addressRow.parentNode === wrap) {
-        wrap.insertBefore(slot, addressRow.nextSibling);
+      if (geoRow && geoRow.parentNode === wrap) {
+        wrap.insertBefore(slot, geoRow.nextSibling);
       } else if (emailRow) {
         wrap.insertBefore(slot, emailRow);
       } else {
@@ -409,14 +409,22 @@
         var label = checked ? form.querySelector('label[for="' + checked.id + '"]') : null;
         chosenEl.textContent = label ? label.textContent.replace(/\s+/g, ' ').trim() : '';
       }
-      /* Coupon into the summary rail (Next), login stays compact on top. */
+      /* v1.16.12 Boss: no coupon at the top of checkout. The coupon
+         form lives inside the summary section below Place order
+         (mobile) / the summary rail (desktop), collapsed behind a
+         smart "Have a coupon?" toggle. Woo's top toggle is hidden. */
+      document.querySelectorAll('.woocommerce-form-coupon-toggle').forEach(function (n) { n.style.display = 'none'; });
       var coupon = document.querySelector('form.woocommerce-form-coupon');
       var review = form.querySelector('#order_review');
-      var topBody = form.querySelector('[data-eco-co-top-body]');
-      /* Mobile: coupon lives in the compact top summary (the bottom
-         summary repeat is hidden). Desktop: summary rail. */
-      var couponHome = (window.innerWidth < 1024 && topBody) ? topBody : review;
-      if (coupon && couponHome && !couponHome.contains(coupon)) couponHome.appendChild(coupon);
+      if (coupon && review && !review.contains(coupon)) {
+        var det = document.createElement('details');
+        det.className = 'eco-co-coupon';
+        det.innerHTML = '<summary>Have a coupon?</summary>';
+        coupon.style.display = '';
+        coupon.removeAttribute('hidden');
+        det.appendChild(coupon);
+        review.appendChild(det);
+      }
       paintCards();
     }
 
@@ -436,16 +444,46 @@
         clone.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
         var list = clone.querySelector('ul#shipping_method');
         if (list) list.remove();
-        var couponForm = topBody.querySelector('form.woocommerce-form-coupon');
         topBody.innerHTML = '';
         topBody.appendChild(clone);
-        if (couponForm) topBody.appendChild(couponForm);
       }
       observeMain(form.querySelector('#place_order'));
     }
 
+    /* Order note smart-collapsed: no "Additional information"
+       title, just an "Add order note (optional)" toggle; opens
+       itself when a note already exists. */
+    function collapseNote() {
+      var wrap = form.querySelector('.woocommerce-additional-fields');
+      if (!wrap || wrap.dataset.ecoNote) return;
+      var row = wrap.querySelector('#order_comments_field, .eco-co-note');
+      if (!row) { wrap.style.display = 'none'; return; }
+      wrap.dataset.ecoNote = '1';
+      wrap.querySelectorAll('h3').forEach(function (h) { h.remove(); });
+      var ta = row.querySelector('textarea');
+      var det = document.createElement('details');
+      det.className = 'eco-co-note-toggle';
+      if (ta && ta.value.trim()) det.open = true;
+      det.innerHTML = '<summary>Add order note <span>(optional)</span></summary>';
+      row.parentNode.insertBefore(det, row);
+      det.appendChild(row);
+      var label = row.querySelector('label');
+      if (label) label.style.display = 'none';
+    }
+    function trustLine() {
+      if (!cfg.trustLine || form.querySelector('.eco-co-trust')) return;
+      var placeRow = form.querySelector('#payment .form-row.place-order');
+      if (!placeRow) return;
+      var p = document.createElement('p');
+      p.className = 'eco-co-trust';
+      p.textContent = cfg.trustLine;
+      placeRow.appendChild(p);
+    }
+
     function refresh() {
       addHeadings();
+      collapseNote();
+      trustLine();
       initDistrictThana();
       initPhone();
       hideSingleCountry();
