@@ -143,9 +143,10 @@ export function ProductCard({ product, layout = "grid" }: { product: ProductSumm
       aria-pressed={wished}
       onClick={() => { toggleWishlist(product.id); toast(wished ? "Removed from wishlist" : "Saved to wishlist", "info"); }}
       className={overlay
-        ? "absolute right-0.5 top-0.5 grid h-10 w-10 place-items-center rounded-full text-white drop-shadow-[0_1px_3px_rgb(0_0_0/0.55)] transition-transform duration-(--motion-fast) hover:scale-110 focus-visible:outline-2 focus-visible:outline-ring sm:right-1 sm:top-1"
+        ? "absolute right-0.5 top-0.5 grid h-10 w-10 place-items-center rounded-full text-[#262626] transition-transform duration-(--motion-fast) hover:scale-110 focus-visible:outline-2 focus-visible:outline-ring sm:right-1 sm:top-1"
         : "grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-surface focus-visible:outline-2 focus-visible:outline-ring "}>
-      <Heart size={16} strokeWidth={1.6} className={wished ? "fill-accent text-accent" : ""} />
+      {overlay ? <span aria-hidden className="absolute left-1/2 top-1/2 -ml-[14px] -mt-[14px] h-7 w-7 -rotate-[5deg] -skew-x-[11deg] rounded-[9px] border border-black/10 bg-[#fff7ea] shadow-[0_1px_3px_rgb(0_0_0/0.16)] dark:border-white/15" /> : null}
+      <Heart size={16} strokeWidth={1.6} className={`relative ${wished ? "fill-accent text-accent" : ""}`} />
     </button>
   );
 
