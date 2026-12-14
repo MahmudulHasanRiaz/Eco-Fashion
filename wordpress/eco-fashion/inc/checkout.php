@@ -50,6 +50,34 @@ defined( 'ABSPATH' ) || exit;
 
 require_once get_template_directory() . '/inc/checkout-data.php';
 
+/**
+ * Compact 3-step progress (Cart -> Checkout -> Thank you), rendered
+ * in place of the page title on cart / checkout / order-received.
+ *
+ * @param int $current 1 = cart, 2 = checkout, 3 = thank you.
+ */
+function eco_fashion_checkout_steps( $current ) {
+	$current = max( 1, min( 3, (int) $current ) );
+	$labels  = array(
+		__( 'Cart', 'eco-fashion' ),
+		__( 'Checkout', 'eco-fashion' ),
+		__( 'Thank you', 'eco-fashion' ),
+	);
+	?>
+	<nav class="eco-steps<?php echo 3 === $current ? ' eco-steps--thanks' : ''; ?>" aria-label="<?php esc_attr_e( 'Checkout progress', 'eco-fashion' ); ?>">
+		<ol>
+			<?php foreach ( $labels as $eco_i => $eco_label ) : ?>
+				<?php $eco_n = $eco_i + 1; ?>
+				<li class="<?php echo $eco_n < $current ? 'is-done' : ( $eco_n === $current ? 'is-current' : 'is-todo' ); ?>"<?php echo $eco_n === $current ? ' aria-current="step"' : ''; ?>>
+					<span class="eco-steps__dot" aria-hidden="true"><?php echo $eco_n < $current ? eco_fashion_icon( 'check', 12 ) : esc_html( $eco_n ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- theme icon / escaped number. ?></span>
+					<span class="eco-steps__label"><?php echo esc_html( $eco_label ); ?><?php if ( $eco_n < $current ) : ?><span class="screen-reader-text"> (<?php esc_html_e( 'completed', 'eco-fashion' ); ?>)</span><?php endif; ?></span>
+				</li>
+			<?php endforeach; ?>
+		</ol>
+	</nav>
+	<?php
+}
+
 /* ------------------------------------------------------------------ */
 /* Classic checkout is primary: template_include intercept            */
 /* ------------------------------------------------------------------ */

@@ -23,7 +23,8 @@ get_header();
 <?php while ( have_posts() ) : ?>
 	<?php the_post(); ?>
 	<div class="eco-container eco-section eco-woo eco-checkout-page">
-		<h1><?php the_title(); ?></h1>
+		<h1 class="screen-reader-text"><?php the_title(); ?></h1>
+		<?php eco_fashion_checkout_steps( 2 ); ?>
 		<?php if ( post_password_required() ) : ?>
 			<?php echo get_the_password_form(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core password form markup. ?>
 		<?php elseif ( shortcode_exists( 'woocommerce_checkout' ) ) : ?>

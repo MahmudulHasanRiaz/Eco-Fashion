@@ -2051,3 +2051,30 @@ body .eco-drawer-menu .eco-shop-tree__item.is-on>.eco-shop-tree__link,body .eco-
 body .eco-drawer-menu .eco-shop-tree__branch>summary{display:flex;align-items:center;list-style:none;cursor:pointer}
 body .eco-drawer-menu .eco-shop-tree__branch>summary::-webkit-details-marker{display:none}
 body .eco-drawer-menu .eco-shop-tree__toggle{width:36px;height:36px}
+
+/* v1.18.1 checkout steps: compact Cart -> Checkout -> Thank you in
+   the page title's place (cart/checkout/order-received). Theme vars
+   only, so dark/light follow automatically. */
+body .eco-steps{margin:0 0 14px}
+body.eco-checkout-minimal .eco-checkout-page>.eco-steps{margin:0 0 12px}
+body .eco-steps ol{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:8px;max-width:440px}
+body .eco-steps li{display:flex;align-items:center;gap:7px;min-width:0}
+body .eco-steps li:not(:last-child){flex:1}
+body .eco-steps li:not(:last-child)::after{content:"";flex:1;min-width:14px;height:2px;border-radius:2px;background:var(--line)}
+body .eco-steps li.is-done:not(:last-child)::after{background:#16a34a}
+body .eco-steps__dot{flex:none;width:24px;height:24px;border-radius:999px;display:grid;place-items:center;border:1.5px solid var(--line);background:var(--bg);color:var(--muted);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+body .eco-steps__dot .eco-ic{width:12px;height:12px}
+body .eco-steps li.is-done .eco-steps__dot{border-color:#16a34a;background:#16a34a;color:#fff}
+body .eco-steps li.is-current .eco-steps__dot{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+body .eco-steps__label{font-size:13.5px;line-height:1.2;white-space:nowrap;color:var(--muted)}
+body .eco-steps li.is-done .eco-steps__label{color:var(--ink);font-weight:600}
+body .eco-steps li.is-current .eco-steps__label{color:var(--ink);font-weight:700}
+body .eco-steps--thanks{max-width:36rem;margin-inline:auto}
+body .eco-steps--thanks ol{margin-inline:auto}
+@media(max-width:480px){
+  body .eco-steps{margin-bottom:12px}
+  body .eco-steps ol{gap:6px}
+  body .eco-steps li{gap:5px}
+  body .eco-steps__dot{width:22px;height:22px;font-size:11px}
+  body .eco-steps__label{font-size:13px}
+}

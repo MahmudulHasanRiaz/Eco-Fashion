@@ -33,9 +33,23 @@ while ( have_posts() ) :
 	?>
 	<?php if ( $eco_is_woo ) : ?>
 		<div class="eco-container eco-section eco-woo">
-			<?php // Order-received renders its own thank-you heading. ?>
+			<?php
+			// Cart / checkout / order-received: compact 3-step indicator
+			// in the title's place (thank-you hero keeps its own h1).
+			$eco_step = 0;
+			if ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) ) {
+				$eco_step = 3;
+			} elseif ( function_exists( 'is_checkout' ) && is_checkout() ) {
+				$eco_step = 2;
+			} elseif ( function_exists( 'is_cart' ) && is_cart() ) {
+				$eco_step = 1;
+			}
+			?>
+			<?php if ( $eco_step ) : ?>
+				<?php if ( 3 !== $eco_step ) : ?><h1 class="screen-reader-text"><?php the_title(); ?></h1><?php endif; ?>
+				<?php eco_fashion_checkout_steps( $eco_step ); ?>
 			<?php // Logged-out account: auth card has its own title; page h1 would duplicate it. ?>
-			<?php if ( ! ( function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'order-received' ) ) && ! ( function_exists( 'is_account_page' ) && is_account_page() && ! is_user_logged_in() ) ) : ?>
+			<?php elseif ( ! ( function_exists( 'is_account_page' ) && is_account_page() && ! is_user_logged_in() ) ) : ?>
 				<h1><?php the_title(); ?></h1>
 			<?php endif; ?>
 			<?php the_content(); ?>
