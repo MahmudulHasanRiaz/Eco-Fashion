@@ -1724,3 +1724,75 @@ body .eco-checkout .woocommerce-invalid label{color:var(--ink)!important}
 /* Spacing rhythm */
 body .eco-checkout__form{gap:10px!important}
 body .eco-checkout .eco-co-heading{margin-top:10px!important}
+
+/* ===== v1.16.16 Boss checkout optimisation ===== */
+/* Thinner fields, one height */
+body .eco-checkout{--eco-field-h:40px}
+@media(min-width:768px){body .eco-checkout{--eco-field-h:42px}}
+/* No red *; optional muted */
+body .eco-checkout .form-row label .required{display:none!important}
+body .eco-checkout .form-row label .optional{color:var(--muted);font-weight:500;font-size:12px}
+/* Address auto-grow (JS sets height; never clip long address) */
+body .eco-checkout .eco-co-address textarea{
+  height:auto;min-height:var(--eco-field-h);max-height:160px;
+  padding-top:9px;padding-bottom:9px;line-height:1.45;resize:none}
+/* Thana placeholder fully visible */
+body .eco-checkout .eco-co-thana .select2-selection__rendered,
+body .eco-checkout .eco-co-district .select2-selection__rendered{
+  padding-right:24px!important;font-size:14px}
+/* Payment description hidden by default (name only); gateway field
+   boxes always visible; Customizer on = description below name */
+body.eco-pay-desc-off .eco-checkout #payment .payment_box:not(.eco-has-fields){display:none!important}
+body.eco-pay-desc-off .eco-checkout #payment .payment_box.eco-has-fields>p:first-child{display:none}
+body .eco-checkout #payment li.wc_payment_method{padding:9px 12px}
+/* Shipping methods: selectable cards (Inside/Outside/Sub area…),
+   radio + name left, charge right; selected = ink border */
+body .eco-co-shipping-slot{grid-column:1/-1}
+body .eco-co-shipping-slot:not(.has-methods){display:none}
+body .eco-co-shipping-title{display:flex;align-items:center;gap:6px;
+  font-size:12.5px;font-weight:600;margin:2px 0 6px}
+body .eco-co-shipping-title .eco-co-info{margin-left:auto}
+body .eco-checkout ul#shipping_method{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+body .eco-checkout ul#shipping_method li{
+  display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:10px;align-items:center;
+  border:1px solid var(--line);border-radius:6px;padding:9px 12px;cursor:pointer;margin:0}
+body .eco-checkout ul#shipping_method li.is-on{border-color:var(--ink)}
+body .eco-checkout ul#shipping_method input[type=radio]{
+  -webkit-appearance:none!important;appearance:none!important;
+  width:20px!important;height:20px!important;min-width:20px;margin:0;padding:0;
+  border:2px solid var(--muted)!important;border-radius:50%!important;background:var(--bg)!important;
+  display:grid!important;place-content:center;cursor:pointer;opacity:1!important;position:static!important}
+body .eco-checkout ul#shipping_method input[type=radio]::before{
+  content:"";width:10px;height:10px;border-radius:50%;background:var(--ink);
+  transform:scale(0);transition:transform .15s ease}
+body .eco-checkout ul#shipping_method input[type=radio]:checked{border-color:var(--ink)!important}
+body .eco-checkout ul#shipping_method input[type=radio]:checked::before{transform:scale(1)}
+body .eco-checkout ul#shipping_method label{
+  display:flex;align-items:center;gap:8px;justify-content:space-between;
+  font-size:14px;font-weight:550;cursor:pointer;margin:0;min-width:0}
+body .eco-checkout ul#shipping_method label .amount{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){
+  body .eco-checkout ul#shipping_method input[type=radio]::before{transition:none}}
+/* Summary toggles from Customizer (both on by default) */
+body.eco-co-no-top-summary .eco-co-topsummary{display:none!important}
+body.eco-co-no-bottom-summary .eco-checkout__review-title,
+body.eco-co-no-bottom-summary #order_review>table.eco-review-table{display:none!important}
+/* Summary compact + coupon gap tight; pending delivery muted */
+body .eco-checkout #order_review table.eco-review-table th,
+body .eco-checkout #order_review table.eco-review-table td{padding:6px 0!important}
+body .eco-co-coupon{margin-top:6px;padding-top:4px}
+body .eco-co-coupon__toggle{min-height:32px}
+body .eco-checkout tr.eco-co-shipping-pending td,
+body .eco-checkout tr.shipping td .eco-co-shipping-chosen{
+  color:var(--muted);font-weight:500}
+body .eco-checkout tr.shipping td{text-align:right;font-variant-numeric:tabular-nums}
+/* Privacy compact */
+body .eco-checkout .woocommerce-privacy-policy-text{
+  font-size:11px!important;line-height:1.35!important;margin-top:6px!important}
+/* Sticky slimmer + headings clear it when scrolled/focused into view */
+body .eco-checkout .eco-co-heading,body .eco-checkout #payment,
+body .eco-checkout__review-title{scroll-margin-bottom:92px;scroll-margin-top:64px}
+@media(max-width:1023.98px){
+  body .eco-checkout-sticky{padding:6px 16px}
+  body .eco-checkout-sticky .eco-btn{min-height:42px}
+}

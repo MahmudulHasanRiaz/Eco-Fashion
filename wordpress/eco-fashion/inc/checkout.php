@@ -171,7 +171,7 @@ function eco_fashion_checkout_country_mode() {
 	if ( in_array( $legacy, array( 'required', 'optional' ), true ) ) {
 		return 'show';
 	}
-	return 'auto';
+	return 'fixed_hide';
 }
 
 /** The one country checkout is locked to, or '' when shopper chooses. */
@@ -398,6 +398,7 @@ function eco_fashion_checkout_address_fields( $fields, $group ) {
 				'required'     => ! $email_optional,
 				'class'        => array( 'form-row-wide', 'eco-co-field', 'eco-co-email' ),
 				'autocomplete' => 'email',
+				'custom_attributes' => array( 'inputmode' => 'email' ),
 				'priority'     => 60,
 			)
 		);
@@ -433,7 +434,7 @@ function eco_fashion_checkout_address_fields( $fields, $group ) {
 		if ( ! $known_district && is_user_logged_in() ) {
 			$known_district = eco_fashion_canonical_district( get_user_meta( get_current_user_id(), '_eco_district', true ) );
 		}
-		$options = array( '' => $known_district ? __( 'Select thana', 'eco-fashion' ) : __( 'Select district first', 'eco-fashion' ) );
+		$options = array( '' => $known_district ? __( 'Select thana', 'eco-fashion' ) : __( 'District first', 'eco-fashion' ) );
 		if ( $known_district ) {
 			$thanas = eco_fashion_thanas();
 			foreach ( $thanas[ $known_district ] as $name ) {
@@ -1083,6 +1084,9 @@ function eco_fashion_checkout_body_class( $classes ) {
 		if ( eco_fashion_is_bd_store() ) {
 			$classes[] = 'eco-bd-checkout';
 		}
+		$classes[] = eco_fashion_checkout_flag( 'eco_checkout_payment_desc', false ) ? 'eco-pay-desc-on' : 'eco-pay-desc-off';
+		if ( ! eco_fashion_checkout_flag( 'eco_checkout_top_summary', true ) ) { $classes[] = 'eco-co-no-top-summary'; }
+		if ( ! eco_fashion_checkout_flag( 'eco_checkout_bottom_summary', true ) ) { $classes[] = 'eco-co-no-bottom-summary'; }
 	}
 	return $classes;
 }
@@ -1127,9 +1131,19 @@ function eco_fashion_checkout_assets() {
 			'fieldModes'   => array(
 				'name' => eco_fashion_checkout_field_mode( 'name', 'required' ),
 				'phone' => eco_fashion_checkout_field_mode( 'phone', 'required' ),
+				'email' => eco_fashion_checkout_field_mode( 'email', 'optional' ),
 				'district' => eco_fashion_checkout_field_mode( 'district', 'required' ),
 				'thana' => eco_fashion_checkout_field_mode( 'thana', 'required' ),
+				'address' => eco_fashion_checkout_field_mode( 'address', 'required' ),
+				'address2' => eco_fashion_checkout_field_mode( 'address2', 'hidden' ),
+				'city' => eco_fashion_checkout_field_mode( 'city', 'hidden' ),
+				'postcode' => eco_fashion_checkout_field_mode( 'postcode', 'hidden' ),
+				'company' => eco_fashion_checkout_field_mode( 'company', 'hidden' ),
+				'note' => eco_fashion_checkout_field_mode( 'note', 'optional' ),
 			),
+			'topSummary'    => eco_fashion_checkout_flag( 'eco_checkout_top_summary', true ),
+			'bottomSummary' => eco_fashion_checkout_flag( 'eco_checkout_bottom_summary', true ),
+			'paymentDesc'   => eco_fashion_checkout_flag( 'eco_checkout_payment_desc', false ),
 			'countryHidden' => eco_fashion_checkout_country_hidden(),
 			'fixedCountry'  => eco_fashion_checkout_fixed_country(),
 			'deliveryLabel' => __( 'Delivery', 'eco-fashion' ),

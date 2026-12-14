@@ -186,7 +186,10 @@
       }
       $sel.selectWoo({
         width: '100%',
-        minimumResultsForSearch: 0, /* always searchable: 64 districts, thana list */
+        minimumResultsForSearch: 0, /* type to search: 64 districts / thana list */
+        placeholder: ($sel.find('option[value=""]').first().text() || 'Select'),
+        language: { searching: function () { return 'Searching…'; },
+          noResults: function () { return 'No match — check spelling'; } },
         dropdownParent: jq(document.body) /* no clipping/overlap inside the field grid */
       });
     }
@@ -211,7 +214,7 @@
       var options = thanasFor(district.value);
       if (current && options.indexOf(current) === -1) current = '';
       thana.innerHTML = '<option value="">' +
-        esc(district.value ? 'Select thana' : 'Select district first') + '</option>' +
+        esc(district.value ? 'Select thana' : 'District first') + '</option>' +
         options.map(function (name) {
           return '<option value="' + esc(name) + '"' + (name === current ? ' selected' : '') + '>' + esc(name) + '</option>';
         }).join('');
@@ -340,6 +343,62 @@
       return true;
     }
 
+    var FIELD_IDS = { billing_first_name: 'name', billing_phone: 'phone',
+      billing_email: 'email', billing_state: 'district', billing_thana: 'thana',
+      billing_address_1: 'address', billing_address_2: 'address2',
+      billing_city: 'city', billing_postcode: 'postcode', billing_company: 'company',
+      shipping_first_name: 'name', shipping_state: 'district',
+      shipping_thana: 'thana', shipping_address_1: 'address' };
+    function paintOptionalLabels() {
+      var modes = cfg.fieldModes || {};
+      Object.keys(FIELD_IDS).forEach(function (id) {
+        var row = rowOf(id); if (!row) return;
+        var label = row.querySelector('label'); if (!label) return;
+        label.querySelectorAll('abbr.required, .required').forEach(function (n) { n.remove(); });
+        var mode = modes[FIELD_IDS[id]];
+        var opt = label.querySelector('.optional');
+        if (mode === 'optional') {
+          if (!opt) {
+            opt = document.createElement('span');
+            opt.className = 'optional'; opt.textContent = ' (optional)';
+            label.appendChild(opt);
+          }
+        } else if (opt) opt.remove();
+        var input = document.getElementById(id);
+        if (input && mode) {
+          input.required = mode === 'required';
+          if (mode === 'required') input.setAttribute('aria-required', 'true');
+          else input.removeAttribute('aria-required');
+        }
+      });
+    }
+    /* Address auto-grow: one line when short, grows with the text so
+       a long address is always fully visible (Boss v1.16.16). */
+    function autoGrow(ta) {
+      if (!ta) return;
+      ta.style.height = 'auto';
+      ta.style.height = Math.max(40, Math.min(ta.scrollHeight, 160)) + 'px';
+      ta.style.overflowY = ta.scrollHeight > 160 ? 'auto' : 'hidden';
+    }
+    function initAddress() {
+      form.querySelectorAll('.eco-co-address textarea, #billing_address_1, #shipping_address_1').forEach(function (ta) {
+        if (!ta.dataset.ecoGrow) {
+          ta.dataset.ecoGrow = '1';
+          ta.addEventListener('input', function () { autoGrow(ta); });
+        }
+        autoGrow(ta);
+      });
+      var email = document.getElementById('billing_email');
+      if (email) { email.type = 'email'; email.setAttribute('inputmode', 'email'); email.setAttribute('autocomplete', 'email'); }
+    }
+    /* Payment description hidden by default (name only); boxes with
+       real form fields (card inputs) always stay visible. */
+    function paintPaymentDesc() {
+      form.querySelectorAll('#payment .payment_box').forEach(function (box) {
+        var hasFields = !!box.querySelector('input, select, textarea, iframe');
+        box.classList.toggle('eco-has-fields', hasFields);
+      });
+    }
     function initPhone() {
       form.querySelectorAll('[data-eco-bd-phone]').forEach(function (input) {
         if (/^(null|undefined)$/i.test((input.value||'').trim())) input.value='';
@@ -348,22 +407,17 @@
         var req = !cfg.fieldModes || cfg.fieldModes.phone === 'required';
         input.required = req;
         if (req) input.setAttribute('aria-required', 'true'); else input.removeAttribute('aria-required');
-        var row = input.closest('.form-row');
-        var label = row ? row.querySelector('label') : null;
-        if (label) {
-          label.querySelectorAll('.optional').forEach(function (n) { n.remove(); });
-          if (req && !label.querySelector('.required')) {
-            var star = document.createElement('abbr');
-            star.className = 'required';
-            star.title = 'required';
-            star.setAttribute('aria-hidden', 'true');
-            star.textContent = ' *';
-            label.appendChild(star);
-          }
-        }
+        /* Labels: no red * anywhere (v1.16.16); optional fields say
+           (optional) muted, required fields say nothing. */
+        paintOptionalLabels();
         if (input.dataset.ecoBound) return;
         input.dataset.ecoBound = '1';
         input.addEventListener('blur', function () { phoneCheck(input); });
+        input.addEventListener('input', function () {
+          var row = input.closest('.form-row');
+          if (row && row.querySelector('.eco-co-error')) phoneCheck(input);
+          else if (input.value.replace(/\D/g, '').length >= 11) phoneCheck(input);
+        });
       });
     }
 
@@ -389,10 +443,20 @@
         slot.appendChild(payment);
       }
       if (payment && slot && slot.contains(payment)) document.body.classList.add('eco-payment-moved');
-      var shippingList = form.querySelector('#order_review ul#shipping_method');
+      var shippingList = form.querySelector('#order_review ul#shipping_method') ||
+        form.querySelector('[data-eco-co-shipping-slot] ul#shipping_method');
       var shipSlot = form.querySelector('[data-eco-co-shipping-slot]');
       if (shippingList && shipSlot) {
-        shipSlot.appendChild(shippingList);
+        if (shippingList.parentNode !== shipSlot) shipSlot.appendChild(shippingList);
+        var methodCount = shippingList.querySelectorAll('li').length;
+        var shipTitle = shipSlot.querySelector('.eco-co-shipping-title');
+        if (methodCount > 1 && !shipTitle) {
+          shipTitle = document.createElement('div');
+          shipTitle.className = 'eco-co-shipping-title';
+          shipTitle.innerHTML = '<span>Delivery method</span>' + deliveryInfoHtml();
+          shipSlot.insertBefore(shipTitle, shippingList);
+        } else if (methodCount <= 1 && shipTitle) shipTitle.remove();
+        shipSlot.classList.toggle('has-methods', methodCount > 0);
         var row = form.querySelector('#order_review tr.shipping td');
         if (row && !row.querySelector('.eco-co-shipping-chosen')) {
           var chosen = document.createElement('span');
@@ -407,7 +471,9 @@
         var checked = form.querySelector('ul#shipping_method input:checked') ||
           form.querySelector('ul#shipping_method input');
         var label = checked ? form.querySelector('label[for="' + checked.id + '"]') : null;
-        chosenEl.textContent = label ? label.textContent.replace(/\s+/g, ' ').trim() : '';
+        var lbl = label ? label.textContent.replace(/\s+/g, ' ').trim() : '';
+        var amt = lbl.match(/(?:৳|Tk\.?|BDT)\s*[\d,]+(?:\.\d{1,2})?|Free/i);
+        chosenEl.textContent = amt ? amt[0].trim() : lbl;
       }
       /* v1.16.12 Boss: no coupon at the top of checkout. The coupon
          form lives inside the summary section below Place order
@@ -560,7 +626,10 @@
       var det = document.createElement('details');
       det.className = 'eco-co-note-toggle';
       if (ta && ta.value.trim()) det.open = true;
-      det.innerHTML = '<summary>Add order note <span>(optional)</span></summary>';
+      var noteMode = (cfg.fieldModes || {}).note || 'optional';
+      det.innerHTML = '<summary>Add order note' +
+        (noteMode === 'optional' ? ' <span>(optional)</span>' : '') + '</summary>';
+      if (noteMode === 'required') det.open = true;
       row.parentNode.insertBefore(det, row);
       det.appendChild(row);
       var label = row.querySelector('label');
@@ -577,6 +646,9 @@
     }
 
     function refresh() {
+      paintOptionalLabels();
+      initAddress();
+      paintPaymentDesc();
       addHeadings();
       collapseNote();
       trustLine();
@@ -678,7 +750,7 @@
            until a district is picked (when district field is on). */
         if ((cfg.fieldModes || {}).district !== 'hidden') {
           input.disabled = !val;
-          input.placeholder = val ? 'Select thana' : 'Select district first';
+          input.placeholder = val ? 'Select thana' : 'District first';
         }
       });
       if (!sel.dataset.ecoBound) {
@@ -694,10 +766,12 @@
       }
     });
     block.querySelectorAll('input[id$="-phone"], input[autocomplete="tel"]').forEach(function (input) {
-      input.setAttribute('aria-required', 'true');
+      var phoneMode = (cfg.fieldModes || {}).phone || 'required';
+      if (phoneMode === 'required') input.setAttribute('aria-required', 'true');
+      else input.removeAttribute('aria-required');
       var wrap = input.closest('.wc-block-components-text-input');
       if (wrap) {
-        wrap.querySelectorAll('label span').forEach(function (n) {
+if (phoneMode === 'required') wrap.querySelectorAll('label span').forEach(function (n) {
           if (/^\(optional\)$/i.test(n.textContent.trim())) n.remove();
         });
       }

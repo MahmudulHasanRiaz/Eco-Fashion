@@ -82,9 +82,12 @@ function eco_fashion_customize( $wp_customize ) {
 		array( 'eco_co_field_city', 'eco_fashion_checkout', __( 'Field: City (hidden = synced from thana)', 'eco-fashion' ), 'select', 'hidden' ),
 		array( 'eco_co_field_postcode', 'eco_fashion_checkout', __( 'Field: Postcode', 'eco-fashion' ), 'select', 'hidden' ),
 		array( 'eco_co_field_company', 'eco_fashion_checkout', __( 'Field: Company', 'eco-fashion' ), 'select', 'hidden' ),
-		array( 'eco_checkout_country_mode', 'eco_fashion_checkout', __( 'Country at checkout', 'eco-fashion' ), 'select', 'auto' ),
+		array( 'eco_checkout_country_mode', 'eco_fashion_checkout', __( 'Country at checkout', 'eco-fashion' ), 'select', 'fixed_hide' ),
 		array( 'eco_co_field_note', 'eco_fashion_checkout', __( 'Field: Order note (block: remove Order Note block to hide)', 'eco-fashion' ), 'select', 'optional' ),
 		array( 'eco_checkout_delivery_info', 'eco_fashion_checkout', __( 'Delivery information (i) from shipping zones', 'eco-fashion' ), 'checkbox', true ),
+		array( 'eco_checkout_top_summary', 'eco_fashion_checkout', __( 'Summary: compact expandable at top', 'eco-fashion' ), 'checkbox', true ),
+		array( 'eco_checkout_bottom_summary', 'eco_fashion_checkout', __( 'Summary: full summary below Place order (coupon inside)', 'eco-fashion' ), 'checkbox', true ),
+		array( 'eco_checkout_payment_desc', 'eco_fashion_checkout', __( 'Payment: show gateway description under method name', 'eco-fashion' ), 'checkbox', false ),
 	);
 	// Recommendation fields: defaults come from inc/upsell.php so the
 	// Customizer and the render can never disagree. Grouped by
@@ -122,8 +125,8 @@ function eco_fashion_customize( $wp_customize ) {
 			'page'    => __( 'Page content as saved — Checkout block / shortcode (opt-out)', 'eco-fashion' ),
 		),
 		'eco_checkout_country_mode' => array(
-			'auto'       => __( 'Auto — hide & lock when only one country is allowed (default)', 'eco-fashion' ),
-			'fixed_hide' => __( 'Fixed — lock to store country & hide selector', 'eco-fashion' ),
+			'auto'       => __( 'Auto — hide & lock when only one country is allowed', 'eco-fashion' ),
+			'fixed_hide' => __( 'Fixed — lock to store country & hide selector (default)', 'eco-fashion' ),
 			'show'       => __( 'Always show country selector', 'eco-fashion' ),
 		),
 		'eco_rec_pdp_position' => array(

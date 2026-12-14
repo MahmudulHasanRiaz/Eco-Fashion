@@ -32,6 +32,7 @@ $eco_units = ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart->get_cart_co
 
 	<?php /* Compact expandable summary first on mobile (Next parity);
 	         hidden on desktop where the sticky rail shows instead. */ ?>
+	<?php if ( ! function_exists( 'eco_fashion_checkout_flag' ) || eco_fashion_checkout_flag( 'eco_checkout_top_summary', true ) ) : ?>
 	<details class="eco-co-topsummary">
 		<summary>
 			<span><?php echo esc_html( sprintf( _n( '%d item', '%d items', $eco_units, 'eco-fashion' ), $eco_units ) ); ?></span>
@@ -40,6 +41,7 @@ $eco_units = ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart->get_cart_co
 		</summary>
 		<div class="eco-co-topsummary__body" data-eco-co-top-body></div>
 	</details>
+	<?php endif; ?>
 
 	<?php if ( $checkout->get_checkout_fields() ) : ?>
 
