@@ -2106,3 +2106,10 @@ body .eco-cat .eco-cat__label strong{display:-webkit-box;
   -webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 body .eco-cat .eco-cat__label small{white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
+
+/* PDP mobile gallery full-bleed edge-to-edge (Shopify/Next parity) */
+@media(max-width:767.98px){
+ body .eco-pdp-gallery-wrap{margin-inline:calc(-1 * var(--eco-gutter))}
+ body .eco-pdp-gallery{border-radius:0}
+ body .eco-pdp-gallery__img{border-radius:0}
+}
