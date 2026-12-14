@@ -25,16 +25,19 @@ describe("storefront footer layout", () => {
     expect(src).toContain("flex-col items-center border-b border-border pb-4 text-center lg:col-span-1 lg:items-start lg:border-0 lg:pb-0 lg:text-left");
     expect(src).toContain("justify-center text-foreground lg:justify-start"); // logo
     expect(src).toContain("flex-wrap justify-center gap-1.5 lg:justify-start"); // socials
-    // Address = bordered box under the social icons.
+    // Address = bordered box under the social icons, expanded
+    // full-width to the container gutters (no narrow max-width cap).
     expect(src.indexOf('aria-label="Social links"')).toBeLessThan(src.indexOf("config.storeAddress"));
-    expect(src).toContain("rounded-md border border-border bg-background px-3 py-2.5");
+    expect(src).toContain("mt-3 flex w-full items-start justify-center gap-2 self-stretch rounded-md border border-border bg-background px-3 py-2.5");
+    expect(src).not.toContain("max-w-md");
     // Policies: full-width mobile section, heading centered on mobile,
-    // items two row-wise columns, odd count = dash in the empty cell.
+    // items two row-wise columns, odd count = small muted "The end".
     expect(src).toContain('aria-label="Policies" className="col-span-2 min-w-0 border-t border-border pt-3 lg:col-span-1 lg:border-0 lg:pt-0"');
     expect(src).toContain("justify-center text-center lg:justify-start lg:text-left");
     expect(src).toContain("grid grid-cols-2 gap-x-5 lg:flex lg:flex-col");
     expect(src).toContain("LEGAL_PAGES.length % 2 === 1");
-    expect(src).toContain(">—</span>");
+    expect(src).toContain('text-xs text-muted-foreground">The end</span>');
+    expect(src).not.toContain(">—</span>");
     expect(src).toContain("policyLinkCls");
   });
 

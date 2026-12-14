@@ -14,7 +14,8 @@ import { fillTemplate } from "@/features/content/site-content";
 /* Mobile footer (WordPress-theme structure): brand column CENTERED
    (logo, tagline, social icons, bordered address box, contact, trust),
    Shop|Help two columns, Policies heading centered with items in two
-   row-wise columns (odd count = small dash in the empty cell), then
+   row-wise columns (odd count = small muted "The end" in the empty
+   cell), then
    copyright / Pay with / Built with EcoMate as three centered lines.
    Desktop = balanced 4 columns, brand column left-aligned, 14px text.
    Link text flush with its heading (-mx/px pair = focus-ring room
@@ -103,8 +104,10 @@ export async function Footer() {
               ))}
             </ul>
           )}
+          {/* Address box: full-width to the container gutters on
+              mobile (no narrow max-width cap), brand column on lg. */}
           {config.storeAddress ? (
-            <address className="mt-3 flex w-full max-w-md items-start justify-center gap-2 rounded-md border border-border bg-background px-3 py-2.5 leading-snug text-muted-foreground not-italic lg:max-w-none lg:justify-start lg:text-left">
+            <address className="mt-3 flex w-full items-start justify-center gap-2 self-stretch rounded-md border border-border bg-background px-3 py-2.5 leading-snug text-muted-foreground not-italic lg:justify-start lg:text-left">
               <MapPin size={15} aria-hidden className="mt-0.5 shrink-0" />
               <span className="min-w-0">{config.storeAddress}</span>
             </address>
@@ -199,7 +202,8 @@ export async function Footer() {
 
         {/* Policies: own full-width section on mobile — heading centered,
             items two row-wise columns (1 left, 2 right, 3 left…); an odd
-            count leaves a small dash in the empty cell. Desktop: column. */}
+            count leaves a small muted "The end" in the empty cell.
+            Desktop: column. */}
         <nav aria-label="Policies" className="col-span-2 min-w-0 border-t border-border pt-3 lg:col-span-1 lg:border-0 lg:pt-0">
           {c.footerPoliciesHeading ? (
             <p className={`${headingCls} justify-center text-center lg:justify-start lg:text-left`}>{c.footerPoliciesHeading}</p>
@@ -212,7 +216,7 @@ export async function Footer() {
             ))}
             {LEGAL_PAGES.length % 2 === 1 ? (
               <li aria-hidden className="min-w-0 lg:hidden">
-                <span className="-mx-1.5 flex min-h-10 items-center px-1.5 text-muted-foreground">—</span>
+                <span className="-mx-1.5 flex min-h-10 items-center px-1.5 text-xs text-muted-foreground">The end</span>
               </li>
             ) : null}
           </ul>
