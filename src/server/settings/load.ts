@@ -19,7 +19,7 @@ export interface StoreConfig {
   codEnabled: boolean;
   ecomateConnected: boolean;
   seo: { title: string; description: string };
-  social: { facebook: string; instagram: string; tiktok: string; youtube: string };
+  social: { facebook: string; instagram: string; tiktok: string; youtube: string; whatsapp: string };
   openingHours: string;
   tracking: { metaPixelId: string; tiktokPixelId: string; ga4Id: string };
   /** Admin-editable merchant copy (Admin → Content → Site copy). */
@@ -36,7 +36,7 @@ const FALLBACK: StoreConfig = {
   theme: { ...DEFAULT_SETTINGS.theme, font: "inter", logo: "", logoDark: "", favicon: "", faviconDark: "", logoMode: "name" },
   shipping: DEFAULT_SHIPPING, codEnabled: true, ecomateConnected: false,
   seo: { title: "", description: "" },
-  social: { facebook: "", instagram: "", tiktok: "", youtube: "" }, openingHours: "",
+  social: { facebook: "", instagram: "", tiktok: "", youtube: "", whatsapp: "" }, openingHours: "",
   tracking: { metaPixelId: "", tiktokPixelId: "", ga4Id: "" },
   content: { ...DEFAULT_SITE_CONTENT },
   checkoutFieldOrder: [...DEFAULT_CHECKOUT_FIELD_ORDER],

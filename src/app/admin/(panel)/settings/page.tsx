@@ -92,6 +92,7 @@ export default async function SettingsPage({ searchParams }: {
                 <Field label="Instagram URL"><input autoComplete="url" type="url" name="instagramUrl" defaultValue={config.social.instagram} placeholder="https://instagram.com/…" className={inputCls} /></Field>
                 <Field label="TikTok URL"><input autoComplete="url" type="url" name="tiktokUrl" defaultValue={config.social.tiktok} placeholder="https://tiktok.com/@…" className={inputCls} /></Field>
                 <Field label="YouTube URL"><input autoComplete="url" type="url" name="youtubeUrl" defaultValue={config.social.youtube} placeholder="https://youtube.com/@…" className={inputCls} /></Field>
+                <Field label="WhatsApp URL" hint="Footer social icon link, e.g. https://wa.me/8801… Leave empty to hide."><input autoComplete="url" type="url" name="whatsappUrl" defaultValue={config.social.whatsapp} placeholder="https://wa.me/8801…" className={inputCls} /></Field>
               </div>
               <Field label="Opening / support hours" hint="Shown on the contact page and footer, e.g. Sat–Thu, 10am–8pm. Leave empty to hide.">
                 <input name="openingHours" defaultValue={config.openingHours} className={inputCls} /></Field>

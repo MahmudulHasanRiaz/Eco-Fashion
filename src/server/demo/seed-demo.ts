@@ -147,19 +147,95 @@ async function queryRows(query: ReturnType<typeof sql>): Promise<Row[]> {
  *  empty logo fields so the logo setup is visible, never overwrites a
  *  merchant's own brand or store name. Runs even when the demo catalogue
  *  is already present, so existing demo installs pick the logo up. */
-/** Existing demo installs: apply demo brand once (settings value,
- *  removable/changeable in admin; flag prevents re-adding after the
- *  merchant clears it). No-op without demo data or with own logo. */
+/** Placeholder social links + address seeded with demo data so the
+ *  footer social icons and address box are visible out of the box
+ *  (same generic roots the WordPress/Shopify themes ship). The merchant
+ *  replaces them with their own in Admin → Settings → Store. */
+export const DEMO_SOCIAL: Record<string, string> = {
+  facebook: "https://www.facebook.com/",
+  instagram: "https://www.instagram.com/",
+  tiktok: "https://www.tiktok.com/",
+  youtube: "https://www.youtube.com/",
+  whatsapp: "https://wa.me/",
+};
+export const DEMO_STORE_ADDRESS = "Mostul, 300 Feet Purbachal Express Highway, Dhaka-1229";
+
+/** Insert-only demo footer patch: fills only EMPTY social fields and an
+ *  empty store address, never overwrites anything the merchant set.
+ *  Returns null when there is nothing to fill. */
+export function planDemoFooter(
+  existingSocial: Record<string, unknown> | null,
+  existingAddress: string | null,
+): { social?: Record<string, unknown>; address?: string } | null {
+  const social = { ...(existingSocial ?? {}) };
+  let socialChanged = false;
+  for (const [key, url] of Object.entries(DEMO_SOCIAL)) {
+    if (typeof social[key] !== "string" || !social[key].trim()) {
+      social[key] = url;
+      socialChanged = true;
+    }
+  }
+  const address = !existingAddress?.trim() ? DEMO_STORE_ADDRESS : undefined;
+  if (!socialChanged && !address) return null;
+  return { ...(socialChanged ? { social } : {}), ...(address ? { address } : {}) };
+}
+
+/** Remove-demo counterpart: clear only fields still holding the exact
+ *  demo placeholder values, so a merchant's own links/address survive
+ *  demo removal. Null = no-op. */
+export function stripDemoFooter(
+  existingSocial: Record<string, unknown> | null,
+  existingAddress: string | null,
+): { social?: Record<string, unknown>; address?: string } | null {
+  const social = { ...(existingSocial ?? {}) };
+  let socialChanged = false;
+  for (const [key, url] of Object.entries(DEMO_SOCIAL)) {
+    if (social[key] === url) {
+      social[key] = "";
+      socialChanged = true;
+    }
+  }
+  const address = existingAddress === DEMO_STORE_ADDRESS ? "" : undefined;
+  if (!socialChanged && address === undefined) return null;
+  return { ...(socialChanged ? { social } : {}), ...(address !== undefined ? { address } : {}) };
+}
+
+async function seedDemoFooter(): Promise<void> {
+  const [social, address] = await Promise.all([
+    loadRawSetting<Record<string, unknown>>("social"),
+    loadRawSetting<string>("store_address"),
+  ]);
+  const patch = planDemoFooter(social, address);
+  if (!patch) return;
+  if (patch.social) await saveSetting("social", patch.social);
+  if (patch.address) await saveSetting("store_address", patch.address);
+}
+
+/** Existing demo installs: apply demo brand + footer placeholders once
+ *  (settings values, removable/changeable in admin; each flag prevents
+ *  re-adding after the merchant clears it — the footer flag is separate
+ *  so installs that already applied the brand still pick the social /
+ *  address placeholders up). No-op without demo data. */
 let demoBrandChecked = false;
 export async function ensureDemoBrand(): Promise<void> {
   if (demoBrandChecked) return;
   demoBrandChecked = true;
   try {
-    if (await loadRawSetting<boolean>("demo_brand_applied")) return;
+    const [brandApplied, footerApplied] = await Promise.all([
+      loadRawSetting<boolean>("demo_brand_applied"),
+      loadRawSetting<boolean>("demo_footer_applied"),
+    ]);
+    if (brandApplied && footerApplied) return;
     const rows = await queryRows(sql`SELECT id FROM products WHERE is_demo = 1 LIMIT 1`);
     if (!rows.length) return;
-    await seedDemoBrand();
-    await saveSetting("demo_brand_applied", true);
+    if (!brandApplied) {
+      await seedDemoBrand();
+      await saveSetting("demo_brand_applied", true);
+    }
+    if (!footerApplied) {
+      await seedDemoFooter();
+      await saveSetting("demo_footer_applied", true);
+    }
   } catch { demoBrandChecked = false; }
 }
 async function seedDemoBrand(): Promise<void> {
@@ -176,6 +252,10 @@ async function seedDemoBrand(): Promise<void> {
 export async function seedDemoData(): Promise<DemoSeedResult> {
   const db = getDb();
   await seedDemoBrand();
+  // Explicit demo add fills empty social/address placeholders; the flag
+  // then keeps a later clear cleared (ensureDemoBrand won't refill).
+  await seedDemoFooter();
+  await saveSetting("demo_footer_applied", true);
   const now = new Date();
   const [cats, brands, tags, products, pages, coupons, gateways, zones, blocks] = await Promise.all([
     queryRows(sql`SELECT id, slug FROM categories`),

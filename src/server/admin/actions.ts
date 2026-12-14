@@ -455,6 +455,16 @@ export async function removeDemoData() {
   const syncError = await syncShippingOptions().catch(() => null);
   const stripped = stripDemoBrand(await loadRawSetting<Record<string, unknown>>("theme"));
   if (stripped) await saveSetting("theme", stripped);
+  // Exact demo social/address placeholders go with the demo data; the
+  // merchant's own values (and the applied flag, so a clear stays
+  // cleared) are untouched.
+  const { stripDemoFooter } = await import("@/server/demo/seed-demo");
+  const footerPatch = stripDemoFooter(
+    await loadRawSetting<Record<string, unknown>>("social"),
+    await loadRawSetting<string>("store_address"),
+  );
+  if (footerPatch?.social) await saveSetting("social", footerPatch.social);
+  if (footerPatch?.address !== undefined) await saveSetting("store_address", footerPatch.address);
   if (syncError) fail("/admin/settings?tab=data", `Demo data removed. ${syncError}`);
   done("/admin/settings?tab=data");
 }
@@ -856,6 +866,7 @@ export async function saveStoreSettings(f: FormData) {
   await saveSetting("social", {
     facebook: socialUrl(str(f, "facebookUrl")), instagram: socialUrl(str(f, "instagramUrl")),
     tiktok: socialUrl(str(f, "tiktokUrl")), youtube: socialUrl(str(f, "youtubeUrl")),
+    whatsapp: socialUrl(str(f, "whatsappUrl")),
   });
   await saveSetting("order_prefix", (() => { const p = str(f, "orderPrefix").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4); return p === "NONE" ? "" : p; })());
   await saveSetting("opening_hours", str(f, "openingHours").slice(0, 200));

@@ -11,9 +11,12 @@ import { normalizePhone } from "@/lib/phone";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { fillTemplate } from "@/features/content/site-content";
 
-/* Mobile footer = clear stacked sections (brand/contact, Shop|Help,
-   Policies, trust, copyright) split by hairlines, 40px tap rows,
-   13px text; desktop = balanced 4 columns, 40px rows, 14px text.
+/* Mobile footer (WordPress-theme structure): brand column CENTERED
+   (logo, tagline, social icons, bordered address box, contact, trust),
+   Shop|Help two columns, Policies heading centered with items in two
+   row-wise columns (odd count = small dash in the empty cell), then
+   copyright / Pay with / Built with EcoMate as three centered lines.
+   Desktop = balanced 4 columns, brand column left-aligned, 14px text.
    Link text flush with its heading (-mx/px pair = focus-ring room
    without shifting text); long names wrap inside their own column. */
 const linkCls =
@@ -22,8 +25,8 @@ const headingCls =
   "flex h-5 items-center text-[11px] font-bold uppercase tracking-[0.1em] text-foreground";
 const contactCls =
   "-mx-1.5 flex min-h-10 min-w-0 items-center gap-2 break-words rounded-md px-1.5 py-1 leading-snug text-muted-foreground lg:min-h-9";
-/* Policies: tidy wrap-chips on mobile (long titles never ragged-wrap in
-   a half column), plain list rows in the desktop column. */
+/* Policies: two row-wise columns on mobile (1 left, 2 right, 3 left…),
+   plain list rows in the desktop column. */
 const policyLinkCls =
   "-mx-1.5 flex min-h-10 min-w-0 items-center break-words rounded-md px-1.5 py-0.5 leading-snug text-muted-foreground transition-colors duration-(--motion-fast) hover:text-brand hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring lg:min-h-9";
 const trustCls = "flex min-h-10 min-w-0 items-center gap-1.5 leading-snug";
@@ -34,6 +37,8 @@ function SocialIcon({ name }: { name: string }) {
     <svg aria-hidden viewBox="0 0 24 24" className={common} fill="currentColor"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3H11v7h2.5Z"/></svg>);
   if (name === "instagram") return (
     <svg aria-hidden viewBox="0 0 24 24" className={common} fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>);
+  if (name === "whatsapp") return (
+    <svg aria-hidden viewBox="0 0 24 24" className={common} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M20.5 11.8a8.3 8.3 0 0 1-12.2 7.3L3.6 20.4l1.3-4.5A8.3 8.3 0 1 1 20.5 11.8Z"/><path transform="translate(5.6 5.6) scale(0.53)" fill="currentColor" stroke="none" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>);
   if (name === "youtube") return (
     <svg aria-hidden viewBox="0 0 24 24" className={common} fill="currentColor"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.3 5 12 5 12 5s-6.3 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8c1.5.4 7.8.4 7.8.4s6.3 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15.2V8.8L15.5 12 10 15.2Z"/></svg>);
   return (
@@ -66,6 +71,7 @@ export async function Footer() {
     { label: "Instagram", href: config.social.instagram, Icon: "instagram" },
     { label: "TikTok", href: config.social.tiktok, Icon: "tiktok" },
     { label: "YouTube", href: config.social.youtube, Icon: "youtube" },
+    { label: "WhatsApp", href: config.social.whatsapp, Icon: "whatsapp" },
   ].filter((s) => s.href);
   const year = new Date().getFullYear();
   const c = config.content; // admin-editable copy; empty hides the element
@@ -74,22 +80,40 @@ export async function Footer() {
     : rawTagline.replace(/,?\s*delivered all over Bangladesh/i, "").replace(/\s{2,}/g, " ");
   return (
     <footer className="mt-6 border-t border-border bg-surface pb-(--bottom-nav-h) md:mt-10 md:pb-0 print:hidden">
-      {/* Mobile sections: brand/contact, Shop|Help, Policies — hairline
-          between each, no giant gaps. Desktop: 4 balanced columns. */}
+      {/* Mobile: centered brand, Shop|Help, Policies — hairline between
+          each, no giant gaps. Desktop: 4 balanced columns. */}
       <div className={`${containerWide} grid grid-cols-2 gap-x-5 gap-y-3 pb-3 pt-4 text-[13px] sm:gap-x-8 lg:grid-cols-[1.5fr_0.8fr_0.9fr_1.1fr] lg:gap-x-8 lg:gap-y-0 lg:py-7 lg:text-sm`}>
-        <div className="col-span-2 min-w-0 border-b border-border pb-4 lg:col-span-1 lg:border-0 lg:pb-0">
-          <div className="flex min-h-6 items-center text-foreground">
+        {/* Brand column: centered on mobile, left column on desktop. */}
+        <div className="col-span-2 flex min-w-0 flex-col items-center border-b border-border pb-4 text-center lg:col-span-1 lg:items-start lg:border-0 lg:pb-0 lg:text-left">
+          <div className="flex min-h-6 w-full items-center justify-center text-foreground lg:justify-start">
             <BrandLogo storeName={config.storeName} brand={config.theme} size="footer" />
           </div>
           {tagline ? (
-            <p className="mt-1 max-w-[38ch] leading-snug text-muted-foreground">{tagline}</p>
+            <p className="mx-auto mt-1 max-w-[38ch] leading-snug text-muted-foreground lg:mx-0">{tagline}</p>
           ) : null}
-          {(config.storePhone || config.storeEmail || config.storeAddress || config.openingHours) && (
-            <address className="mt-1.5 not-italic">
-              {/* 2-col contact grid on mobile: phone/WhatsApp/email/hours
-                  pair up instead of five tall stacked rows; address (long)
-                  spans both. Desktop: single column. */}
-              <ul className="grid grid-cols-2 gap-x-5 lg:grid-cols-1">
+          {socials.length > 0 && (
+            <ul className="mt-2.5 flex flex-wrap justify-center gap-1.5 lg:justify-start" aria-label="Social links">
+              {socials.map((s) => (
+                <li key={s.label}>
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${config.storeName} on ${s.label}`}
+                    className="grid h-10 w-10 place-items-center rounded-md border border-border bg-background text-foreground transition-colors duration-(--motion-fast) hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-ring">
+                    <SocialIcon name={s.Icon} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {config.storeAddress ? (
+            <address className="mt-3 flex w-full max-w-md items-start justify-center gap-2 rounded-md border border-border bg-background px-3 py-2.5 leading-snug text-muted-foreground not-italic lg:max-w-none lg:justify-start lg:text-left">
+              <MapPin size={15} aria-hidden className="mt-0.5 shrink-0" />
+              <span className="min-w-0">{config.storeAddress}</span>
+            </address>
+          ) : null}
+          {(config.storePhone || config.storeEmail || config.openingHours) && (
+            <address className="mt-1.5 w-full not-italic">
+              {/* Contact rows wrap centered on mobile; single left
+                  column on desktop. All config-gated, empty = hidden. */}
+              <ul className="flex flex-wrap items-center justify-center gap-x-5 lg:flex-col lg:items-start lg:justify-start">
                 {config.storePhone ? (
                   <li>
                     <a href={`tel:${config.storePhone.replace(/[^+\d]/g, "")}`}
@@ -104,23 +128,17 @@ export async function Footer() {
                     <a href={`https://wa.me/${normalizePhone(config.storePhone).replace("+", "")}`} target="_blank" rel="noreferrer"
                       className={`${contactCls} transition-colors duration-(--motion-fast) hover:text-brand hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring`}>
                       <MessageCircle size={15} aria-hidden className="shrink-0" />
-                      {c.footerWhatsappLabel ? <span className="min-w-0">{c.footerWhatsappLabel}</span> : null}
+                      <span className="min-w-0">{c.footerWhatsappLabel}</span>
                     </a>
                   </li>
                 ) : null}
                 {config.storeEmail ? (
-                  <li>
+                  <li className="min-w-0 max-w-full">
                     <a href={`mailto:${config.storeEmail}`}
                       className={`${contactCls} [overflow-wrap:anywhere] transition-colors duration-(--motion-fast) hover:text-brand hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring`}>
                       <Mail size={15} aria-hidden className="shrink-0" />
                       <span className="min-w-0">{config.storeEmail}</span>
                     </a>
-                  </li>
-                ) : null}
-                {config.storeAddress ? (
-                  <li className={`${contactCls} order-last col-span-2 lg:col-span-1`}>
-                    <MapPin size={15} aria-hidden className="shrink-0" />
-                    <span className="min-w-0">{config.storeAddress}</span>
                   </li>
                 ) : null}
                 {config.openingHours ? (
@@ -132,20 +150,8 @@ export async function Footer() {
               </ul>
             </address>
           )}
-          {socials.length > 0 && (
-            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Social links">
-              {socials.map((s) => (
-                <li key={s.label}>
-                  <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${config.storeName} on ${s.label}`}
-                    className="grid h-10 w-10 place-items-center rounded-md border border-border bg-background text-foreground transition-colors duration-(--motion-fast) hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-ring">
-                    <SocialIcon name={s.Icon} />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )}
           {(config.trust.delivery || (config.trust.exchange && c.footerExchangeLabel)) ? (
-            <ul className="mt-3 space-y-1 text-[13px] text-muted-foreground lg:text-sm">
+            <ul className="mt-3 flex flex-col items-center space-y-1 text-[13px] text-muted-foreground lg:items-start lg:text-sm">
               {config.trust.delivery && (lowestFreeThreshold(config.shipping) > 0 ? c.footerFreeDeliveryLabel : c.footerDeliveryLabel) ? (
                 <li className="flex min-h-9 items-center gap-2">
                   <Truck size={15} aria-hidden className="shrink-0" />
@@ -191,41 +197,49 @@ export async function Footer() {
           </ul>
         </nav>
 
-        {/* Policies: own full-width section, wrap-chips on mobile so
-            long titles stay tidy at any count/length; desktop column list. */}
+        {/* Policies: own full-width section on mobile — heading centered,
+            items two row-wise columns (1 left, 2 right, 3 left…); an odd
+            count leaves a small dash in the empty cell. Desktop: column. */}
         <nav aria-label="Policies" className="col-span-2 min-w-0 border-t border-border pt-3 lg:col-span-1 lg:border-0 lg:pt-0">
-          {c.footerPoliciesHeading ? <p className={headingCls}>{c.footerPoliciesHeading}</p> : null}
+          {c.footerPoliciesHeading ? (
+            <p className={`${headingCls} justify-center text-center lg:justify-start lg:text-left`}>{c.footerPoliciesHeading}</p>
+          ) : null}
           <ul className="mt-0.5 grid grid-cols-2 gap-x-5 lg:flex lg:flex-col">
             {LEGAL_PAGES.map((p) => (
               <li key={p.slug} className="min-w-0 max-w-full">
                 <Link href={`/pages/${p.slug}`} className={policyLinkCls}>{p.title}</Link>
               </li>
             ))}
+            {LEGAL_PAGES.length % 2 === 1 ? (
+              <li aria-hidden className="min-w-0 lg:hidden">
+                <span className="-mx-1.5 flex min-h-10 items-center px-1.5 text-muted-foreground">—</span>
+              </li>
+            ) : null}
           </ul>
         </nav>
       </div>
 
       <div className="border-t border-border">
-        <div className={`${containerWide} flex flex-col items-center gap-1 py-2.5 text-xs text-muted-foreground md:grid md:grid-cols-3 md:items-center md:gap-x-6`}>
-          {/* One tidy trust/payment row that wraps cleanly at any
-              gateway count/name length — never a ragged 2-col grid. */}
-          <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-0.5 text-center tabular-nums md:order-2">
-            {(config.codEnabled || gateways.length > 0) ? (
+        {/* Mobile: copyright / Pay with / Built with EcoMate as three
+            centered lines. Desktop: same order across three columns. */}
+        <div className={`${containerWide} flex flex-col items-center gap-1 py-2.5 text-center text-xs text-muted-foreground md:grid md:grid-cols-3 md:items-center md:gap-x-6`}>
+          {c.footerCopyright ? (
+            <p className="order-1 w-full leading-snug md:w-auto md:text-left">
+              {fillTemplate(c.footerCopyright, { year, store: config.storeName })
+                // Older saved copy: "© 2026 Store. All rights reserved."
+                // reads as two sentences — one line, comma form (Boss).
+                .replace(/\.\s+All rights reserved\.?$/i, ", all rights reserved")
+                .replace(/\.$/, "")}
+            </p>
+          ) : null}
+          {(config.codEnabled || gateways.length > 0) ? (
+            <ul className="order-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-0.5 tabular-nums">
               <li className={`${trustCls} whitespace-nowrap`}><Banknote size={14} aria-hidden className="shrink-0" />
                 Pay with {[config.codEnabled ? "COD" : null, ...gateways.slice(0, 4)].filter(Boolean).join(", ")}{gateways.length > 4 ? ` +${gateways.length - 4} more` : ""}
               </li>
-            ) : null}
-          </ul>
-          <p className="w-full text-center leading-snug md:order-1 md:w-auto md:text-left">
-            {c.footerCopyright
-              ? fillTemplate(c.footerCopyright, { year, store: config.storeName })
-                  // Older saved copy: "© 2026 Store. All rights reserved."
-                  // reads as two sentences — one line, comma form (Boss).
-                  .replace(/\.\s+All rights reserved\.?$/i, ", all rights reserved")
-                  .replace(/\.$/, "")
-              : null}
-          </p>
-          <p className="text-center leading-snug md:order-3 md:text-right">
+            </ul>
+          ) : null}
+          <p className="order-3 w-full leading-snug md:w-auto md:text-right">
             Built with <a href="https://ecomate.bd" target="_blank" rel="noreferrer" className="font-semibold hover:text-brand hover:underline hover:underline-offset-4">EcoMate</a>
           </p>
         </div>

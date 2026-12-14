@@ -121,7 +121,10 @@ export default async function HomePage() {
     ...(config.storeEmail ? { email: config.storeEmail } : {}),
     ...(config.storePhone ? { telephone: config.storePhone } : {}),
     ...(config.storeAddress ? { address: { "@type": "PostalAddress", streetAddress: config.storeAddress, addressCountry: "BD" } } : {}),
-    sameAs: [config.social.facebook, config.social.instagram, config.social.tiktok, config.social.youtube].filter(Boolean),
+    // Only real profile URLs (with a path): generic demo placeholders
+    // like https://www.facebook.com/ must not claim a profile in schema.
+    sameAs: [config.social.facebook, config.social.instagram, config.social.tiktok, config.social.youtube, config.social.whatsapp]
+      .filter((u) => { try { return new URL(u).pathname.replace(/\//g, "").length > 0; } catch { return false; } }),
   };
   const websiteSchema = {
     "@context": "https://schema.org", "@type": "WebSite",
