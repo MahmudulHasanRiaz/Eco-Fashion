@@ -45,6 +45,7 @@
   var mainInView = true, fieldFocused = false, keyboardOpen = false, observedBtn = null, observer = null;
   function paintSticky() {
     if (!sticky) return;
+    if (observedBtn && observedBtn.isConnected) { var r = observedBtn.getBoundingClientRect(); mainInView = r.bottom > 0 && r.top < window.innerHeight; }
     var show = !mainInView && !keyboardOpen && window.innerWidth < 1024 && !!observedBtn;
     sticky.classList.toggle('is-on', show);
     sticky.setAttribute('aria-hidden', show ? 'false' : 'true');
@@ -81,6 +82,7 @@
       });
     }
     window.addEventListener('resize', paintSticky);
+    window.addEventListener('scroll', paintSticky, { passive: true });
     return sticky;
   }
   function observeMain(btn) {
@@ -92,7 +94,7 @@
       observer = new IntersectionObserver(function (entries) {
         mainInView = entries[0].isIntersecting;
         paintSticky();
-      }, { threshold: 0.5, rootMargin: '0px' });
+      }, { threshold: 0, rootMargin: '0px' });
       observer.observe(btn);
     } else {
       mainInView = false;
@@ -442,8 +444,6 @@
     }, true);
 
     refresh();
-    form.addEventListener('focusin',function(e){if(e.target.matches('input,textarea,select'))document.body.classList.add('eco-kb-open');});
-    form.addEventListener('focusout',function(){setTimeout(function(){if(!form.contains(document.activeElement)||!document.activeElement.matches('input,textarea,select'))document.body.classList.remove('eco-kb-open');},80);});
     if (jq) jq(document.body).on('updated_checkout', refresh);
     var reviewEl = form.querySelector('#order_review');
     if (reviewEl && window.MutationObserver) {

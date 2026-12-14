@@ -1507,3 +1507,17 @@ body .eco-checkout-sticky{bottom:env(safe-area-inset-bottom)}
   body .eco-co-topsummary__body form.woocommerce-form-coupon{margin-top:10px}
   body .eco-checkout__form{gap:12px}
 }
+
+/* v1.16.9: sticky/empty-bar/payment-gap root fixes.
+   Empty bar = body bottom-nav padding on minimal checkout (no nav)
+   + sticky visible shell; payment gap = modern div.payment_box
+   outranked finishing .payment_box. */
+body.eco-checkout-minimal{padding-bottom:0}
+body .eco-checkout-sticky{visibility:hidden;opacity:0;transform:translateY(110%)}
+body .eco-checkout-sticky.is-on{visibility:visible;opacity:1;transform:none}
+body.eco-kb-open .eco-checkout-sticky{visibility:hidden}
+@media(max-width:1023.98px){body.eco-checkout-minimal .eco-checkout{padding-bottom:76px}}
+body .eco-checkout #payment li.wc_payment_method>div.payment_box{
+  grid-column:2;grid-row:2;padding:0;margin:0;background:none;
+  font-size:13px;line-height:1.45;color:var(--muted)}
+body .eco-checkout #payment li.wc_payment_method>label{min-height:0}

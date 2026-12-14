@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ECO_FASHION_VERSION', '1.16.8' );
+define( 'ECO_FASHION_VERSION', '1.16.9' );
 
 
 /** Asset cache-bust version: theme version + file mtime.
