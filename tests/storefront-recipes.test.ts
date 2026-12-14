@@ -56,7 +56,7 @@ describe("storefront recipes", () => {
 
 describe("per-page skeletons mirror page geometry", () => {
   const cases: [string, () => React.ReactElement, string[]][] = [
-    ["home", HomePageSkeleton, ["max-w-7xl", "min-h-[21rem]", "grid-cols-3"]],
+    ["home", HomePageSkeleton, ["max-w-7xl", "min-h-[27.5rem]", "grid-cols-3"]],
     ["shop", ShopPageSkeleton, ["max-w-7xl", "lg:grid-cols-[240px_minmax(0,1fr)]", "xl:grid-cols-4"]],
     ["search", SearchPageSkeleton, ["max-w-7xl", "h-10"]],
     ["wishlist", WishlistPageSkeleton, ["max-w-7xl", "xl:grid-cols-5"]],

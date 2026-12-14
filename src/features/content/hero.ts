@@ -19,9 +19,12 @@ export const DEFAULT_HERO_CONTENT: HeroContent = {
 /** Headline size follows length so long headlines wrap gracefully. Pure. */
 export function heroTitleClass(title: string): string {
   const len = title.trim().length;
-  if (len <= 30) return "text-display";
-  if (len <= 60) return "text-[clamp(1.75rem,5vw,2.75rem)] leading-[1.15]";
-  return "text-[clamp(1.5rem,4.5vw,2.25rem)] leading-[1.2]";
+  // Canonical homepage spec (unify 2026-12-14): 32px headline on mobile,
+  // Inter/sans 700 (font applied by the carousel); only long dynamic
+  // titles step down so they still wrap in full, never truncate.
+  if (len <= 30) return "text-[2rem] leading-[1.15] sm:text-[3rem]";
+  if (len <= 60) return "text-[1.75rem] leading-[1.15] sm:text-[2.75rem]";
+  return "text-[1.5rem] leading-[1.2] sm:text-[2.25rem]";
 }
 
 /** CTA label follows the destination instead of generic "Shop now". Pure. */

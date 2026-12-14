@@ -33,7 +33,7 @@ const WIDE_GRID = "-mx-2.5 grid min-w-0 grid-cols-2 gap-x-1.5 gap-y-3 sm:mx-0 sm
 export function HomePageSkeleton() {
   return (
     <div role="status" aria-label="Loading home" className={`${containerWide} pb-4`}>
-      <Skeleton className="-mx-4 min-h-[21rem] w-[calc(100%+2rem)] rounded-none sm:mx-0 sm:mt-4 sm:min-h-[26rem] sm:w-full sm:rounded-lg lg:min-h-[min(54svh,31rem)]" />
+      <Skeleton className="-mx-4 min-h-[27.5rem] w-[calc(100%+2rem)] rounded-none sm:mx-0 sm:mt-4 sm:min-h-[28rem] sm:w-full sm:rounded-lg lg:min-h-[min(54svh,31rem)]" />
       <div className="mt-4 grid grid-cols-2 border-y border-border md:mt-6 md:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="flex items-start gap-2.5 px-3 py-3.5 sm:px-4">
@@ -47,9 +47,9 @@ export function HomePageSkeleton() {
       </div>
       <section className="mt-6 md:mt-10">
         <Skeleton className="h-8 w-48" />
-        <div className="-mx-2 mt-3 grid grid-cols-3 gap-1.5 sm:mx-0 sm:mt-4 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
+        <div className="mt-3 grid grid-cols-3 gap-2.5 sm:mt-4 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="aspect-square rounded-lg sm:aspect-[4/5]" />
+            <Skeleton key={i} className="aspect-[4/5] rounded-md" />
           ))}
         </div>
       </section>

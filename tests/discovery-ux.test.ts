@@ -30,9 +30,10 @@ describe("forgiving search helpers", () => {
 
 describe("hero dynamic ranges", () => {
   it("shrinks headline type as length grows, never truncates", () => {
-    expect(heroTitleClass("Eid Collection")).toContain("text-display");
-    expect(heroTitleClass("x".repeat(45))).toContain("2.75rem");
-    expect(heroTitleClass("x".repeat(90))).toContain("2.25rem");
+    // Canonical unify spec: 32px mobile headline, long titles step down.
+    expect(heroTitleClass("Eid Collection")).toContain("text-[2rem]");
+    expect(heroTitleClass("x".repeat(45))).toContain("text-[1.75rem]");
+    expect(heroTitleClass("x".repeat(90))).toContain("text-[1.5rem]");
     const hero = read("src/components/storefront/HeroCarousel.tsx");
     expect(hero).not.toContain("line-clamp");
     expect(hero).not.toContain("fallbackImages");

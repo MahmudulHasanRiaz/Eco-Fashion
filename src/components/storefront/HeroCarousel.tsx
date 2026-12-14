@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Pause, Play } from "lucide-react";
 import { srcSetFor } from "@/lib/image";
-import { buttonClasses } from "@/components/ui/classes";
 import { DEFAULT_HERO_CONTENT, heroCtaLabel, heroImageSrc, heroTitleClass, type HeroContent } from "@/features/content/hero";
 
 export interface HeroSlide { id: string; title: string; body: string | null; image: string | null; link: string | null }
@@ -68,7 +67,7 @@ export function HeroCarousel({ slides, storeName, content = DEFAULT_HERO_CONTENT
         {effective.map((slide, i) => (
           <div key={slide.id} role="group" aria-roledescription="slide" inert={effective.length > 1 && i !== index} aria-hidden={effective.length > 1 && i !== index ? true : undefined}
             aria-label={`${i + 1} of ${effective.length}`}
-            className="relative flex min-h-[21rem] w-full shrink-0 snap-center items-end overflow-hidden sm:min-h-[24rem] md:items-center lg:min-h-[min(54svh,31rem)]">
+            className="relative flex min-h-[27.5rem] w-full shrink-0 snap-center items-end overflow-hidden sm:min-h-[28rem] md:items-center lg:min-h-[min(54svh,31rem)]">
             {heroImageSrc(slide.image) ? (
               <>
                 <img src={heroImageSrc(slide.image)!} srcSet={srcSetFor(heroImageSrc(slide.image)!, [640, 828, 1080, 1280, 1600])}
@@ -95,16 +94,17 @@ export function HeroCarousel({ slides, storeName, content = DEFAULT_HERO_CONTENT
                 <div aria-hidden className="absolute right-24 top-1/2 hidden aspect-[3/4] w-44 -translate-y-1/2 rotate-6 rounded-t-full bg-gradient-to-b from-white/15 to-white/[0.03] lg:block" />
               </>
             )}
-            <div className={`relative z-10 w-full max-w-2xl px-5 py-8 text-white sm:px-8 md:px-12 md:py-10 ${effective.length > 1 ? "pb-16 md:pb-14" : ""}`}>
+            <div className={`relative z-10 w-full max-w-2xl px-4 py-8 text-white sm:px-8 md:px-12 md:py-10 ${effective.length > 1 ? "pb-16 md:pb-14" : ""}`}>
               {i === 0
-                ? <h1 className={`${heroTitleClass(slide.title)} text-balance break-words font-bold drop-shadow-sm`}>{slide.title}</h1>
-                : <p className={`${heroTitleClass(slide.title)} text-balance break-words font-bold drop-shadow-sm`}>{slide.title}</p>}
+                ? <h1 className={`${heroTitleClass(slide.title)} text-balance break-words font-sans font-bold drop-shadow-sm`}>{slide.title}</h1>
+                : <p className={`${heroTitleClass(slide.title)} text-balance break-words font-sans font-bold drop-shadow-sm`}>{slide.title}</p>}
               {slide.body ? (
-                <p className="mt-3 max-w-md break-words text-base leading-relaxed text-white/90">{slide.body}</p>
+                <p className="mt-3 max-w-md break-words text-[15px] leading-relaxed text-white/90">{slide.body}</p>
               ) : null}
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="mt-6 flex flex-wrap gap-2.5">
                 {heroCtaLabel(slide.link, content) ? (
-                  <Link href={slide.link || "/shop"} className={buttonClasses("accent")}>
+                  <Link href={slide.link || "/shop"}
+                    className="inline-flex h-11 items-center justify-center rounded-md bg-[#e11d48] px-5 text-sm font-semibold text-white transition-colors duration-(--motion-fast) hover:bg-[#be123c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                     {heroCtaLabel(slide.link, content)}
                   </Link>
                 ) : null}
@@ -120,7 +120,7 @@ export function HeroCarousel({ slides, storeName, content = DEFAULT_HERO_CONTENT
         ))}
       </div>
       {effective.length > 1 && (
-        <div className="absolute bottom-2 right-3 z-10 flex items-center">
+        <div className="absolute bottom-2 right-4 z-10 flex items-center">
           {effective.length <= 7 ? (
             effective.map((s, i) => (
               <button key={s.id} type="button" aria-label={`Slide ${i + 1}`}

@@ -24,7 +24,7 @@ function SectionHeading({ title, href, viewAllLabel }: { title: string; href?: s
   if (!title && !(href && viewAllLabel)) return null;
   return (
     <div className={sectionHeadingCls}>
-      {title ? <h2 className="min-w-0 break-words text-lg leading-tight sm:text-xl">{title}</h2> : <span />}
+      {title ? <h2 className="min-w-0 break-words font-sans text-xl font-bold leading-tight">{title}</h2> : <span />}
       {href && viewAllLabel ? <Link href={href} className="flex min-h-11 shrink-0 items-center text-sm font-semibold underline hover:text-brand">{viewAllLabel}</Link> : null}
     </div>
   );
@@ -175,11 +175,11 @@ export default async function HomePage() {
         <section className={sectionCls}>
           <SectionHeading title={c.homeCategoriesTitle} href="/categories" viewAllLabel={c.homeViewAllLabel} />
           <div className={roots.length <= 2
-            ? `-mx-2.5 mt-3 grid gap-1.5 sm:mx-0 sm:mt-4 sm:gap-4 ${roots.length === 1 ? "max-w-md grid-cols-1" : "grid-cols-2 lg:max-w-3xl"}`
-            : "-mx-4 mt-3 flex snap-x snap-proximity [touch-action:pan-x_pan-y] gap-1.5 overflow-x-auto scroll-smooth overscroll-x-contain px-1.5 pb-1 [scrollbar-width:none] sm:-mx-6 sm:mt-4 sm:gap-3 sm:px-6 lg:mx-0 lg:px-0 [&::-webkit-scrollbar]:hidden"}>
+            ? `mt-3 grid gap-2.5 sm:mt-4 sm:gap-4 ${roots.length === 1 ? "max-w-64 grid-cols-1 sm:max-w-md" : "grid-cols-2 lg:max-w-3xl"}`
+            : "-mx-4 mt-3 flex snap-x snap-proximity scroll-px-4 [touch-action:pan-x_pan-y] gap-2.5 overflow-x-auto scroll-smooth overscroll-x-contain px-4 pb-1 [scrollbar-width:none] sm:-mx-6 sm:mt-4 sm:scroll-px-6 sm:gap-3 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0 [&::-webkit-scrollbar]:hidden"}>
             {roots.map((c) => (
               <Link key={c.id} href={`/shop?category=${c.slug}`}
-                className={`group relative aspect-square overflow-hidden rounded-md bg-surface sm:aspect-[4/5] sm:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${roots.length > 2 ? "w-[31%] shrink-0 snap-start sm:w-[23.5%] lg:w-[15.8%]" : ""}`}>
+                className={`group relative aspect-[4/5] overflow-hidden rounded-md bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${roots.length > 2 ? "w-[29%] shrink-0 snap-start sm:w-[23.5%] lg:w-[15.8%]" : ""}`}>
                 {c.image ? (
                   <img src={c.image} alt="" loading="lazy" decoding="async"
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-(--motion-slow) group-hover:scale-105 motion-reduce:transform-none" />
@@ -188,9 +188,9 @@ export default async function HomePage() {
                     style={{ background: "linear-gradient(150deg, color-mix(in srgb, var(--brand) 42%, #000000), color-mix(in srgb, var(--accent) 55%, #000000))" }} />
                 )}
                 <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
-                <span className="absolute inset-x-0 bottom-0 p-2.5 text-white sm:p-3">
-                  <span className="block break-words text-sm font-bold leading-snug sm:text-base">{c.name}</span>
-                  <span className="block text-xs tabular-nums text-white/85">{c.count} {c.count === 1 ? "product" : "products"}</span>
+                <span className="absolute inset-x-0 bottom-0 p-3 text-white">
+                  <span className="block break-words text-base font-bold leading-snug">{c.name}</span>
+                  <span className="block text-[13px] tabular-nums text-white/85">{c.count} {c.count === 1 ? "product" : "products"}</span>
                 </span>
               </Link>
             ))}
@@ -228,7 +228,7 @@ export default async function HomePage() {
             </>
           ) : null}
           <div className={`relative ${heroImageSrc(sec.image) ? "text-white" : ""}`}>
-            <h2 className="text-balance break-words text-xl font-bold leading-tight sm:text-2xl">{sec.title}</h2>
+            <h2 className="text-balance break-words font-sans text-xl font-bold leading-tight sm:text-2xl">{sec.title}</h2>
             {sec.body && <p className={`mx-auto mt-2 max-w-md break-words ${heroImageSrc(sec.image) ? "text-white/90" : "text-muted-foreground"}`}>{sec.body}</p>}
             {c.homeExploreLabel ? (
               <Link href={publicLink(sec.link, isAdmin, /\beid\b/i.test(sec.title) ? "/shop?tag=eid" : "/shop")} className={buttonClasses(heroImageSrc(sec.image) ? "accent" : "primary", "mt-5")}>{c.homeExploreLabel}</Link>
@@ -253,7 +253,7 @@ export default async function HomePage() {
 
       {testimonials.length > 0 && (
         <section className="mt-10 md:mt-14">
-          {c.homeTestimonialsTitle ? <h2 className="text-lg leading-tight sm:text-xl">{c.homeTestimonialsTitle}</h2> : null}
+          {c.homeTestimonialsTitle ? <h2 className="font-sans text-xl font-bold leading-tight">{c.homeTestimonialsTitle}</h2> : null}
           <TestimonialCarousel items={testimonials} />
         </section>
       )}
