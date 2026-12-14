@@ -45,8 +45,16 @@
   var mainInView = true, fieldFocused = false, keyboardOpen = false, observedBtn = null, observer = null;
   function paintSticky() {
     if (!sticky) return;
-    if (observedBtn && observedBtn.isConnected) { var r = observedBtn.getBoundingClientRect(); mainInView = r.bottom > 0 && r.top < window.innerHeight; }
-    var show = !mainInView && !keyboardOpen && window.innerWidth < 1024 && !!observedBtn;
+    if (!observedBtn || !observedBtn.isConnected) {
+      observedBtn = document.querySelector('#place_order, .wc-block-components-checkout-place-order-button');
+    }
+    mainInView = false;
+    if (observedBtn) { var r = observedBtn.getBoundingClientRect(); mainInView = r.bottom > 8 && r.top < window.innerHeight - 8; }
+    /* Robust rule (v1.16.10): mobile sticky is ALWAYS on, except
+       while the main Place order is on screen or the keyboard is
+       up. No observer state can strand it hidden / as empty shell. */
+    var show = !mainInView && !keyboardOpen && !fieldFocused && window.innerWidth < 1024;
+    document.body.classList.toggle('eco-kb-open', keyboardOpen || fieldFocused);
     sticky.classList.toggle('is-on', show);
     sticky.setAttribute('aria-hidden', show ? 'false' : 'true');
     if (stickyBtn) stickyBtn.tabIndex = show ? 0 : -1;
@@ -61,7 +69,12 @@
     document.body.appendChild(sticky);
     stickyBtn = sticky.querySelector('button');
     stickyTotal = sticky.querySelector('[data-eco-sticky-total]');
-    stickyBtn.addEventListener('click', function () { if (observedBtn) observedBtn.click(); });
+    if (!stickyBtn.textContent.trim()) stickyBtn.textContent = 'Place order';
+    stickyBtn.addEventListener('click', function () {
+      var btn = observedBtn && observedBtn.isConnected ? observedBtn :
+        document.querySelector('#place_order, .wc-block-components-checkout-place-order-button');
+      if (btn) btn.click();
+    });
     document.addEventListener('focusin', function (e) {
       fieldFocused = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '');
       paintSticky();
@@ -103,7 +116,12 @@
   }
   function setStickyTotal(text) {
     ensureSticky();
+    if (!text) {
+      var el = document.querySelector('[data-eco-co-top-total], .order-total .amount, .wc-block-components-totals-footer-item .wc-block-components-totals-item__value');
+      text = el ? el.textContent.trim() : '';
+    }
     if (stickyTotal && text) stickyTotal.textContent = text;
+    paintSticky();
   }
 
   /* ================= Classic checkout ================= */

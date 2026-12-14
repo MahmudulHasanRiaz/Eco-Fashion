@@ -1521,3 +1521,20 @@ body .eco-checkout #payment li.wc_payment_method>div.payment_box{
   grid-column:2;grid-row:2;padding:0;margin:0;background:none;
   font-size:13px;line-height:1.45;color:var(--muted)}
 body .eco-checkout #payment li.wc_payment_method>label{min-height:0}
+
+/* v1.16.10: sticky bar robust — never an empty shell. Final word
+   over parity/modern display rules: flex layout always, shown by
+   .is-on only, content (Total + button) always rendered. */
+@media(max-width:1023.98px){
+  body .eco-checkout-sticky{display:flex!important;align-items:center;gap:12px;
+    position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom);z-index:70;
+    padding:8px 16px;background:var(--bg);border-top:1px solid var(--line);
+    visibility:hidden;opacity:0;transform:translateY(110%);pointer-events:none;
+    transition:transform .22s ease,opacity .22s ease,visibility .22s}
+  body .eco-checkout-sticky.is-on{visibility:visible;opacity:1;transform:none;pointer-events:auto}
+  body.eco-kb-open .eco-checkout-sticky{visibility:hidden;opacity:0;transform:translateY(110%);pointer-events:none}
+  body .eco-checkout-sticky__total{flex:none;font-size:13px;line-height:1.25;color:var(--muted)}
+  body .eco-checkout-sticky__total strong{display:block;font-size:15px;color:var(--ink)}
+  body .eco-checkout-sticky .eco-btn{flex:1;min-height:44px}
+}
+@media(min-width:1024px){body .eco-checkout-sticky{display:none!important}}
