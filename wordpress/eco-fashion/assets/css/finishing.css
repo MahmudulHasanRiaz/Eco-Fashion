@@ -1675,3 +1675,52 @@ body .eco-checkout #payment li.wc_payment_method>input[type=radio]:focus-visible
   outline:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
 @media(prefers-reduced-motion:reduce){
   body .eco-checkout #payment li.wc_payment_method>input[type=radio]::before{transition:none}}
+
+/* ===== v1.16.14 checkout polish ===== */
+/* Payment radio guaranteed visible (blank-indent root: Woo/device
+   native radio invisible; force our drawn circle above all layers) */
+body .eco-checkout #payment li.wc_payment_method>input[type=radio]{
+  display:grid!important;visibility:visible!important;opacity:1!important;
+  width:20px!important;height:20px!important;min-width:20px;
+  -webkit-appearance:none!important;appearance:none!important;
+  border:2px solid var(--muted)!important;border-radius:50%!important;
+  background:var(--bg)!important;place-content:center;position:static!important}
+body .eco-checkout #payment li.wc_payment_method>input[type=radio]:checked{border-color:var(--ink)!important}
+body .eco-checkout #payment li.wc_payment_method>input[type=radio]:checked::before{transform:scale(1)}
+/* Summary compact: no PRODUCT/SUBTOTAL header, tight rows */
+body .eco-checkout #order_review table.eco-review-table thead{display:none}
+body .eco-checkout #order_review{padding:12px 14px!important}
+body .eco-checkout #order_review table.eco-review-table th,
+body .eco-checkout #order_review table.eco-review-table td{padding:8px 0!important;font-size:13.5px}
+body .eco-review-thumb{width:44px!important;height:52px!important;object-fit:cover;border-radius:4px}
+body .eco-review-qty{background:var(--surface)!important;color:var(--muted)!important;
+  border:1px solid var(--line);font-size:11px!important;padding:1px 7px!important;border-radius:999px}
+body .eco-checkout__review-title{margin:14px 0 6px!important}
+/* Coupon own UI */
+body .eco-co-coupon{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+body .eco-co-coupon__toggle{width:100%;min-height:36px;display:flex;align-items:center;
+  justify-content:space-between;background:none;border:0;padding:0;cursor:pointer;
+  font-size:13.5px;font-weight:600;color:var(--ink)}
+body .eco-co-coupon__toggle span{color:var(--muted);font-size:16px}
+body .eco-co-coupon__panel{display:flex;gap:8px;margin-top:8px}
+body .eco-co-coupon__panel[hidden]{display:none!important}
+body .eco-co-coupon__input{flex:1;min-width:0;height:42px;padding:0 12px;font-size:16px;
+  text-transform:uppercase;border:1px solid var(--line);border-radius:4px;
+  background:var(--bg);color:var(--ink)}
+body .eco-co-coupon__apply{min-height:42px;padding:0 18px;border:0;border-radius:4px;
+  background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;flex:none}
+body .eco-co-coupon__apply:disabled{opacity:.6}
+body .eco-co-coupon__msg{margin:8px 0 0;font-size:13px;line-height:1.4}
+body .eco-co-coupon__msg:empty{display:none}
+body .eco-co-coupon__msg.is-error{color:var(--eco-error,#c0392b)}
+body .eco-co-coupon__msg.is-ok{color:var(--eco-success,#1a7f37)}
+/* Privacy shorter visual weight; validation colours subtle */
+body .eco-checkout .woocommerce-privacy-policy-text{font-size:11.5px!important;line-height:1.4!important;margin-top:8px!important}
+body .eco-checkout .woocommerce-validated input,body .eco-checkout .woocommerce-validated select,
+body .eco-checkout .woocommerce-validated textarea{border-color:var(--line)!important;box-shadow:none!important}
+body .eco-checkout .woocommerce-invalid input,body .eco-checkout .woocommerce-invalid select,
+body .eco-checkout .woocommerce-invalid textarea{border-color:var(--accent)!important;box-shadow:none!important}
+body .eco-checkout .woocommerce-invalid label{color:var(--ink)!important}
+/* Spacing rhythm */
+body .eco-checkout__form{gap:10px!important}
+body .eco-checkout .eco-co-heading{margin-top:10px!important}

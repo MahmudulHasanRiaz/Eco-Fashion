@@ -414,16 +414,75 @@
          (mobile) / the summary rail (desktop), collapsed behind a
          smart "Have a coupon?" toggle. Woo's top toggle is hidden. */
       document.querySelectorAll('.woocommerce-form-coupon-toggle').forEach(function (n) { n.style.display = 'none'; });
-      var coupon = document.querySelector('form.woocommerce-form-coupon');
       var review = form.querySelector('#order_review');
-      if (coupon && review && !review.contains(coupon)) {
-        var det = document.createElement('details');
-        det.className = 'eco-co-coupon';
-        det.innerHTML = '<summary>Have a coupon?</summary>';
-        coupon.style.display = '';
-        coupon.removeAttribute('hidden');
-        det.appendChild(coupon);
-        review.appendChild(det);
+      /* v1.16.14: own coupon UI. Root of dead toggle: Woo's coupon
+         <form> was moved INSIDE form.checkout (nested form) — the
+         browser/Woo JS kept it display:none and submit was invalid,
+         so opening the toggle showed nothing. Own input+Apply posts
+         to Woo's apply_coupon AJAX with its nonce; invalid codes
+         surface Woo's error message inline. */
+      var wooCoupon = document.querySelector('form.woocommerce-form-coupon');
+      if (wooCoupon) wooCoupon.style.display = 'none';
+      if (review && !review.querySelector('.eco-co-coupon')) {
+        var box = document.createElement('div');
+        box.className = 'eco-co-coupon';
+        box.innerHTML = '<button type="button" class="eco-co-coupon__toggle" aria-expanded="false">Have a coupon?<span aria-hidden="true">+</span></button>' +
+          '<div class="eco-co-coupon__panel" hidden>' +
+          '<input type="text" class="eco-co-coupon__input" placeholder="Coupon code" autocomplete="off" autocapitalize="characters">' +
+          '<button type="button" class="eco-co-coupon__apply">Apply</button></div>' +
+          '<p class="eco-co-coupon__msg" role="status" aria-live="polite"></p>';
+        review.appendChild(box);
+        var toggle = box.querySelector('.eco-co-coupon__toggle');
+        var panel = box.querySelector('.eco-co-coupon__panel');
+        var input = box.querySelector('.eco-co-coupon__input');
+        var applyBtn = box.querySelector('.eco-co-coupon__apply');
+        var msg = box.querySelector('.eco-co-coupon__msg');
+        toggle.addEventListener('click', function () {
+          var open = panel.hidden;
+          panel.hidden = !open;
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          toggle.querySelector('span').textContent = open ? '\u2013' : '+';
+          if (open) input.focus();
+        });
+        function applyCoupon() {
+          var code = input.value.trim();
+          if (!code) { msg.textContent = 'Enter a coupon code.'; msg.className = 'eco-co-coupon__msg is-error'; input.focus(); return; }
+          var params = window.wc_checkout_params || {};
+          var url = params.ajax_url || '/?wc-ajax=%%endpoint%%';
+          url = url.replace('%%endpoint%%', 'apply_coupon');
+          applyBtn.disabled = true; applyBtn.textContent = 'Applying\u2026';
+          msg.textContent = ''; msg.className = 'eco-co-coupon__msg';
+          var body = new URLSearchParams();
+          body.set('coupon_code', code);
+          body.set('security', params.apply_coupon_nonce || '');
+          fetch(url, { method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+            body: body.toString() })
+            .then(function (r) { return r.text(); })
+            .then(function (html) {
+              var tmp = document.createElement('div'); tmp.innerHTML = html;
+              var err = tmp.querySelector('.woocommerce-error li, .woocommerce-error');
+              var ok = tmp.querySelector('.woocommerce-message');
+              if (err) {
+                msg.textContent = err.textContent.replace(/\s+/g, ' ').trim();
+                msg.className = 'eco-co-coupon__msg is-error';
+              } else {
+                msg.textContent = ok ? ok.textContent.replace(/\s+/g, ' ').trim() : 'Coupon applied.';
+                msg.className = 'eco-co-coupon__msg is-ok';
+                input.value = '';
+              }
+              if (jq) jq(document.body).trigger('update_checkout');
+            })
+            .catch(function () {
+              msg.textContent = 'Could not apply the coupon. Try again.';
+              msg.className = 'eco-co-coupon__msg is-error';
+            })
+            .finally(function () { applyBtn.disabled = false; applyBtn.textContent = 'Apply'; });
+        }
+        applyBtn.addEventListener('click', applyCoupon);
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); applyCoupon(); }
+        });
       }
       paintCards();
     }
@@ -471,7 +530,7 @@
       if (label) label.style.display = 'none';
     }
     function trustLine() {
-      if (!cfg.trustLine || form.querySelector('.eco-co-trust')) return;
+      form.querySelectorAll('.eco-co-trust').forEach(function(n){n.remove();}); return; /* v1.16.14: no COD repeat under Place order */
       var placeRow = form.querySelector('#payment .form-row.place-order');
       if (!placeRow) return;
       var p = document.createElement('p');
