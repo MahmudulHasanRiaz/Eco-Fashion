@@ -347,9 +347,54 @@
     });
     var more = document.querySelector('[data-eco-load-more]');
     if (more) {
-      more.addEventListener('click', function () {
+      /* Hybrid archive (v1.18.8): auto infinite for 2 pages, then a
+         Load more button so the footer stays reachable. URL updates
+         per loaded page; grid + scroll restore on back/reload via
+         sessionStorage snapshots. Skeleton cards while fetching. */
+      var wrap = more.closest('.eco-load-more');
+      var autoLeft = 2, loading = false;
+      var baseKey = 'eco-archive:' + location.pathname.replace(/\/page\/\d+\/?$/, '/') + location.search.replace(/([?&])paged=\d+&?/, '$1').replace(/[?&]$/, '');
+      function snapshot(url) {
+        try {
+          sessionStorage.setItem(baseKey, JSON.stringify({
+            url: url, next: more.getAttribute('data-eco-load-more') || '',
+            html: grid.innerHTML, y: window.scrollY, t: Date.now(),
+            showing: (document.querySelector('.eco-shop__showing') || {}).textContent || ''
+          }));
+        } catch (e) {}
+      }
+      /* Restore appended pages when returning (back / reload). */
+      try {
+        var saved = JSON.parse(sessionStorage.getItem(baseKey) || 'null');
+        if (saved && Date.now() - saved.t < 30 * 60 * 1000 && saved.html &&
+            saved.html.length > grid.innerHTML.length) {
+          grid.innerHTML = saved.html;
+          if (saved.next) { more.setAttribute('data-eco-load-more', saved.next); }
+          else if (wrap) { wrap.hidden = true; }
+          var sh = document.querySelector('.eco-shop__showing');
+          if (sh && saved.showing) sh.textContent = saved.showing;
+          if (saved.url && saved.url !== location.href) history.replaceState({ ecoPage: saved.url }, '', saved.url);
+          requestAnimationFrame(function () { window.scrollTo(0, saved.y || 0); });
+        }
+      } catch (e) {}
+      var scrollT;
+      window.addEventListener('scroll', function () {
+        clearTimeout(scrollT);
+        scrollT = setTimeout(function () { snapshot(location.href); }, 250);
+      }, { passive: true });
+      window.addEventListener('popstate', function () {
+        /* Back/forward across loaded pages: snapshot restore above
+           handles return; a plain reload is the honest fallback. */
+        try {
+          var sv = JSON.parse(sessionStorage.getItem(baseKey) || 'null');
+          if (sv && sv.html) { grid.innerHTML = sv.html; window.scrollTo(0, sv.y || 0); return; }
+        } catch (e) {}
+        location.reload();
+      });
+      function loadNext(manual) {
         var url = more.getAttribute('data-eco-load-more');
-        if (!url || more.disabled) return;
+        if (!url || loading) return;
+        loading = true;
         more.disabled = true; more.textContent = 'Loading…';
         var skels = [];
         for (var si = 0; si < 4; si++) {
@@ -369,13 +414,43 @@
           var showing = doc.querySelector('.eco-shop__showing');
           var curShowing = document.querySelector('.eco-shop__showing');
           if (showing && curShowing) curShowing.textContent = showing.textContent;
+          history.pushState({ ecoPage: url }, '', url);
           if (nextBtn && nextBtn.getAttribute('data-eco-load-more')) {
             more.setAttribute('data-eco-load-more', nextBtn.getAttribute('data-eco-load-more'));
             more.disabled = false; more.textContent = 'Load more products';
-          } else { more.closest('.eco-load-more').hidden = true; }
+          } else { more.removeAttribute('data-eco-load-more'); if (wrap) wrap.hidden = true; }
           var pag = document.querySelector('.eco-pagination'); if (pag) pag.hidden = true;
-        }).catch(function () { clearSkels(); more.disabled = false; more.textContent = 'Load more products'; });
-      });
+          loading = false;
+          snapshot(url);
+          if (!manual) autoLeft--;
+          updateMode();
+          /* Still near the bottom after auto-load? Chain the next one. */
+          if (autoLeft > 0 && wrap && !wrap.hidden && sentinelNear()) loadNext(false);
+        }).catch(function () {
+          clearSkels(); loading = false;
+          more.disabled = false; more.textContent = 'Load more products';
+          if (wrap) wrap.hidden = false; /* manual retry */
+        });
+      }
+      function sentinelNear() {
+        if (!wrap) return false;
+        var r = wrap.getBoundingClientRect();
+        return r.top < window.innerHeight + 600;
+      }
+      function updateMode() {
+        if (!wrap || !more.getAttribute('data-eco-load-more')) return;
+        /* Button hidden during the auto phase, shown after 2 pages. */
+        wrap.hidden = autoLeft > 0;
+        wrap.classList.toggle('is-auto', autoLeft > 0);
+      }
+      more.addEventListener('click', function () { autoLeft = 2; loadNext(true); });
+      if ('IntersectionObserver' in window && wrap) {
+        var io = new IntersectionObserver(function (entries) {
+          if (entries[0].isIntersecting && autoLeft > 0) loadNext(false);
+        }, { rootMargin: '600px 0px' });
+        io.observe(wrap);
+      }
+      updateMode();
     }
   }
 
