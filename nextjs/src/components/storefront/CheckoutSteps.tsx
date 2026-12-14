@@ -17,7 +17,7 @@ export function CheckoutSteps({
   className?: string;
 }) {
   return (
-    <nav aria-label="Checkout progress" className={`w-full max-w-md ${className}`.trim()}>
+    <nav aria-label="Checkout progress" className={`w-full max-w-md px-4 sm:px-5 ${className}`.trim()}>
       <ol className="flex items-center">
         {STEPS.map((label, i) => {
           const step = i + 1;

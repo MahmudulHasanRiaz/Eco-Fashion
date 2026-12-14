@@ -61,6 +61,9 @@ describe("order timeline", () => {
     const t = orderTimeline("shipped");
     expect(t.map((s) => s.state)).toEqual(["done", "done", "done", "current", "upcoming"]);
     expect(orderTimeline("delivered").every((s) => s.state === "done")).toBe(true);
+    // Fresh order: only Order placed current, never Confirmed.
+    expect(orderTimeline("pending").map((s) => s.state)).toEqual(["current", "upcoming", "upcoming", "upcoming", "upcoming"]);
+    expect(orderTimeline("on_hold").map((s) => s.state)).toEqual(["current", "upcoming", "upcoming", "upcoming", "upcoming"]);
     expect(orderTimeline("completed").every((s) => s.state === "done")).toBe(true);
   });
   it("terminal-bad statuses show no fake journey and no ETA", () => {

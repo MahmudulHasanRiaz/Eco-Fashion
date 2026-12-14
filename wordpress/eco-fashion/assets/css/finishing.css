@@ -2078,3 +2078,15 @@ body .eco-steps--thanks ol{margin-inline:auto}
   body .eco-steps__dot{width:22px;height:22px;font-size:11px}
   body .eco-steps__label{font-size:13px}
 }
+
+/* v1.18.2 steps inset + thank-you polish (Boss): steps pulled in from
+   the page edges, compact meta chips. */
+body .eco-steps{padding-inline:18px}
+body .eco-steps ol{max-width:400px;margin-inline:auto}
+body .eco-thanks__hero{padding:16px 14px}
+body .eco-thanks__meta{margin-top:10px;gap:6px}
+body .eco-thanks__number,body .eco-thanks__status{min-height:32px;padding:4px 9px;border-radius:6px;font-size:12.5px}
+body .eco-thanks__number{font-size:13px;gap:6px}
+body .eco-thanks__rows{margin-top:12px}
+body .eco-thanks__timeline li{padding-bottom:10px}
+@media(max-width:480px){body .eco-steps{padding-inline:14px}}

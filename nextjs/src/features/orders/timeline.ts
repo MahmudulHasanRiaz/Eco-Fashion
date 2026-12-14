@@ -15,7 +15,7 @@ export function isTerminalStatus(status: string): boolean {
  *  page shows an honest terminal banner instead of a fake journey. */
 export function orderTimeline(status: string): TimelineStep[] {
   if (TERMINAL_BAD.has(status)) return [];
-  const effective = status === "completed" ? "delivered" : status === "on_hold" ? "confirmed" : status;
+  const effective = status === "completed" ? "delivered" : status === "on_hold" ? "pending" : status;
   const idx = JOURNEY.findIndex((s) => s.key === effective);
   const current = idx === -1 ? 0 : idx;
   return JOURNEY.map((s, i) => ({

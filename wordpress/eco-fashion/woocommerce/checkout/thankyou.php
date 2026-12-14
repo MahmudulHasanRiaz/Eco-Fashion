@@ -28,7 +28,7 @@ $eco_shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permali
 		$eco_first    = $order->get_billing_first_name();
 		$eco_phone    = $order->get_billing_phone();
 		$eco_is_cod   = 'cod' === $order->get_payment_method();
-		$eco_awaiting = in_array( $eco_status, array( 'pending', 'on-hold' ), true );
+		$eco_awaiting = in_array( $eco_status, array( 'pending', 'on-hold' ), true ) || ( $eco_is_cod && 'processing' === $eco_status ); // COD auto-processing = placed, not yet confirmed.
 		$eco_eta      = eco_fashion_mod( 'eco_trust_delivery' );
 		$eco_store_email = eco_fashion_mod( 'eco_email' );
 		$eco_store_phone_top = eco_fashion_mod( 'eco_phone' );
@@ -65,10 +65,10 @@ $eco_shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permali
 				</button>
 				<span class="eco-thanks__status"><?php echo esc_html( wc_get_order_status_name( $eco_status ) ); ?></span>
 				<?php if ( $order->get_date_created() ) : ?>
-					<span class="eco-thanks__status"><time datetime="<?php echo esc_attr( $order->get_date_created()->date( 'c' ) ); ?>"><?php echo esc_html( wc_format_datetime( $order->get_date_created() ) ); ?></time></span>
+					<span class="eco-thanks__status"><time datetime="<?php echo esc_attr( $order->get_date_created()->date( 'c' ) ); ?>"><?php echo esc_html( wc_format_datetime( $order->get_date_created(), 'j M Y' ) ); ?></time></span>
 				<?php endif; ?>
 				<?php if ( $order->get_payment_method_title() ) : ?>
-					<span class="eco-thanks__status"><?php esc_html_e( 'Payment:', 'eco-fashion' ); ?> <?php echo esc_html( $order->get_payment_method_title() ); ?><?php echo $order->is_paid() ? ' · ' . esc_html__( 'Paid', 'eco-fashion' ) : ''; ?></span>
+					<span class="eco-thanks__status"><?php echo esc_html( $order->get_payment_method_title() ); ?><?php echo $eco_is_cod ? ' · ' . esc_html__( 'Pay on delivery', 'eco-fashion' ) : ( $order->is_paid() ? ' · ' . esc_html__( 'Paid', 'eco-fashion' ) : '' ); ?></span>
 				<?php endif; ?>
 			</div>
 			<?php if ( $eco_failed ) : ?>
@@ -129,21 +129,25 @@ $eco_shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permali
 		<?php
 		// Journey timeline (Next orderTimeline mapping onto Woo statuses).
 		if ( ! $eco_bad ) :
+			// Woo has no 'confirmed' status and COD jumps straight to
+			// 'processing' on placement, so pending/on-hold/processing all
+			// mean only 'Order placed' — never claim confirmed/preparing.
+			// A custom confirmed/preparing status (plugin/EcoMate) maps to
+			// Preparing; shipped likewise if present.
 			$eco_journey = array(
-				'pending'    => __( 'Order placed', 'eco-fashion' ),
-				'confirmed'  => __( 'Confirmed', 'eco-fashion' ),
-				'processing' => __( 'Preparing', 'eco-fashion' ),
-				'shipped'    => __( 'On its way', 'eco-fashion' ),
-				'delivered'  => __( 'Delivered', 'eco-fashion' ),
+				'placed'    => __( 'Order placed', 'eco-fashion' ),
+				'preparing' => __( 'Preparing', 'eco-fashion' ),
+				'shipped'   => __( 'On its way', 'eco-fashion' ),
+				'delivered' => __( 'Delivered', 'eco-fashion' ),
 			);
-			$eco_effective = 'completed' === $eco_status ? 'delivered' : ( 'on-hold' === $eco_status ? 'confirmed' : $eco_status );
+			$eco_effective = 'completed' === $eco_status ? 'delivered' : ( in_array( $eco_status, array( 'confirmed', 'preparing' ), true ) ? 'preparing' : ( 'shipped' === $eco_status ? 'shipped' : 'placed' ) );
 			$eco_keys      = array_keys( $eco_journey );
 			$eco_current   = array_search( $eco_effective, $eco_keys, true );
 			$eco_current   = false === $eco_current ? 0 : $eco_current;
 			?>
 			<section class="eco-thanks__card" aria-label="<?php esc_attr_e( 'Order progress', 'eco-fashion' ); ?>">
 				<ol class="eco-thanks__timeline">
-					<?php foreach ( array_values( $eco_journey ) as $eco_i => $eco_label ) : // Numeric index: Processing (2) => placed + confirmed done/checked, preparing current. ?>
+					<?php foreach ( array_values( $eco_journey ) as $eco_i => $eco_label ) : // Fresh COD (processing) => only Order placed current. ?>
 						<?php
 						$eco_state = ( 'completed' === $eco_status || $eco_i < $eco_current ) ? 'done' : ( $eco_i === $eco_current ? 'current' : 'upcoming' );
 						?>
@@ -152,7 +156,7 @@ $eco_shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permali
 							<span class="eco-thanks__step">
 								<?php echo esc_html( $eco_label ); ?>
 								<?php if ( 0 === $eco_i && $order->get_date_created() ) : ?>
-									<time><?php echo esc_html( wc_format_datetime( $order->get_date_created() ) ); ?></time>
+									<time><?php echo esc_html( wc_format_datetime( $order->get_date_created(), 'j M Y' ) ); ?></time>
 								<?php endif; ?>
 								<?php if ( 'current' === $eco_state && 'on-hold' === $eco_status ) : ?>
 									<small><?php esc_html_e( 'On hold — we will contact you if anything is needed.', 'eco-fashion' ); ?></small>
