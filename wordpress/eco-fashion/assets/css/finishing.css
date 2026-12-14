@@ -2160,3 +2160,10 @@ body .eco-sheet__msg:empty{display:none}
 body .eco-sheet__actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 body .eco-sheet__actions .eco-btn{width:100%;min-height:40px;height:40px;padding:0 8px;font-size:13.5px;white-space:nowrap}
 body .eco-sheet__details{min-height:32px;line-height:32px;margin-top:4px;font-size:12.5px;font-weight:500;color:var(--muted)}
+/* Colour/all variants compact in sheet + PDP */
+body .eco-sheet__panel{max-height:88dvh;overflow-y:auto}
+body .eco-size-pills{display:flex;flex-wrap:wrap;gap:6px}
+body .eco-pdp .eco-size-pill{min-height:36px;min-width:44px;padding:0 12px;font-size:13px}
+body .eco-pdp form.cart table.variations th{padding:0 0 5px;font-size:12.5px}
+body .eco-pdp form.cart table.variations{margin:0 0 8px}
+body .eco-pdp .reset_variations{display:none}
