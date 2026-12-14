@@ -109,6 +109,10 @@ function eco_fashion_classic_checkout_template( $template ) {
 }
 add_filter( 'template_include', 'eco_fashion_classic_checkout_template', 99 );
 
+/* Boss: no coupon box at top. Remove Woo's coupon form server-side
+   so it never renders/flashes; summary coupon UI remains. */
+remove_action( 'woocommerce_before_checkout_form', 'woocommerce_checkout_coupon_form', 10 );
+
 /**
  * Classic checkout scripts, guaranteed. On a checkout page whose
  * saved content is the Checkout block, Woo may skip enqueueing the
