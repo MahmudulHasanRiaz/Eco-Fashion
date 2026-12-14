@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ECO_FASHION_VERSION', '1.16.18' );
+define( 'ECO_FASHION_VERSION', '1.16.19' );
 
 
 /** Asset cache-bust version: theme version + file mtime.
@@ -25,6 +25,7 @@ require_once get_template_directory() . '/inc/customizer.php';
 require_once get_template_directory() . '/inc/woocommerce.php';
 require_once get_template_directory() . '/inc/parity-final.php';
 require_once get_template_directory() . '/inc/checkout.php';
+require_once get_template_directory() . '/inc/legal-pages.php';
 
 /**
  * Theme setup.

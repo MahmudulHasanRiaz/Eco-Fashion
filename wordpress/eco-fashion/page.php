@@ -29,6 +29,7 @@ while ( have_posts() ) :
 		|| has_shortcode( $eco_content, 'woocommerce_order_tracking' );
 	$eco_slug      = get_post_field( 'post_name', get_the_ID() );
 	$eco_is_contact = in_array( $eco_slug, array( 'contact', 'contact-us' ), true );
+	$eco_is_legal   = in_array( $eco_slug, array( 'terms-and-conditions', 'privacy-policy', 'terms', 'terms-conditions' ), true );
 	?>
 	<?php if ( $eco_is_woo ) : ?>
 		<div class="eco-container eco-section eco-woo">
@@ -39,7 +40,7 @@ while ( have_posts() ) :
 			<?php the_content(); ?>
 		</div>
 	<?php else : ?>
-		<div class="eco-container eco-section eco-page-wrap">
+		<div class="eco-container eco-section eco-page-wrap<?php echo $eco_is_legal ? ' eco-legal' : ''; ?>">
 			<nav class="eco-crumbs" aria-label="<?php esc_attr_e( 'Breadcrumb', 'eco-fashion' ); ?>">
 				<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'eco-fashion' ); ?></a>
 				<span aria-hidden="true">/</span><span aria-current="page"><?php the_title(); ?></span>
@@ -147,6 +148,7 @@ while ( have_posts() ) :
 			/* More policies: only pages that actually exist, never this one. */
 			$eco_policies = array(
 				'privacy-policy'    => __( 'Privacy policy', 'eco-fashion' ),
+				'terms-and-conditions' => __( 'Terms & conditions', 'eco-fashion' ),
 				'terms'             => __( 'Terms & conditions', 'eco-fashion' ),
 				'terms-conditions'  => __( 'Terms & conditions', 'eco-fashion' ),
 				'shipping'          => __( 'Shipping & delivery', 'eco-fashion' ),

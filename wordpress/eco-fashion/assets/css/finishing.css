@@ -1810,3 +1810,33 @@ body .eco-checkout .eco-co-shipping-title{
   body .eco-checkout .eco-co-shipping-slot{grid-column:1;grid-row:2}
   body .eco-checkout .eco-co-payment-slot{grid-column:1;grid-row:3}
 }
+
+/* ===== v1.16.19 Boss: one-line Terms/Policy agree + legal pages ===== */
+/* Checkout: short agree line, links clear, never the long Woo text */
+body .eco-checkout .woocommerce-privacy-policy-text{
+  font-size:12px!important;line-height:1.45!important;
+  color:var(--muted);text-align:center;margin:8px 0 0!important}
+body .eco-checkout .woocommerce-privacy-policy-text a{
+  color:var(--ink);font-weight:600;text-decoration:underline;
+  text-underline-offset:2px}
+/* Legal pages: calm readable column, clear section rhythm */
+body .eco-legal{max-width:46rem}
+body .eco-legal .eco-page-wrap__title{margin-bottom:6px}
+body .eco-legal .eco-page-wrap__updated{
+  color:var(--muted);font-size:13px;margin:0 0 22px;
+  padding-bottom:16px;border-bottom:1px solid var(--line)}
+body .eco-legal .eco-prose{font-size:15.5px;line-height:1.75}
+body .eco-legal .eco-prose h2{
+  font-size:19px;font-weight:700;letter-spacing:-.01em;
+  margin:28px 0 8px}
+body .eco-legal .eco-prose h2:first-child{margin-top:0}
+body .eco-legal .eco-prose p{margin:0 0 12px}
+body .eco-legal .eco-prose ul,body .eco-legal .eco-prose ol{
+  margin:0 0 12px;padding-left:20px}
+body .eco-legal .eco-prose li{margin-bottom:5px}
+body .eco-legal .eco-prose a{color:var(--ink);font-weight:600;
+  text-decoration:underline;text-underline-offset:2px}
+@media(max-width:767.98px){
+  body .eco-legal .eco-prose{font-size:15px;line-height:1.7}
+  body .eco-legal .eco-prose h2{font-size:17.5px;margin-top:24px}
+}
