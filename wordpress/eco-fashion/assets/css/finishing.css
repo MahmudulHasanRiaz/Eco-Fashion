@@ -1914,3 +1914,20 @@ body .eco-switch-row input:checked+.eco-switch::after{transform:translateX(17px)
 
 /* v1.17.4: closed top summary can never flash expanded content */
 body .eco-co-topsummary:not([open])>.eco-co-topsummary__body{display:none!important}
+
+/* v1.17.5 filter drawer head visible (Boss).
+   Root: sidebar lives inside .eco-main (position:relative;z-index:0),
+   a stacking context below the sticky header (z-index:60) — the
+   drawer's own z-index:95 can never rise above the header, so the
+   52px "Filters" head sat exactly underneath the 52px header.
+   Start the drawer below the header instead. */
+@media(max-width:1023.98px){
+  body .eco-shop__sidebar{top:var(--header-h,52px)}
+  body.admin-bar .eco-shop__sidebar{top:calc(var(--header-h,52px) + 46px)}
+}
+@media(max-width:1023.98px) and (min-width:783px){
+  body.admin-bar .eco-shop__sidebar{top:calc(var(--header-h,52px) + 32px)}
+}
+@media(max-width:600px){
+  body.admin-bar .eco-shop__sidebar{top:var(--header-h,52px)}
+}
