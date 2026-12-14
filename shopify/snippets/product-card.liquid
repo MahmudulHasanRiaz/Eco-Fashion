@@ -1,0 +1,34 @@
+{%- comment -%}
+  Product card. Optional params (defaults keep the original card):
+  show_action: true renders a full-width Add to bag / Choose options button
+               under the price (and hides the pebble quick-add).
+  show_wishlist: false hides the wishlist heart.
+  card_style: 'standard' (default) | 'compact' | 'minimal' (no discount badge).
+{%- endcomment -%}
+{%- assign card_style = card_style | default: 'standard' -%}
+{%- if show_wishlist == nil -%}{%- assign show_wishlist = settings.card_show_wishlist -%}{%- endif -%}
+{%- if show_quick_view == nil -%}{%- assign show_quick_view = settings.card_show_quick_view -%}{%- endif -%}
+{%- if show_badge == nil -%}{%- assign show_badge = settings.card_show_badge -%}{%- endif -%}
+<article class="card card--{{ card_style }} card--ratio-{{ settings.card_image_ratio | default: 'portrait' }} card--align-{{ settings.card_text_align | default: 'left' }}" data-handle="{{ product.handle }}" data-product-id="{{ product.id }}">
+ <div class="card__media">
+  <a href="{{ product.url }}">{% if product.featured_image %}{% if eager %}{{ product.featured_image | image_url: width: 600 | image_tag: widths: '200,300,450,600', sizes: '(min-width:1280px) 20vw,(min-width:1024px) 25vw,(min-width:640px) 33vw,50vw', loading: 'eager', fetchpriority: 'high', alt: product.title }}{% else %}{{ product.featured_image | image_url: width: 600 | image_tag: widths: '200,300,450,600', sizes: '(min-width:1280px) 20vw,(min-width:1024px) 25vw,(min-width:640px) 33vw,50vw', loading: 'lazy', alt: product.title }}{% endif %}{% else %}<span class="card__placeholder" aria-hidden="true"></span>{% endif %}{% if settings.card_second_image and product.images.size > 1 %}{{ product.images[1] | image_url: width: 600 | image_tag: widths: '200,300,450,600', sizes: '(min-width:1280px) 20vw,(min-width:1024px) 25vw,(min-width:640px) 33vw,50vw', loading: 'lazy', class: 'card__img--second', alt: '' }}{% endif %}</a>
+  {% if show_wishlist != false %}<button class="wishlist" aria-label="Add to wishlist" aria-pressed="false" type="button" data-wishlist="{{ product.handle }}">{% render 'icon', name: 'heart', size: 16, stroke: 1.6 %}</button>{% endif %}
+  {% if show_badge != false and card_style != 'minimal' and product.compare_at_price > product.price %}<span class="card__badge">-{{ product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round }}%</span>{% endif %}
+  {% if show_quick_view != false %}<button class="quick-view-btn" type="button" data-quick-view-open="{{ product.handle }}" aria-label="Quick view: {{ product.title | escape }}">{% render 'icon', name: 'eye', size: 16 %}</button>{% endif %}
+  {% unless show_action %}{% if settings.card_show_quick_add != false %}
+  {% if product.available and product.variants.size > 1 %}<a class="quick-add" href="{{ product.url }}" aria-label="Choose options: {{ product.title | escape }}">{% elsif product.available %}<button class="quick-add" type="button" data-quick-add="{{ product.selected_or_first_available_variant.id }}" aria-label="{{ 'products.quick_add' | t }}: {{ product.title | escape }}">{% endif %}{% if product.available %}
+   <span class="qa-pebble" aria-hidden="true"><svg viewBox="0 0 30 29" aria-hidden="true"><rect class="pebble" x="1.25" y="0.75" width="27.5" height="27.5" rx="9.2" transform="translate(15 14.5) rotate(-5) skewX(-11) translate(-15 -14.5)" fill="#fff7ea" stroke="rgba(0,0,0,.12)"/></svg><span class="qa-plus">{% render 'icon', name: 'plus', size: 10, stroke: 1.8 %}</span><span class="qa-check">{% render 'icon', name: 'check', size: 10 %}</span></span>
+  {% if product.variants.size > 1 %}</a>{% else %}</button>{% endif %}{% endif %}{% endif %}
+  {% endunless %}
+ </div>
+ <div class="card__body">{% if settings.card_show_vendor and product.vendor != blank %}<p class="card__vendor">{{ product.vendor }}</p>{% endif %}<h3><a href="{{ product.url }}">{{ product.title }}</a></h3>
+ {% unless product.available %}<span class="card__soldout">Out of stock</span>{% endunless %}
+ <div class="price">{% if product.price_varies %}{{ product.price_min | money }} – {{ product.price_max | money }}{% else %}{{ product.price | money }}{% endif %}{% if product.compare_at_price > product.price %}<s>{{ product.compare_at_price | money }}</s>{% if show_badge != false and card_style != 'minimal' %}<span class="off">-{{ product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round }}%</span>{% endif %}{% endif %}</div>
+ {% if product.description != blank %}<p class="card__desc">{{ product.description | strip_html | truncate: 110 }}</p>{% endif %}
+ {% if show_action %}
+  {% if product.available and product.variants.size > 1 %}<a class="card__action" href="{{ product.url }}">Choose options</a>
+  {% elsif product.available %}<button class="card__action" type="button" data-quick-add="{{ product.selected_or_first_available_variant.id }}">Add to bag</button>
+  {% else %}<button class="card__action" type="button" disabled>Out of stock</button>{% endif %}
+ {% endif %}
+ </div>
+</article>

@@ -1,0 +1,29 @@
+<section class="container section account-page"><div class="account-grid">
+{% render 'account-nav', active: 'orders' %}
+<div><header class="account-head"><p class="pdp__eyebrow">Order</p><h1>{{ order.name }}</h1>
+<p>{{ order.created_at | date: '%d %b %Y' }} · {{ order.fulfillment_status_label }} · {{ order.financial_status_label }}</p>
+{% if settings.thank_you_note != blank %}<p>{{ settings.thank_you_note }}</p>{% endif %}
+{% if order.cancelled %}<p class="errors" role="alert">This order was cancelled{% if order.cancel_reason_label %} ({{ order.cancel_reason_label }}){% endif %}.</p>{% endif %}</header>
+<div class="order-items">
+{% for item in order.line_items %}
+<div class="bag-item">{% if item.image %}<img class="bag-item__thumb" src="{{ item.image | image_url: width: 112 }}" srcset="{{ item.image | image_url: width: 84 }} 84w,{{ item.image | image_url: width: 112 }} 112w" sizes="56px" width="56" height="75" loading="lazy" alt="{{ item.title | escape }}">{% endif %}
+<div class="bag-item__main"><strong>{{ item.title }}</strong>{% if item.variant.title != 'Default Title' %}<small>{{ item.variant.title }}</small>{% endif %}<small>Qty {{ item.quantity }}</small></div>
+<strong>{{ item.final_line_price | money }}</strong></div>
+{% endfor %}</div>
+<div class="account-panel order-totals">
+<div><span>Subtotal</span><span>{{ order.subtotal_price | money }}</span></div>
+{% for shipping in order.shipping_methods %}<div><span>Delivery ({{ shipping.title }})</span><span>{{ shipping.price | money }}</span></div>{% endfor %}
+{% for discount in order.discounts %}<div><span>Discount ({{ discount.code }})</span><span>-{{ discount.savings | money }}</span></div>{% endfor %}
+{% if order.tax_price > 0 %}<div><span>Tax</span><span>{{ order.tax_price | money }}</span></div>{% endif %}
+<div class="order-totals__grand"><span>Total</span><strong>{{ order.total_price | money }}</strong></div>
+</div>
+{% for fulfillment in order.fulfillments %}{% if fulfillment.tracking_url or fulfillment.tracking_number %}<h2 class="account-subhead">Tracking</h2><div class="account-panel">{% if fulfillment.tracking_company %}{{ fulfillment.tracking_company }} · {% endif %}{% if fulfillment.tracking_url %}<a href="{{ fulfillment.tracking_url }}" target="_blank" rel="noopener">{% render 'icon', name: 'truck', size: 14 %} Track shipment{% if fulfillment.tracking_number %} ({{ fulfillment.tracking_number }}){% endif %}</a>{% else %}{{ fulfillment.tracking_number }}{% endif %}</div>{% endif %}{% endfor %}
+{% if order.shipping_address %}<h2 class="account-subhead">Delivery address</h2><div class="account-panel">{{ order.shipping_address | format_address }}</div>{% endif %}
+<div class="account-head__ctas"><a class="btn btn--outline" href="{{ routes.account_url }}">{% render 'icon', name: 'arrow-left', size: 16 %} Back to orders</a>
+{%- assign reorder = '' -%}{% for item in order.line_items %}{% if item.variant and item.variant.available %}{%- assign reorder = reorder | append: item.variant.id | append: ':' | append: item.quantity | append: ',' -%}{% endif %}{% endfor %}
+{% if reorder != blank %}<a class="btn btn--accent" href="/cart/{{ reorder | remove_last: ',' }}">{% render 'icon', name: 'rotate-ccw', size: 15 %} Buy again</a>{% endif %}</div>
+{% if settings.order_help_text != blank %}<p class="bag-note" style="margin-top:16px">{{ settings.order_help_text }}{% if settings.phone != blank %} <a href="tel:{{ settings.phone | remove: ' ' }}">{{ settings.phone }}</a>{% endif %}</p>{% endif %}{% capture wa_text %}Hello, I need help with order {{ order.name }}.{% endcapture %}{% capture wa_url %}{% render 'whatsapp-url', text: wa_text %}{% endcapture %}{% assign wa_url = wa_url | strip %}{% if wa_url != blank %}<p style="margin-top:12px"><a class="btn btn--outline" href="{{ wa_url }}" target="_blank" rel="noopener">WhatsApp us about this order</a></p>{% endif %}
+</div></div></section>
+
+{% content_for 'blocks' %}
+{% schema %}{"name": "Order", "settings": [{"type": "checkbox", "id": "show_help", "label": "Show help / contact card", "default": true}], "blocks": [{"type": "@theme"}, {"type": "@app"}]}{% endschema %}

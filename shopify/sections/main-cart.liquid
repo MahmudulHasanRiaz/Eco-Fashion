@@ -1,0 +1,55 @@
+<style>
+/* Critical cart-page tokens travel with section HTML (stale theme.css cannot render this page dark in light mode) */
+.bag-page{color:var(--fg,#111113)}
+.bag-page h1 span{color:var(--muted,#52525b)}
+.bag-notice{background:var(--surface,#f4f4f5);color:var(--muted,#52525b)}
+.bag-notice strong{color:var(--fg,#111113)}
+.bag-summary{background:var(--surface-raised,#fff);color:var(--fg,#111113);border:1px solid var(--line,#d4d4d8);border-radius:4px}
+.bag-item{border-bottom:1px solid var(--line,#d4d4d8)}
+.bag-item__thumb{background:var(--surface,#f4f4f5)}
+.bag-item__variant,.bag-note{color:var(--muted,#52525b)}
+.bag-page input,.bag-page textarea{background:var(--bg,#fff);color:var(--fg,#111113);border-color:var(--line-strong,#a1a1aa)}
+html[data-theme="dark"] .bag-summary{background:var(--surface-raised,#232327);color:var(--fg,#fafafa);border-color:var(--line,#3f3f46)}
+html[data-theme="dark"] .bag-notice{background:var(--surface,#1c1c1f);color:var(--muted,#c4c4cc)}
+html[data-theme="dark"] .bag-page input,html[data-theme="dark"] .bag-page textarea{background:var(--bg,#0a0a0b);color:var(--fg,#fafafa)}
+</style>
+<section class="container bag-page">
+  <h1>{{ section.settings.heading | default: 'Your bag' }}{% if cart.item_count > 0 %} <span>{{ cart.item_count }} {% if cart.item_count == 1 %}item{% else %}items{% endif %}</span>{% endif %}</h1>
+  {% if cart.item_count == 0 %}
+    {% render 'bag-empty' %}
+  {% else %}
+    <div class="bag-layout">
+      <div>
+        {% if settings.delivery_text != blank or settings.exchange_text != blank or settings.show_cod and settings.cod_text != blank %}
+          <p class="bag-notice">
+            {% render 'icon', name: 'truck', size: 13 %}
+            <span>{% if settings.show_cod and settings.cod_text != blank %}<strong>{{ settings.cod_text }}</strong> — pay at your door.{% endif %}{% if settings.delivery_text != blank %} {{ settings.delivery_text }}.{% endif %}{% if settings.exchange_text != blank %} {{ settings.exchange_text }}.{% endif %}</span>
+          </p>
+        {% endif %}
+        {% for item in cart.items %}{% render 'bag-item', item: item %}{% endfor %}
+      </div>
+      <aside class="bag-summary" aria-label="Order summary">
+        <h2>Summary</h2>
+{% if settings.free_shipping_threshold > 0 %}
+{%- assign threshold = settings.free_shipping_threshold | times: 100 -%}
+<p class="free-ship"><span class="free-ship__line">{% render 'icon', name: 'truck', size: 16 %}<span>{% if cart.total_price >= threshold %}<strong>You have free delivery.</strong>{% else %}Add <strong>{{ threshold | minus: cart.total_price | money }}</strong> more for free delivery.{% endif %}</span></span>
+<span class="free-ship__bar"><span class="free-ship__fill" style="width:{{ cart.total_price | times: 100 | divided_by: threshold | at_most: 100 }}%"></span></span></p>
+{% endif %}
+
+        {% if cart.discount_applications.size > 0 %}<ul class="bag-applied">{% for d in cart.discount_applications %}<li><span>{{ d.title }}</span><strong>-{{ d.total_allocated_amount | money }}</strong></li>{% endfor %}</ul>{% endif %}
+        <div class="bag-subtotal"><span>{{ 'general.subtotal' | t }}</span><strong>{{ cart.total_price | money }}</strong></div>
+        {% if section.settings.show_trust != false %}<p class="bag-note">Delivery charge calculated at checkout.{% if settings.show_cod and settings.cod_text != blank %} {{ settings.cod_text }} available.{% endif %}</p>{% endif %}
+        {% if section.settings.show_note != false %}<form method="post" action="{{ routes.cart_url }}" class="bag-note-form">
+<label class="bag-note-field">Order note<textarea name="note" data-cart-note rows="2" placeholder="Size, delivery time, anything we should know">{{ cart.note | escape }}</textarea></label>
+<button class="btn btn--outline" type="submit" name="update">Save note</button></form>{% endif %}
+<form class="bag-discount" data-discount-form>
+<input type="text" name="discount" placeholder="Discount code" aria-label="Discount code" autocomplete="off">
+<button class="btn btn--outline" type="submit">Apply</button></form>
+<a class="btn" href="/checkout" data-checkout-link>{{ 'general.checkout' | t }}</a>
+        <a class="btn btn--outline" href="{{ routes.all_products_collection_url }}">Continue shopping</a>{% capture wa_url %}{% render 'whatsapp-url', text: 'Hello, I need help with my bag.' %}{% endcapture %}{% assign wa_url = wa_url | strip %}{% if wa_url != blank %}<a class="btn btn--outline" href="{{ wa_url }}" target="_blank" rel="noopener">{% render 'icon', name: 'message-circle', size: 15 %} WhatsApp help with this bag</a>{% endif %}
+      </aside>
+    </div>
+  {% endif %}
+</section>
+{% content_for 'blocks' %}
+{% schema %}{"name": "Cart", "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "Your bag"}, {"type": "checkbox", "id": "show_note", "label": "Show order note", "default": true}, {"type": "checkbox", "id": "show_trust", "label": "Show trust text", "default": true}], "blocks": [{"type": "@theme"}, {"type": "@app"}]}{% endschema %}

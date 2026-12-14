@@ -1,143 +1,129 @@
-# Fashion Website for EcoMate
+# Eco Fashion — one design, three platforms
 
-A production-ready fashion e-commerce starter kit: beautiful, mobile-first,
-cheap to host, and connectable to EcoMate via Bridge v1. It works in two modes:
+This repository holds **one fashion store design, built three times** for the
+three ways a Bangladeshi fashion business actually sells online. The design,
+the customer journey and the feature set are the same in all three; only the
+platform underneath differs.
 
-- **Standalone** — a complete store on its own: catalogue, orders, payments,
-  tracking and admin all built in.
-- **EcoMate-connected** — catalogue syncs from EcoMate, orders flow into
-  EcoMate for management/courier/payment verification, and Purchase tracking
-  is sent by EcoMate (no double-counting).
+```
+.
+├── nextjs/      Full-stack Next.js store (standalone or EcoMate-connected)
+├── wordpress/   WordPress + WooCommerce theme (eco-fashion/)
+└── shopify/     Shopify theme (Online Store 2.0)
+```
 
-Start standalone and connect later, or connect from day one — no reinstall.
+Each folder is a **complete, self-contained project**. Nothing in one folder
+imports code from another; you can take any single folder out of this repo and
+it will run on its own platform exactly as documented below.
 
-**Version 0.2.0** (the running version is also shown by `GET /api/health`
-and in the admin; `APP_VERSION` env, when set by a release build, wins over
-`package.json`). Requires **Node.js 24 or newer — 26 recommended** where
-the host offers it (some shared hosts cap at 24, which is fully supported),
-and MySQL 8 / MariaDB 10.6+ created as **utf8mb4 / utf8mb4_unicode_ci**
-(see [docs/getting-started.md](docs/getting-started.md)).
+## Why one repository (monorepo)?
 
-## Features
+Because these are not three products — they are **one product on three
+platforms**. Keeping them side by side in a single repository means:
 
-- **Storefront** — mobile-first fashion design (clean, ASOS-inspired structure,
-  Bangladesh-adapted), homepage hero/sections, shop archive with filters and
-  sorting, search, product pages with variants (size/colour), gallery, size
-  charts and moderated reviews, wishlist, cart, one-page guest checkout,
-  optional customer accounts, order tracking by phone + order ID (the phone
-  never appears in the order URL), CMS pages, PWA manifest + service worker
-  (installability depends on the favicon/icons you configure), SEO
-  (meta/OG, sitemap, robots, product JSON-LD).
-- **Checkout & payments** — Cash on delivery plus manual gateways (bKash,
-  Nagad, …) configured in admin, each switchable on/off; zone/district-based
-  delivery charges with free-delivery threshold; coupons; blocked phone/IP
-  protection; checkout-lead capture.
-- **Admin panel** — dashboard, orders with A4 invoice print, products,
-  customers, categories/brands/tags, content (pages, hero, banners,
-  testimonials, store locations), marketing (coupons, size charts, review
-  moderation), basic sales reports, CSV export (products/orders/customers),
-  staff roles (Owner/Manager/Staff), optional 2FA per user.
-- **Theming** — brand/accent colour, font, logo, favicon, product image ratio
-  (3:4 portrait default) and light/dark/system mode from admin settings; the
-  whole look is replaceable in the theme layer without touching commerce or
-  bridge code.
-- **EcoMate Bridge v1** — product/variant/category/media sync, stock status,
-  signed order webhooks with durable outbox + retries, order status and
-  manual-payment verdict sync-back, currency/delivery/coupon config push,
-  contact-check, and an automatic tracking switch (standalone: full tracking
-  from this store; connected: pre-purchase here, Purchase from EcoMate with
-  attribution on the order; `content_id` = SKU).
-- **Tracking** — PageView, ViewContent, AddToCart, InitiateCheckout and
-  Search fire from this store in both modes (Meta/TikTok/GA4 in the browser);
-  the server-side mirror is **Meta CAPI only** (TikTok/GA4 are browser-only —
-  no server token settings exist for them). Standalone also sends Purchase
-  once per order; connected mode suppresses it here and EcoMate sends it.
-- **Cheap, simple hosting** — MySQL is the only database, local file storage by
-  default (R2/S3 configurable in admin), no Redis (DB outbox + cron endpoint
-  protected by an `Authorization: Bearer` header — never a secret in the
-  URL), standalone Node build for shared hosting. Database migrations run
-  **automatically on first request** after install/update (under a database
-  advisory lock); no terminal is needed on shared hosting. Deployment order:
-  shared hosting first, VPS if you want it, Cloudflare (vinext) last —
-  see [docs/cloudflare-vinext.md](docs/cloudflare-vinext.md). No Vercel.
-- **Demo data** — optional seeded fashion catalogue, removable in one click
-  from the admin.
+- A design change is reviewed once, against all three implementations, in one
+  place. Nothing drifts quietly on a forgotten branch.
+- The three customer journeys can be compared page by page, section by
+  section, grid by grid — which is how parity is actually verified.
+- One history shows when a feature landed on each platform, so a gap on one
+  platform is visible instead of accidental.
 
-## Stack
+## The parity rule
 
-Next.js 16.5 · TypeScript (strict) · Tailwind CSS 4 · MySQL 8 / MariaDB ·
-Drizzle ORM · Better Auth (email/password, TOTP 2FA) · Lucide icons.
-Money is integer poisha everywhere. Server Components by default; client JS
-only where interaction needs it.
+> **Every design update made in the Next.js project is implemented
+> identically — at the same time — in the Shopify and WordPress themes.**
+> The same applies to feature updates: when a feature is added or changed in
+> one project, it is added or changed in all three in the same round of work.
 
-## Quick start (local development)
+The Next.js store is the design reference. Header, footer, homepage sections,
+product cards and their icons, archive grid spacing, product page, bag,
+checkout, account, wishlist, thank-you page, dark/light mode, typography,
+button heights and motion are kept the same across all three, on mobile and
+desktop.
+
+### Where platforms differ
+
+Parity means *the same experience within what each platform allows*, not
+identical code:
+
+- **Shopify** — checkout and customer accounts are hosted by Shopify and
+  cannot be re-themed like the rest of the store. Checkout extras (COD order
+  form, phone/block checks, thank-you upsell, tracking) are delivered by the
+  separate **EcoMate Shopify app**, not by this theme. Some archive filters
+  depend on the Search & Discovery app's facets being enabled.
+- **WordPress** — the theme works with WooCommerce; checkout uses the classic
+  checkout surface (block checkout is supported as an option in the
+  Customizer). EcoMate connection and checkout protection come from the
+  separate **EcoMate Companion plugin**.
+- **Next.js** — everything is built in: storefront, admin, orders, payments,
+  tracking, and the EcoMate Bridge connection. It can run fully standalone
+  and connect to EcoMate later with no reinstall.
+
+When a platform genuinely cannot do something, that limitation is documented
+in that folder's README — never silently dropped.
+
+## The three projects
+
+### `nextjs/` — full-stack store
+
+Next.js (App Router) + TypeScript + Tailwind, MySQL/MariaDB via Drizzle,
+Better Auth for admin/customer accounts. Mobile-first fashion storefront,
+one-page guest checkout (COD + manual gateways such as bKash/Nagad),
+district/thana delivery, coupons, reviews with moderation, wishlist, order
+tracking, full admin panel with staff roles and optional 2FA, and EcoMate
+Bridge v1 connection (catalogue sync, orders, payment verification,
+tracking without double-counting).
+
+Run it:
 
 ```bash
+cd nextjs
 npm ci
-cp .env.example .env.local   # fill DATABASE_URL + secrets
-docker compose up -d          # local MySQL (or use your own)
-npm run db:migrate
-npm run db:seed               # optional demo catalogue
+cp .env.example .env   # then fill in database + secrets
 npm run dev
 ```
 
-Storefront: http://localhost:3000 · Admin: http://localhost:3000/admin ·
-First-run setup: http://localhost:3000/setup
+Deploy: shared hosting with Node 24+ and MySQL, or any Node host — see
+[`nextjs/docs/getting-started.md`](nextjs/docs/getting-started.md) and the
+other guides in [`nextjs/docs/`](nextjs/docs/). CI runs typecheck, lint,
+tests and build for this folder on every push.
 
-For production on shared hosting or a VPS, follow
-[docs/getting-started.md](docs/getting-started.md).
+### `wordpress/` — WooCommerce theme
 
-## Scripts
+`wordpress/eco-fashion/` is a complete WordPress theme (hybrid classic PHP +
+`theme.json`, HPOS and cart/checkout-blocks compatible) with the same design:
+homepage, archive with filter sidebar, product page with quick-view, bag
+drawer, Next-style checkout with searchable district (WooCommerce state) and
+thana, login/signup, account pages, wishlist, order tracking and thank-you
+page. Everything customer-facing is configurable in the Customizer —
+branding, social links, address, checkout fields, upsell/cross-sell — and
+nothing is hardcoded.
 
-| Script | Purpose |
-|---|---|
-| `dev` / `build` / `start` | Develop / production build (standalone) / run |
-| `lint` / `typecheck` | ESLint / TypeScript check |
-| `test` / `test:e2e` | Vitest unit tests / Playwright E2E |
-| `db:migrate` | Apply database migrations (dev; production auto-migrates on first request) |
-| `db:migrate:prod` | Apply migrations manually from a repo checkout (VPS/SSH; optional) |
-| `load-test` | Checkout load-test script (see `scripts/load-test.mjs`) |
-| `db:generate` / `db:studio` | Generate migrations / Drizzle Studio |
-| `db:seed` | Load removable demo data |
+Install it: zip the `eco-fashion` folder so the zip contains `eco-fashion/`
+at its root, then WordPress → Appearance → Themes → Add New → Upload. Details
+in [`wordpress/eco-fashion/README.md`](wordpress/eco-fashion/README.md).
 
-## Documentation
+### `shopify/` — Shopify theme
 
-- [Getting started](docs/getting-started.md) — requirements, shared-hosting
-  install step by step, VPS notes, local dev, cron setup, setup wizard.
-- [Connecting to EcoMate](docs/ecomate-connection.md) — bridge keys, test
-  checklist, what syncs, limitations, tracking switch, manual payments.
-- [Theme customisation](docs/theme-customisation.md) — admin branding settings
-  and full theme replacement (safe folders, design tokens, light/dark).
-- [Admin guide](docs/admin-guide.md) — every admin section explained.
-- [Updating](docs/updating.md) — backup/restore drill, update path (auto-migrate), sizing & limits, verify, rollback.
-- [Cloudflare (vinext) plan](docs/cloudflare-vinext.md) — planned last step;
-  not implemented yet.
-- [Architecture](docs/architecture.md) — layers and folder structure.
-- [EcoMate bridge extensions](docs/ecomate-bridge-extensions.md) — extension
-  spec for EcoMate-side implementation.
+A complete Online Store 2.0 theme: theme blocks, sections for every template
+(home, collection with filters, product, cart, search, blog, pages, account,
+password, gift card, 404), predictive search, bag drawer with cross-sell,
+quick-view, wishlist, dark/light mode, and full theme-editor settings for
+branding, social links, address, upsell/cross-sell and checkout behaviour.
+Design tokens, icons and spacing match the Next.js reference.
 
-## Architecture summary
+Install it: zip the **contents** of `shopify/` (so `layout/`, `sections/`,
+`templates/` … sit at the zip root), then Shopify admin → Online Store →
+Themes → Add theme → Upload zip. Details in
+[`shopify/README.md`](shopify/README.md).
 
-Layers never leak into each other, so the theme can be replaced and updates
-merge cleanly:
+## Working in this repo
 
-```
-src/
-  app/            Routes only (storefront / admin / api / bridge). Thin pages.
-  theme/          Design tokens (CSS variables). Whole look replaceable here
-                  + components/, without touching commerce/ or bridge/.
-  components/     UI: storefront/ admin/ ui/
-  features/       Feature modules (cart, catalog, checkout) — logic per feature.
-  commerce/       Cart/checkout/pricing/delivery/payment rules (pure logic).
-  bridge/         EcoMate Bridge v1 protocol, isolated from the theme.
-  server/         Server-only: db/ (Drizzle), auth/ (Better Auth), settings/,
-                  storage/ (local default, R2/S3 via admin), orders/, content/.
-  lib/            Small shared utilities (money, crypto, cn).
-tests/            Vitest + Playwright tests.
-docs/             Customer + developer guides.
-```
-
-Rules: money is integer poisha, never float; secrets are encrypted at rest and
-never shipped to the client; background work is a DB outbox drained by a
-protected cron endpoint (no Redis); currency is a setting (default BDT),
-synced from EcoMate when connected.
+- One branch: `main`. All three projects live here together; there are no
+  per-platform branches anymore.
+- A change that touches design or features is not done until it exists in
+  all three folders (or the platform limitation is documented) and has been
+  compared side by side against the Next.js reference, mobile and desktop,
+  dark and light.
+- Each folder keeps its own README with platform-specific setup, settings
+  and limitations. This file is the map; those are the manuals.

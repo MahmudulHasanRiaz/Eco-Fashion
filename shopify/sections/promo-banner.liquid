@@ -1,0 +1,7 @@
+<section class="container section"><div class="promo promo--{{ section.settings.alignment | default: 'center' }}" style="{% if section.settings.background != blank %}background:{{ section.settings.background }};{% endif %}{% if section.settings.text_color != blank %}color:{{ section.settings.text_color }};{% endif %}">
+<h2>{{ section.settings.heading | default: 'Eid collection' }}</h2>
+<p>{{ section.settings.text | default: 'Festive pieces for the whole family.' }}</p>
+{% if section.settings.button_label != blank %}<a class="btn" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ section.settings.button_label }}</a>{% endif %}
+</div></section>
+{% content_for 'blocks' %}
+{% schema %}{"name": "Promo banner", "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "Eid collection"}, {"type": "text", "id": "text", "label": "Text", "default": "Festive pieces for the whole family."}, {"type": "text", "id": "button_label", "label": "Button", "default": "Explore"}, {"type": "url", "id": "button_link", "label": "Link"}, {"type": "select", "id": "alignment", "label": "Alignment", "options": [{"value": "left", "label": "Left"}, {"value": "center", "label": "Center"}], "default": "center"}, {"type": "color", "id": "background", "label": "Background"}, {"type": "color", "id": "text_color", "label": "Text colour"}], "blocks": [{"type": "@theme"}, {"type": "@app"}], "presets": [{"name": "Promo banner"}]}{% endschema %}

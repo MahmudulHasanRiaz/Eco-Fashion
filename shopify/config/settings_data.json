@@ -1,0 +1,73 @@
+{
+  "current": {
+    "accent": "#e11d48",
+    "background": "#ffffff",
+    "text": "#111111",
+    "logo_mode": "icon_name",
+    "show_cod": true,
+    "cod_text": "Cash on delivery",
+    "pay_with_text": "Pay with COD",
+    "sections": {
+      "header": {
+        "type": "header",
+        "settings": {}
+      },
+      "footer": {
+        "type": "footer",
+        "settings": {
+          "show_social": true,
+          "show_address_box": true
+        }
+      },
+      "announcement-bar": {
+        "type": "announcement-bar",
+        "settings": {}
+      },
+      "cart-drawer": {
+        "type": "cart-drawer",
+        "settings": {
+          "show_upsell": true,
+          "upsell_heading": "Complete your look",
+          "upsell_source": "complementary",
+          "upsell_fallback": true,
+          "upsell_limit": 6,
+          "upsell_card_style": "compact",
+          "show_order_now": true,
+          "order_now_label": "Order now (COD)",
+          "show_free_shipping": true
+        }
+      }
+    },
+    "content_for_index": [],
+    "delivery_text": "Delivery 2–4 days",
+    "exchange_text": "7-day exchange",
+    "upsell_pdp_enabled": true,
+    "related_pdp_enabled": true,
+    "upsell_drawer_enabled": true,
+    "cross_sell_cart_enabled": true,
+    "address": "Mostul, 300 Feet Purbachal Express Highway, Dhaka-1229",
+    "page_width": 1280,
+    "section_spacing": 32,
+    "button_radius": 4,
+    "show_bottom_nav": true,
+    "enable_animations": true,
+    "card_show_vendor": false,
+    "card_show_badge": true,
+    "card_show_wishlist": true,
+    "card_show_quick_add": true,
+    "card_show_quick_view": true,
+    "card_second_image": true,
+    "card_image_ratio": "portrait",
+    "card_text_align": "left",
+    "predictive_search": true,
+    "predictive_limit": 6,
+    "archive_sticky_toolbar": true,
+    "facebook": "https://www.facebook.com/",
+    "instagram": "https://www.instagram.com/",
+    "tiktok": "https://www.tiktok.com/",
+    "youtube": "https://www.youtube.com/",
+    "free_shipping_threshold": 2000,
+    "body_font": "inter_n4",
+    "heading_font": "playfair_display_n7"
+  }
+}

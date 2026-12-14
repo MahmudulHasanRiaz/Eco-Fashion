@@ -1,0 +1,22 @@
+<div class="bag-item">
+  <a class="bag-item__thumb{% unless item.image %} bag-item__thumb--empty{% endunless %}" href="{{ item.url }}" aria-label="{{ item.product.title | escape }}">
+    {% if item.image %}{{ item.image | image_url: width: 112 | image_tag: widths: '84,112', sizes: '56px', alt: item.title, loading: 'lazy' }}{% else %}<span class="card__placeholder" aria-hidden="true"></span>{% endif %}
+  </a>
+  <div class="bag-item__main">
+    <div class="bag-item__top">
+      <a class="bag-item__title" href="{{ item.url }}">{{ item.product.title }}</a>
+      <span class="bag-item__price">{{ item.final_line_price | money }}{% if item.original_line_price > item.final_line_price %}<s>{{ item.original_line_price | money }}</s>{% endif %}</span>
+    </div>
+    {% unless item.variant.title contains 'Default' %}<div class="bag-item__variant">{{ item.variant.title }}{% if item.quantity > 1 %} · {{ item.final_price | money }} each{% endif %}</div>{% endunless %}
+    <div class="bag-item__row">
+      <span class="qty-pill" role="group" aria-label="Quantity">
+        <button type="button" data-bag-qty="{{ item.key }}" data-delta="-1" aria-label="Decrease quantity">{% render 'icon', name: 'minus', size: 13 %}</button>
+        <output>{{ item.quantity }}</output>
+        <button type="button" data-bag-qty="{{ item.key }}" data-delta="1" aria-label="Increase quantity">{% render 'icon', name: 'plus', size: 13 %}</button>
+      </span>
+      <button class="bag-item__remove" type="button" data-bag-remove="{{ item.key }}" aria-label="Remove {{ item.product.title | escape }}">
+        {% render 'icon', name: 'trash-2', size: 15 %}
+      </button>
+    </div>
+  </div>
+</div>

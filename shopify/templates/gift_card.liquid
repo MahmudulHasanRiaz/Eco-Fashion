@@ -1,0 +1,21 @@
+<!doctype html><html lang="{{ request.locale.iso_code }}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ shop.name }} gift card</title>
+{{ content_for_header }}<style>{% if settings.body_font %}{{ settings.body_font | font_face: font_display: 'swap' }}{% endif %}:root{--accent-custom:{{ settings.accent }};--bg-custom:{{ settings.background }};--fg-custom:{{ settings.text }};--font-body:{% if settings.body_font %}"{{ settings.body_font.family }}",{{ settings.body_font.fallback_families }}{% else %}Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif{% endif %}}</style>
+{{ 'theme.css' | asset_url | stylesheet_tag }}</head>
+<body><script>(function(){try{var t=localStorage.getItem('eco-theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}});</script><main class="container section gift-card">
+{% if settings.icon %}{{ settings.icon | image_url: width: 96 | image_tag: alt: shop.name, class: 'gift-card__logo' }}{% endif %}<p class="pdp__eyebrow">{{ shop.name }}</p><h1>Gift card</h1>
+{% if gift_card.expired %}<p class="errors" role="alert">This gift card has expired.</p>{% elsif gift_card.enabled == false %}<p class="errors" role="alert">This gift card is no longer active.</p>{% endif %}
+<div class="gift-card__panel">
+<p class="bag-note">Balance</p><p class="gift-card__balance">{{ gift_card.balance | money }}</p>
+{% if gift_card.initial_value != gift_card.balance %}<p>Original value {{ gift_card.initial_value | money }}</p>{% endif %}
+{% if gift_card.expires_on %}<p>Expires {{ gift_card.expires_on | date: '%d %b %Y' }}</p>{% endif %}
+<p class="gift-card__code" data-gift-code>{{ gift_card.code | format_code }}</p>
+{% if gift_card.qr_identifier != blank and gift_card.enabled and gift_card.expired == false %}<div class="gift-card__qr" id="GiftCardQr" role="img" aria-label="Gift card QR code"></div><p class="bag-note">Show this QR code in store, or use the code above at checkout.</p>{% endif %}
+<div class="account-head__ctas">
+<button class="btn btn--accent" type="button" data-copy-link="{{ gift_card.code | escape }}">{% render 'icon', name: 'copy', size: 15 %} Copy code</button>
+<button class="btn btn--outline" type="button" onclick="window.print()">Print</button>
+<a class="btn btn--black" href="{{ shop.url }}">Start shopping</a>{% if gift_card.pass_url %}<a class="btn btn--outline" href="{{ gift_card.pass_url }}">Add to Apple Wallet</a>{% endif %}</div>
+</div><p class="bag-note">Use this code at checkout. Built with <a href="https://ecomate.bd">EcoMate</a>.</p>
+</main><div class="toast" role="status" aria-live="polite"></div><script src="{{ 'qrcode.js' | asset_url }}" defer></script>
+<script>document.addEventListener('DOMContentLoaded',function(){var el=document.getElementById('GiftCardQr');if(!el||typeof qrcode!=='function')return;try{var qr=qrcode(0,'M');qr.addData({{ gift_card.qr_identifier | json }});qr.make();el.innerHTML=qr.createSvgTag({cellSize:5,margin:10,scalable:true});}catch(e){el.hidden=true;}});</script>
+<script src="{{ 'theme.js' | asset_url }}" defer></script></body></html>

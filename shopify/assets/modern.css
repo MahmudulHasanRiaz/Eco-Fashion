@@ -1,0 +1,855 @@
+/* ============================================================
+   Eco Fashion — Modern layer (loaded after theme.css)
+   Strong React-app feel: view transitions, spring motion,
+   staggered entrances, image fade + shimmer, micro-interactions.
+   Radius rule: 4px surfaces / 6px dialogs (pill = qty/badge only).
+   All motion respects prefers-reduced-motion (bottom of file).
+   ============================================================ */
+:root{
+  --eco-spring:cubic-bezier(.32,1.25,.36,1);       /* slight overshoot */
+  --eco-out:cubic-bezier(.22,1,.36,1);             /* expo-out */
+  --eco-inout:cubic-bezier(.65,0,.35,1);
+  --eco-shadow-sm:0 1px 2px rgba(17,17,19,.06),0 4px 14px -6px rgba(17,17,19,.14);
+  --eco-shadow-md:0 2px 4px rgba(17,17,19,.06),0 14px 34px -12px rgba(17,17,19,.28);
+  --eco-shadow-lg:0 4px 10px rgba(17,17,19,.08),0 28px 56px -18px rgba(17,17,19,.38);
+  --eco-glass:color-mix(in srgb,var(--bg) 90%,transparent);
+}
+html[data-theme="dark"]{
+  --eco-shadow-sm:0 1px 2px rgba(0,0,0,.4),0 4px 14px -6px rgba(0,0,0,.55);
+  --eco-shadow-md:0 2px 4px rgba(0,0,0,.45),0 14px 34px -12px rgba(0,0,0,.65);
+  --eco-shadow-lg:0 4px 10px rgba(0,0,0,.5),0 28px 56px -18px rgba(0,0,0,.8);
+}
+html{scroll-behavior:smooth}
+body{-webkit-tap-highlight-color:transparent}
+a,button,input,select,textarea,label,summary{touch-action:manipulation}
+::selection{background:color-mix(in srgb,var(--accent) 28%,transparent)}
+
+/* ---------- Cross-page View Transitions ---------- */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:eco-vt-out .14s var(--eco-inout) both}
+::view-transition-new(root){animation:eco-vt-in .2s var(--eco-out) both}
+@keyframes eco-vt-out{to{opacity:0}}
+@keyframes eco-vt-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.header{view-transition-name:eco-header}
+.bottom-nav{view-transition-name:eco-bottomnav}
+/* JS fallback (no VT support): fade/slide out, fade in on load */
+/* Opacity only: a transform on body/main breaks position:sticky (header,
+   gallery) and re-anchors position:fixed (sticky bar, bottom nav, drawers). */
+/* No page-in fade: content paints instantly; VT + top progress bar
+   give the transition feel without hiding the page. */
+
+/* ---------- Typography / rhythm ---------- */
+h1,h2,h3,.hero__title,.section__head h2{letter-spacing:-.022em}
+.price,.pdp__price,.bag-item__price,.bag-subtotal,.qty-stepper input,.cart-count{font-variant-numeric:tabular-nums}
+.view-all{position:relative}
+.view-all::after{content:"";position:absolute;left:0;right:100%;bottom:8px;height:2px;border-radius:2px;background:var(--accent);transition:right .28s var(--eco-out)}
+.view-all:hover::after{right:0}
+
+/* ---------- Header: glass, shrink + shadow on scroll ---------- */
+#shopify-section-header,.shopify-section:has(>.header){position:sticky;top:0;z-index:60}
+.header{position:sticky;top:0;z-index:60;background:var(--eco-glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:box-shadow .3s ease,background .3s ease}
+
+.header.is-scrolled{box-shadow:0 10px 32px -14px rgba(17,17,19,.28)}
+.header.is-scrolled .header__inner{min-height:46px}
+@media(min-width:768px){.header.is-scrolled .header__inner{min-height:48px}}
+.header__nav a{position:relative;transition:background .2s ease,color .2s ease}
+.header__nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:5px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .28s var(--eco-out)}
+.header__nav a:hover::after{transform:scaleX(1)}
+.icon-btn{transition:background .2s ease,transform .18s var(--eco-spring),color .2s ease}
+.icon-btn:hover{transform:translateY(-1px)}
+.icon-btn:active{transform:scale(.9)}
+.cart-count,.wishlist-count,.drawer-badge{transition:transform .25s var(--eco-spring)}
+.cart-count.eco-bump,.wishlist-count.eco-bump{animation:eco-bump .45s var(--eco-spring)}
+@keyframes eco-bump{35%{transform:scale(1.45)}70%{transform:scale(.9)}}
+.announcement{letter-spacing:.01em}
+.header__search input,.header__search-row input,.archive__search input{transition:border-color .2s ease,box-shadow .25s ease,background .2s ease}
+.header__search input:focus,.header__search-row input:focus,.archive__search input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+
+/* ---------- Buttons: press, ripple, sheen ---------- */
+.btn,.card__action,.toolbar-btn,.chip,.rail-arrow,.pagination a{position:relative;overflow:hidden;transition:transform .16s var(--eco-spring),background .2s ease,border-color .2s ease,color .2s ease,box-shadow .25s ease}
+.btn{box-shadow:var(--eco-shadow-sm)}
+.btn:hover{box-shadow:var(--eco-shadow-md);transform:translateY(-1px)}
+.btn:active,.card__action:active,.chip:active,.toolbar-btn:active{transform:scale(.97);box-shadow:var(--eco-shadow-sm)}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-120%);transition:transform .6s var(--eco-out);pointer-events:none}
+@media(hover:hover){.btn:hover::after{transform:translateX(120%)}}
+.eco-ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);pointer-events:none;animation:eco-ripple .55s var(--eco-out) forwards}
+@keyframes eco-ripple{to{transform:scale(2.6);opacity:0}}
+.btn[disabled],.card__action[disabled]{transform:none;box-shadow:none}
+[data-quick-add].is-adding,.card__action.is-adding{pointer-events:none}
+.card__action.is-added{background:var(--success);border-color:var(--success);color:#fff}
+.card__action.is-added{gap:6px}.card__action.is-added svg{animation:eco-check-pop .4s var(--eco-spring)}
+@keyframes eco-check-pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px;box-shadow:0 0 0 4px color-mix(in srgb,var(--ring) 24%,transparent)}
+
+/* ---------- Images: fade-in + shimmer placeholder ---------- */
+.card__media,.pdp__slide,.bag-item__thumb,.blog-card__media,.cat-card{background:linear-gradient(110deg,var(--surface) 30%,color-mix(in srgb,var(--surface) 55%,var(--bg)) 50%,var(--surface) 70%);background-size:220% 100%}
+html.eco-modern .card__media img,html.eco-modern .pdp__slide img,html.eco-modern .bag-item__thumb img,html.eco-modern .blog-card__media img{filter:blur(10px);transform:scale(1.04);transition:filter .4s ease,transform .5s var(--eco-out)}
+html.eco-modern img.eco-loaded{filter:none}
+html.eco-modern .card__media img.eco-loaded,html.eco-modern .pdp__slide img.eco-loaded,html.eco-modern .bag-item__thumb img.eco-loaded,html.eco-modern .blog-card__media img.eco-loaded{transform:none}
+html.eco-modern .pdp__slide:first-child img,html.eco-modern .hero img{filter:none;transform:none;animation:none}
+/* Fail-safe: blur always clears even if load/error/JS stalls */
+html.eco-modern .card__media img,html.eco-modern .pdp__slide img,html.eco-modern .bag-item__thumb img,html.eco-modern .blog-card__media img{animation:eco-img-failsafe .01s linear 1.2s forwards}
+@keyframes eco-img-failsafe{to{filter:none;transform:none}}
+@keyframes eco-shimmer{from{background-position:180% 0}to{background-position:-60% 0}}
+
+/* ---------- Product cards: lift, zoom, quick-add reveal ---------- */
+.card{border-radius:4px;transition:transform .35s var(--eco-out)}
+.card__media{box-shadow:var(--eco-shadow-sm);transition:box-shadow .35s ease}
+@media(hover:hover){
+  .card:hover{transform:translateY(-4px)}
+  .card:hover .card__media{box-shadow:var(--eco-shadow-md)}
+  .card:hover .card__media img{transform:scale(1.07)}
+  .card .quick-add{opacity:0;transform:translateY(10px) scale(.85)}
+  .card:hover .quick-add,.card:focus-within .quick-add{opacity:1;transform:none}
+  .card .wishlist{opacity:0;transform:translateY(-6px)}
+  .card:hover .wishlist,.card:focus-within .wishlist,.card .wishlist.is-active{opacity:1;transform:none}
+}
+.card:active{transform:scale(.985)}
+.quick-add{transition:opacity .3s var(--eco-out),transform .35s var(--eco-spring)}
+.quick-add:active{transform:scale(.88)!important}
+.wishlist{transition:opacity .3s ease,transform .3s var(--eco-spring),color .2s ease}
+.wishlist:active{transform:scale(.85)}
+.wishlist.pop{animation:eco-heart-pop .5s var(--eco-spring)}
+@keyframes eco-heart-pop{30%{transform:scale(1.45) rotate(-8deg)}55%{transform:scale(.88)}75%{transform:scale(1.15)}}
+.card__badge{box-shadow:var(--eco-shadow-sm)}
+.card h3 a{background-image:linear-gradient(currentColor,currentColor);background-size:0 1px;background-repeat:no-repeat;background-position:0 100%;transition:background-size .3s var(--eco-out)}
+.card:hover h3 a{background-size:100% 1px}
+
+/* ---------- Scroll reveal (staggered, once) ---------- */
+html.eco-modern .eco-reveal{opacity:0;transform:translateY(12px);transition:opacity .4s ease,transform .45s var(--eco-out);transition-delay:calc(var(--i,0)*35ms);animation:eco-reveal-failsafe .01s linear 1.2s forwards}
+@keyframes eco-reveal-failsafe{to{opacity:1;transform:none}}
+html.eco-modern .eco-reveal.is-in{opacity:1;transform:none}
+
+/* ---------- Hero ---------- */
+.hero{box-shadow:var(--eco-shadow-md)}
+.hero__content>*{animation:eco-rise .5s var(--eco-out) both}
+.hero__content>*:nth-child(2){animation-delay:.06s}
+.hero__content>*:nth-child(3){animation-delay:.12s}
+.hero-dot{transition:width .35s var(--eco-spring),background .25s ease}
+.cat-card{box-shadow:var(--eco-shadow-sm);transition:transform .35s var(--eco-out),box-shadow .35s ease}
+@media(hover:hover){.cat-card:hover{transform:translateY(-4px) scale(1.015);box-shadow:var(--eco-shadow-md)}}
+.cat-card:active{transform:scale(.97)}
+.review{box-shadow:var(--eco-shadow-sm);transition:transform .35s var(--eco-out),box-shadow .35s ease}
+@media(hover:hover){.review:hover{transform:translateY(-3px);box-shadow:var(--eco-shadow-md)}}
+.trust__pill{box-shadow:var(--eco-shadow-sm)}
+.promo{box-shadow:var(--eco-shadow-sm)}
+
+/* ---------- Drawers / modal / filter: spring + blur + stagger ---------- */
+.drawer__scrim,.menu-drawer__scrim,.filter-scrim{background:rgba(10,10,12,.45)!important;transition:opacity .25s ease}
+.drawer{transition:visibility 0s linear .34s}
+.drawer.open{transition-delay:0s}
+.menu-drawer{transition:visibility 0s linear .34s}
+.menu-drawer.open{transition-delay:0s}
+.drawer__panel{transition:transform .34s var(--eco-spring);box-shadow:var(--eco-shadow-lg);border-radius:6px 0 0 6px}
+.menu-drawer__panel{transition:transform .34s var(--eco-spring);box-shadow:var(--eco-shadow-lg);border-radius:0 6px 6px 0}
+.drawer.open .bag-item,.drawer.open .bag-upsell__card,.drawer.open .bag-notice{animation:eco-item-in .35s var(--eco-out) both}
+.drawer.open .bag-item:nth-child(2){animation-delay:.05s}
+.drawer.open .bag-item:nth-child(3){animation-delay:.1s}
+.drawer.open .bag-item:nth-child(4){animation-delay:.15s}
+.drawer.open .bag-item:nth-child(5){animation-delay:.2s}
+.menu-drawer.open .drawer-link,.menu-drawer.open .drawer-cat__row,.menu-drawer.open .menu-drawer__label{animation:eco-item-in .32s var(--eco-out) both}
+.menu-drawer.open .menu-drawer__group:nth-child(2) .drawer-link{animation-delay:.06s}
+.menu-drawer.open .menu-drawer__group:nth-child(3) .drawer-link{animation-delay:.12s}
+@keyframes eco-item-in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.menu-drawer.open .drawer-link{animation-name:eco-item-in-l}
+@keyframes eco-item-in-l{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+.drawer-link,.drawer-cat__link,.drawer-cat__sub a{transition:background .18s ease,transform .18s var(--eco-out)}
+.drawer-link:active,.drawer-cat__link:active{transform:scale(.98)}
+.bag-item__thumb{box-shadow:var(--eco-shadow-sm)}
+.free-ship__fill{position:relative;overflow:hidden}
+.free-ship__fill::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);animation:eco-shine 1.8s ease 2}
+@keyframes eco-shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+/* ---------- Predictive search pop ---------- */
+.predictive{border-radius:6px;box-shadow:var(--eco-shadow-lg);transform-origin:top center;animation:eco-pop-in .2s var(--eco-spring)}
+@keyframes eco-pop-in{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:none}}
+.predictive__item{transition:background .15s ease,padding-left .2s var(--eco-out);animation:eco-item-in .35s var(--eco-out) both}
+.predictive__item:nth-child(2){animation-delay:.03s}.predictive__item:nth-child(3){animation-delay:.06s}
+.predictive__item:nth-child(4){animation-delay:.09s}.predictive__item:nth-child(5){animation-delay:.12s}
+.predictive__item:hover{padding-left:18px}
+.predictive__item img{box-shadow:var(--eco-shadow-sm)}
+
+/* ---------- Toast: slide + progress ---------- */
+.toast{border-radius:6px;box-shadow:var(--eco-shadow-lg);overflow:hidden;transform:translate(-50%,18px) scale(.96);transition:opacity .3s ease,transform .45s var(--eco-spring)}
+.toast.show{transform:translate(-50%,0) scale(1)}
+.toast::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.toast.show::after{animation:eco-toast-bar 2.6s linear forwards}
+@keyframes eco-toast-bar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* ---------- PDP micro-interactions ---------- */
+.variant-row label{position:relative;transition:border-color .2s ease,background .2s ease,transform .18s var(--eco-spring),box-shadow .25s ease}
+.variant-row label:hover{transform:translateY(-1px);box-shadow:var(--eco-shadow-sm)}
+.variant-row label:active{transform:scale(.95)}
+.variant-row label:has(input:checked){box-shadow:0 0 0 1px var(--brand),var(--eco-shadow-sm);animation:eco-variant-pop .35s var(--eco-spring)}
+.variant-row label:has(input:checked)::after{content:"";position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/11px no-repeat;animation:eco-check-pop .35s var(--eco-spring)}
+@keyframes eco-variant-pop{40%{transform:scale(1.06)}}
+.qty-stepper{box-shadow:var(--eco-shadow-sm);transition:box-shadow .25s ease}
+.qty-stepper button{transition:background .15s ease,transform .15s var(--eco-spring)}
+.qty-stepper button:active{transform:scale(.82);background:var(--surface)}
+.qty-stepper input.eco-pop,.qty-pill output.eco-pop{animation:eco-qty-pop .3s var(--eco-spring)}
+@keyframes eco-qty-pop{40%{transform:scale(1.3);color:var(--accent)}}
+.pdp__thumb{transition:border-color .2s ease,transform .25s var(--eco-spring),opacity .2s ease;opacity:.65}
+.pdp__thumb:hover{transform:translateY(-2px);opacity:1}
+.pdp__thumb.is-active{opacity:1;transform:scale(1.04);box-shadow:var(--eco-shadow-sm)}
+.pdp__price [data-price-value]{display:inline-block}
+.pdp__price [data-price-value].eco-pop{animation:eco-qty-pop .35s var(--eco-spring)}
+.pdp__details summary{transition:color .2s ease}
+.pdp__details summary:hover{color:var(--accent)}
+.pdp__wishlist{transition:transform .2s var(--eco-spring),border-color .2s ease,color .2s ease}
+.pdp__wishlist:active{transform:scale(.9)}
+input,select,textarea{transition:border-color .2s ease,box-shadow .25s ease}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.chip{transition:transform .16s var(--eco-spring),background .2s ease,border-color .2s ease,color .2s ease}
+.chip:hover{transform:translateY(-1px)}
+.chip.is-active{box-shadow:var(--eco-shadow-sm)}
+
+/* ---------- PDP sticky bar: smooth slide, nav offset + safe-area ---------- */
+.pdp__sticky{
+  bottom:calc(44px + env(safe-area-inset-bottom));
+  background:var(--eco-glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 -12px 36px -16px rgba(17,17,19,.35);
+  transform:translateY(calc(110% + 44px));opacity:0;visibility:hidden;pointer-events:none;
+  transition:transform .34s var(--eco-spring),opacity .25s ease,visibility 0s linear .34s;
+}
+.pdp__sticky.is-visible{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .34s var(--eco-spring),opacity .2s ease,visibility 0s}
+body.drawer-open .pdp__sticky{transform:translateY(calc(110% + 44px));opacity:0;visibility:hidden;pointer-events:none}
+
+/* ---------- Bottom nav ---------- */
+.bottom-nav{background:var(--eco-glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 -8px 28px -16px rgba(17,17,19,.3)}
+.bottom-nav a{transition:color .2s ease,transform .18s var(--eco-spring)}
+.bottom-nav a:active{transform:scale(.92)}
+.bottom-nav a svg{transition:transform .3s var(--eco-spring)}
+.bottom-nav a.is-active svg{transform:translateY(-1px) scale(1.12)}
+.bottom-nav a.is-active::before{animation:eco-nav-in .4s var(--eco-spring)}
+@keyframes eco-nav-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* ---------- Reco skeleton shimmer + entrance ---------- */
+.reco-skel__media,.reco-skel__line{background:linear-gradient(110deg,var(--surface) 30%,color-mix(in srgb,var(--surface) 45%,var(--bg)) 50%,var(--surface) 70%);background-size:220% 100%;animation:eco-shimmer 1.3s linear 4;border-radius:4px}
+.reco .card{animation:eco-card-in .55s var(--eco-out) both}
+.reco .card:nth-child(2){animation-delay:.06s}.reco .card:nth-child(3){animation-delay:.12s}
+.reco .card:nth-child(4){animation-delay:.18s}.reco .card:nth-child(5){animation-delay:.24s}
+@keyframes eco-card-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* ---------- Reviews empty state (compact, Next parity) ----------
+   Next card is px-4 py-10 with stars + title + one muted line and no button
+   inside; Shopify is tighter still: 20px vertical, small stars/text, subtle
+   solid border (no giant dashed box). The single Write a review action sits
+   beside the heading in both empty and filled states. */
+.reviews-empty{display:grid;justify-items:center;gap:4px;text-align:center;padding:20px 16px;border:1px solid var(--line);border-radius:4px;background:color-mix(in srgb,var(--surface) 55%,transparent)}
+.reviews-empty__stars{font-size:15px;line-height:1.2;letter-spacing:3px;color:var(--line-strong)}
+.reviews-empty h3{margin:0;font-size:15px;line-height:1.3}
+.reviews-empty p{margin:0;color:var(--muted);font-size:13px;line-height:1.45;max-width:42ch}
+.reviews-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+[data-reviews-section] .reviews{margin-top:0}
+.reviews-head h2{min-width:0}
+.reviews-head .btn{flex:none;min-height:40px;padding:0 12px;font-size:13px;white-space:nowrap}
+@media(min-width:768px){.reviews-head .btn{min-height:44px;padding-inline:16px;font-size:14px}}
+
+/* ---------- Footer / misc polish ---------- */
+.footer li a{transition:color .2s ease,transform .2s var(--eco-out)}
+.footer li a:hover{color:var(--fg);transform:translateX(3px)}
+.social a{transition:transform .25s var(--eco-spring),background .2s ease,color .2s ease;box-shadow:var(--eco-shadow-sm)}
+.social a:hover{transform:translateY(-2px);background:var(--brand);color:var(--brand-fg)}
+.account-card,.blog-card,.result-card,.address-card{transition:transform .3s var(--eco-out),box-shadow .3s ease}
+@media(hover:hover){.account-card:hover,.blog-card:hover,.result-card:hover{transform:translateY(-3px);box-shadow:var(--eco-shadow-md)}}
+.pagination a,.pagination span{transition:background .18s ease,transform .16s var(--eco-spring)}
+.pagination a:active{transform:scale(.92)}
+.archive__toolbar{background:var(--eco-glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.theme-switch button{transition:background .25s ease,color .2s ease,transform .18s var(--eco-spring)}
+.theme-switch button:active{transform:scale(.95)}
+html[data-theme="dark"] .card__media,html[data-theme="dark"] .pdp__slide{box-shadow:var(--eco-shadow-sm)}
+
+/* Desktop PDP sticky bar (Boss): floating centered bar, no bottom-nav
+   offset. Centering is margin-auto in theme.css; transform stays Y-only. */
+@media(min-width:768px){
+  .pdp__sticky{bottom:16px;transform:translateY(calc(110% + 24px));border-radius:6px}
+  .pdp__sticky.is-visible{transform:none}
+  body.drawer-open .pdp__sticky{transform:translateY(calc(110% + 24px))}
+}
+
+/* ---------- Reduced motion: kill it all ---------- */
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html.eco-modern .eco-reveal{opacity:1;transform:none}
+  html.eco-modern .card__media img,html.eco-modern .pdp__slide img,html.eco-modern .bag-item__thumb img,html.eco-modern .blog-card__media img{filter:none;transform:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+}
+
+/* ---------- Instant feedback: progress bar, skeletons, optimistic states ---------- */
+.eco-progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:200;background:var(--accent);transform-origin:left;transform:scaleX(0);opacity:0;pointer-events:none}
+.eco-progress.is-on{opacity:1;animation:eco-progress 8s var(--eco-out) forwards}
+@keyframes eco-progress{0%{transform:scaleX(0)}15%{transform:scaleX(.45)}55%{transform:scaleX(.78)}100%{transform:scaleX(.94)}}
+.eco-skel{position:relative;overflow:hidden;background:var(--surface);border-radius:4px}
+.eco-skel::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,color-mix(in srgb,var(--bg) 55%,transparent) 50%,transparent 70%);background-size:220% 100%;animation:eco-shimmer 1.2s linear 6}
+.eco-skel-card{display:grid;gap:8px}
+.eco-skel-card .eco-skel:first-child{aspect-ratio:3/4}
+.eco-skel-line{height:13px}
+.eco-skel-line--short{width:55%}
+.eco-skel-row{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.eco-skel-row .eco-skel:first-child{flex:none;width:56px;aspect-ratio:3/4}
+.eco-skel-row>div{flex:1;display:grid;gap:7px;align-content:start;padding-top:2px}
+.eco-skel-search{display:flex;gap:10px;align-items:center;padding:9px 12px}
+.eco-skel-search .eco-skel:first-child{flex:none;width:40px;aspect-ratio:3/4}
+.eco-skel-search .eco-skel:last-child{flex:1;height:13px}
+.is-loading-grid{pointer-events:none}
+.bag-item.is-removing{opacity:0;transform:translateX(24px);transition:opacity .22s ease,transform .22s ease}
+.bag-subtotal.is-updating strong,.bag-item__price.is-updating{opacity:.45;transition:opacity .15s ease}
+[data-quick-add].is-adding{animation:eco-adding .5s ease infinite alternate}
+@keyframes eco-adding{from{transform:scale(1)}to{transform:scale(.9)}}
+.btn.is-pending,.card__action.is-pending{opacity:.75;pointer-events:none}
+.icon-btn,.bottom-nav a,.drawer-link,.predictive__item,.active-filter{position:relative;overflow:hidden}
+.icon-btn:active,.bottom-nav a:active{transform:scale(.94)}
+.footer{content-visibility:auto;contain-intrinsic-size:auto 480px}
+@media(prefers-reduced-motion:reduce){.eco-progress.is-on{animation:none;transform:scaleX(.6)}.eco-skel::after{animation:none}}
+
+/* ===== Configurable layer (2026-12-13 audit pass) =====
+   Tokens from theme settings; breadcrumb tiny equal-gap; button 40/44;
+   radius 4 (dialogs 6); z-ladder; grid/list; quick view; footer box. */
+:root{--header-h:52px}
+@media(min-width:768px){:root{--header-h:60px}}
+.container{max-width:var(--page-width,1280px)}
+.section{margin-top:var(--section-spacing,32px)}
+.btn,.chip,.toolbar-btn,.toolbar-select,.card__action,.icon-btn{border-radius:var(--radius,4px)}
+/* Breadcrumb: tiny, equal 4px gaps everywhere */
+.breadcrumb{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;min-height:0;font-size:12px;line-height:1.4;color:var(--muted)}
+.breadcrumb a{display:inline-flex;flex:none;align-items:center;min-height:0;padding:0;border-radius:4px;white-space:nowrap}
+.breadcrumb a:last-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb span{flex:none;margin:0}
+/* Button / row heights: 40 mobile, 44 desktop */
+.btn{min-height:40px}
+@media(min-width:768px){.btn{min-height:44px}}
+.filter-check,.filter-cats a,.page-side a,.article-share a,.article-share button{min-height:40px}
+.active-filter{min-height:40px;padding-inline:12px}
+.social a{width:40px;height:40px}
+.theme-switch button{min-height:40px}
+.bag-discount input,.bag-discount .btn{height:40px;min-height:40px}
+.drawer__head .icon-btn{width:40px;height:40px}
+.empty-state{padding:32px 16px}
+.card__badge,.bag-upsell__badge{border-radius:4px}
+.section__head{min-width:0}.section__head h2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.view-all{flex:none;white-space:nowrap}
+/* Z-ladder */
+.archive__toolbar{z-index:30;top:var(--header-h)}
+.bottom-nav{z-index:50}.pdp__sticky{z-index:55}
+#shopify-section-header,.shopify-section:has(>.header),.header{z-index:60}
+.predictive{z-index:65}.menu-drawer{z-index:70}
+.drawer{z-index:80}.filter-scrim{z-index:84}.archive__sidebar{z-index:85}
+.quick-view{z-index:90}.toast{z-index:95}
+/* Smart header */
+.header{transition:transform .28s cubic-bezier(.32,.72,.24,1),box-shadow .3s ease,background .3s ease}
+html[data-header-hidden="true"] .header{transform:translateY(-100%)}
+html[data-header-hidden="true"] .archive__toolbar{top:0}
+.header[data-sticky-mode="none"]{position:static}
+.shopify-section:has(>.header[data-sticky-mode="none"]){position:static}
+/* Announcement dismiss */
+.announcement{position:relative;padding-inline:40px}
+.announcement__close{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:40px;height:40px;border:0;background:none;color:inherit;cursor:pointer;border-radius:4px}
+/* Footer first column: logo, description, social, address box */
+.footer__tagline{margin:10px 0 0;max-width:34ch;line-height:1.55;color:var(--muted)}
+.footer .social{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.footer .social a{display:grid;place-items:center;border:1px solid var(--line);border-radius:4px;color:var(--fg);transition:background .18s,border-color .18s,transform .12s}
+.footer .social a:hover{background:var(--surface);border-color:var(--line-strong)}
+.footer .social a:active{transform:scale(.94)}
+.footer__address-box{display:flex;gap:10px;align-items:flex-start;width:100%;max-width:none;margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.footer__address-box>div{flex:1 1 auto;min-width:0}
+.footer__address-icon{flex:none;margin-top:2px;color:var(--accent)}
+.footer__address-box strong{display:block;font-size:13px;line-height:1.3}
+.footer__address-box span{display:block;margin-top:2px;font-size:13px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.footer__address-box a{display:inline-flex;align-items:center;min-height:40px;font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* Archive columns from section settings */
+.archive__grid{grid-template-columns:repeat(var(--cols-mobile,2),minmax(0,1fr))}
+@media(min-width:640px){.archive__grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1024px){.archive__grid{grid-template-columns:repeat(var(--cols-desktop,4),minmax(0,1fr))}}
+.blog-grid,.cat-grid{display:grid;gap:12px 6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:768px){.blog-grid,.cat-grid{gap:16px;grid-template-columns:repeat(var(--cols-desktop,3),minmax(0,1fr))}}
+.reviews{grid-template-columns:repeat(var(--cols-desktop,3),minmax(0,1fr))}
+/* Grid/list toggle + list layout */
+.view-toggle{display:inline-flex;flex:none;gap:4px}
+.view-toggle__btn{width:40px;padding:0}
+.view-toggle__btn[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--brand-fg)}
+.card__desc{display:none}
+[data-archive][data-view="list"] .archive__grid{grid-template-columns:minmax(0,1fr);gap:10px;margin-inline:0}
+[data-archive][data-view="list"] .card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:start}
+@media(min-width:640px){[data-archive][data-view="list"] .card{grid-template-columns:160px minmax(0,1fr);gap:16px}}
+[data-archive][data-view="list"] .card__desc{display:-webkit-box;margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--muted);overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+[data-archive][data-view="list"] .card__body{padding-top:2px}
+.card__vendor{margin:0 0 2px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.card--align-center .card__body{text-align:center}
+.card--ratio-square .card__media{aspect-ratio:1}
+.card--ratio-natural .card__media{aspect-ratio:auto}
+.card__img--second{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s ease}
+@media(hover:hover){.card:hover .card__img--second{opacity:1}}
+.quick-view-btn{position:absolute;right:6px;bottom:6px;z-index:2;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg);cursor:pointer;opacity:.92}
+@media(hover:hover){.quick-view-btn{opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s}.card:hover .quick-view-btn,.quick-view-btn:focus-visible{opacity:1;transform:none}}
+/* Load more */
+.load-more-wrap{display:grid;justify-items:center;gap:6px;margin-top:20px}
+.load-more-count{margin:0;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* Quick view: compact bottom sheet (mobile) / centred modal (desktop).
+   Scroll area + sticky action footer (safe-area aware) so qty/Add/Order
+   are always visible and nothing is cut off at the bottom. */
+.quick-view{border:0;padding:0;border-radius:6px;background:var(--bg);color:var(--fg);width:min(720px,calc(100vw - 32px));max-height:min(88dvh,720px);box-shadow:0 24px 64px -16px rgba(0,0,0,.45)}
+.quick-view::backdrop{background:rgba(0,0,0,.5);backdrop-filter:blur(2px)}
+.quick-view[open]{display:flex;flex-direction:column}
+.quick-view__panel{position:relative;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;max-height:inherit;overflow:hidden}
+.qv__scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px}
+.qv{display:grid;gap:12px 16px;grid-template-columns:112px minmax(0,1fr);grid-template-areas:"media head" "options options";align-items:start}
+.qv__media{grid-area:media;border-radius:4px;overflow:hidden;background:var(--surface)}
+.qv__media img{width:100%;height:auto;aspect-ratio:3/4;max-height:150px;object-fit:cover;display:block}
+.qv__noimg{display:block;aspect-ratio:3/4;max-height:150px}
+.qv__head{grid-area:head;min-width:0}
+.qv__close{position:absolute;right:8px;top:8px;z-index:3;display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg);cursor:pointer;font-size:18px;line-height:1}
+.qv h2{margin:0 44px 4px 0;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.qv__price{margin:0;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.qv__price s{margin-left:6px;color:var(--muted);font-weight:500}
+.qv__stock{margin:4px 0 0;font-size:12.5px;font-weight:600;color:var(--muted)}
+.qv__stock.is-out{color:var(--danger,#c0392b)}
+.qv__desc{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qv__options{grid-area:options;display:grid;gap:12px}
+.qv__option-label{display:block;margin-bottom:6px;font-size:13px;font-weight:600}
+.qv__option-label strong{font-weight:700}
+.qv__pills{display:flex;flex-wrap:wrap;gap:8px}
+.qv__pill{min-height:40px;padding:8px 14px;border:1px solid var(--line-strong);border-radius:4px;background:transparent;color:var(--fg);font-size:14px;font-weight:500;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+.qv__pill.is-selected{border-color:var(--brand,var(--fg));background:var(--surface);font-weight:700}
+.qv__pill:disabled{opacity:.38;cursor:not-allowed;text-decoration:line-through}
+.qv__actions{flex:none;border-top:1px solid var(--line);background:var(--bg);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.qv__row{display:flex;gap:8px;align-items:stretch}
+.qv__row .btn{flex:1;min-width:0;min-height:44px;height:44px;padding:0 10px;font-size:14px;white-space:nowrap}
+.qv__row .btn:disabled{opacity:.5;cursor:not-allowed}
+.qv__qty{display:inline-flex;align-items:center;flex:none;border:1px solid var(--line-strong);border-radius:4px}
+.qv__qty button{width:36px;height:44px;border:0;background:none;color:var(--fg);font-size:16px;cursor:pointer}
+.qv__qty input{width:32px;height:44px;border:0;background:none;color:var(--fg);text-align:center;font-size:14px;-moz-appearance:textfield;appearance:textfield}
+.qv__qty input::-webkit-outer-spin-button,.qv__qty input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qv__full{display:flex;align-items:center;justify-content:center;min-height:40px;margin-top:2px;font-size:13.5px;font-weight:600;color:var(--fg);text-decoration:underline;text-underline-offset:3px}
+.qv__error{margin:8px 44px 8px 0;font-size:14px}
+.qv__skel{display:grid;gap:10px;max-width:320px}.qv__skel .eco-skel:first-child{aspect-ratio:3/4;max-height:200px}
+@media(max-width:639px){
+.quick-view{width:100vw;max-width:100vw;max-height:92dvh;margin:auto auto 0;border-radius:6px 6px 0 0}
+.qv__scroll{padding:14px 14px 12px}
+.qv{grid-template-columns:104px minmax(0,1fr);gap:10px 12px}
+.qv__media img,.qv__noimg{max-height:139px}
+.qv h2{font-size:16px}
+.qv__row .btn{font-size:13.5px;padding:0 6px}
+.qv__qty button{width:32px}
+.qv__qty input{width:28px}
+}
+@media(min-width:640px){
+.qv{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:"media head" "media options";gap:14px 20px}
+.qv__media img,.qv__noimg{max-height:min(54dvh,460px)}
+.qv h2{font-size:20px}
+.qv__desc{-webkit-line-clamp:3}
+.qv__actions{padding-inline:16px}
+}
+html[data-theme="dark"] .qv__actions{background:var(--surface-raised)}
+html[data-theme="dark"] .qv__pill.is-selected{background:var(--surface)}
+/* Theme blocks */
+.eco-block-heading{margin:0;line-height:1.2;letter-spacing:-.01em}
+.eco-block-heading--small{font-size:18px}.eco-block-heading--medium{font-size:24px}.eco-block-heading--large{font-size:32px}
+.eco-block-text--small{font-size:13px}.eco-block-text--medium{font-size:15px}.eco-block-text--large{font-size:17px}
+.eco-block-divider{border:0;border-top:1px solid var(--line)}
+.eco-block-image{margin:0}.eco-block-image img{width:100%;height:auto;border-radius:4px;display:block}
+.eco-block-image figcaption{margin-top:6px;font-size:12.5px;color:var(--muted)}
+.eco-block-image--empty{display:grid;place-items:center;min-height:160px;border:1px dashed var(--line-strong);border-radius:4px;color:var(--muted);font-size:13px}
+.eco-block-btn-wrap{display:block}
+.eco-block-spacer{height:var(--spacer-h-mobile,16px)}
+@media(min-width:768px){.eco-block-spacer{height:var(--spacer-h,24px)}}
+.hero-wrap--center .hero__content{margin-inline:auto;text-align:center}
+.hero-wrap--center .hero__content p{margin-inline:auto}
+.hero-wrap--center .hero__ctas{justify-content:center}
+.hero{max-height:var(--hero-h,496px)}
+.promo--left{text-align:left}.promo--center{text-align:center}
+.trust__heading{margin:0 0 12px;font-size:18px}
+.auth-sub{margin:6px 0 0;color:var(--muted);font-size:14px}
+body[data-no-anim] .reveal{animation:none;opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.header,.quick-view-btn,.card__img--second{transition:none}}
+
+/* ===== Live-issue fix pass (2026-12-13): search overflow, dark surfaces,
+   PDP balance, card icons, list height, drawer rail, theme-toggle jump ===== */
+html{scrollbar-gutter:stable}
+html.eco-theme-switching *,html.eco-theme-switching *::before,html.eco-theme-switching *::after{transition:none!important;animation:none!important}
+/* Predictive search: never wider than viewport; desktop anchored to form's right edge */
+.predictive{box-sizing:border-box;max-width:calc(100vw - 32px);overflow-x:hidden}
+.header__search .predictive{left:auto;right:0;width:min(420px,calc(100vw - 32px))}
+.search-page__form .predictive{left:0;right:auto;width:min(520px,calc(100vw - 32px))}
+.header__search-mobile .predictive{left:16px;right:16px;width:auto;max-width:calc(100vw - 32px)}
+.predictive__item{min-width:0}.predictive__item strong{flex:none;white-space:nowrap}
+.predictive__item span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Dark surfaces: every raised/white surface follows tokens, no black-on-black */
+html[data-theme="dark"] body,html[data-theme="dark"] main{background:var(--bg);color:var(--fg)}
+html[data-theme="dark"] .header,html[data-theme="dark"] .bottom-nav,html[data-theme="dark"] .archive__toolbar,html[data-theme="dark"] .pdp__sticky{background:var(--header-bg);color:var(--fg)}
+html[data-theme="dark"] .drawer__panel,html[data-theme="dark"] .menu-drawer__panel,html[data-theme="dark"] .quick-view,html[data-theme="dark"] .predictive,html[data-theme="dark"] .archive__sidebar,html[data-theme="dark"] .filter-panel{background:var(--surface-raised);color:var(--fg)}
+html[data-theme="dark"] .footer,html[data-theme="dark"] .review,html[data-theme="dark"] .promo,html[data-theme="dark"] .bag-summary,html[data-theme="dark"] .footer__address-box{background:var(--surface);color:var(--fg)}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:var(--surface-raised);color:var(--fg);border-color:var(--line-strong)}
+html[data-theme="dark"] .social a,html[data-theme="dark"] .theme-switch button[aria-pressed="true"]{background:var(--surface-raised);color:var(--fg)}
+html[data-theme="dark"] .btn--outline,html[data-theme="dark"] .toolbar-btn,html[data-theme="dark"] .chip{background:transparent;color:var(--fg);border-color:var(--line-strong)}
+html[data-theme="dark"] .card__badge,html[data-theme="dark"] .bag-upsell__badge{background:var(--surface-raised);color:var(--danger)}
+html[data-theme="dark"] .hero{background:linear-gradient(135deg,#1c1c1f,#2e1a22);color:var(--fg)}
+html[data-theme="dark"] .hero__content p{color:var(--muted)}
+/* PDP summary balance: gallery/info near-equal, info not capped narrow */
+@media(min-width:1024px){.pdp{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;justify-content:stretch}.pdp__info{max-width:none;min-width:0}}
+@media(min-width:1280px){.pdp{gap:48px}}
+/* Card icons visible in both modes, no overlap: wishlist TR, quick-view above quick-add BR */
+.card .wishlist{opacity:1;transform:none;background:var(--surface-raised);color:var(--fg);border:1px solid var(--line);border-radius:4px;filter:none;z-index:3}
+.card .wishlist.is-active{color:var(--accent)}
+.quick-view-btn{right:6px;bottom:52px;background:var(--surface-raised);color:var(--fg);opacity:1;z-index:3}
+@media(hover:hover){.quick-view-btn{opacity:1;transform:none}.card .wishlist{opacity:1;transform:none}}
+.qa-pebble{color:var(--fg)}
+.quick-add .pebble{fill:var(--surface-raised);stroke:var(--line-strong)}
+.quick-add:hover .pebble,.quick-add.is-added .pebble{fill:var(--accent)}
+/* List view compact: smaller thumb, capped media, tighter body */
+[data-archive][data-view="list"] .card{grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center}
+[data-archive][data-view="list"] .card__media{aspect-ratio:3/4;max-height:128px}
+[data-archive][data-view="list"] .card__body{padding:0;min-width:0}
+[data-archive][data-view="list"] .card__desc{-webkit-line-clamp:1}
+@media(min-width:640px){[data-archive][data-view="list"] .card{grid-template-columns:128px minmax(0,1fr);gap:14px}[data-archive][data-view="list"] .card__media{max-height:170px}}
+/* Quick view: image fills, qty native spinners off, row wraps clean */
+.qv__media{min-height:0}.qv__media img{height:auto}
+.qv__qty input{-moz-appearance:textfield;appearance:textfield}
+.qv__qty input::-webkit-outer-spin-button,.qv__qty input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qv__row{flex-wrap:wrap}.qv__row .btn{min-height:44px}
+/* Drawer cross-sell rail: last card fully reachable, no cut/overlap */
+.bag-upsell__rail{scroll-padding-inline:14px;box-sizing:border-box}
+.bag-upsell__rail::after{content:"";flex:0 0 6px}
+.bag-upsell__card{flex:0 0 min(300px,calc(100% - 28px));max-width:calc(100% - 28px);box-sizing:border-box}
+.bag-upsell__add{min-height:40px}
+.drawer__order-now{gap:6px}
+
+/* ===== Same-check root fixes (2026-12-13): SR price, predictive name/thumb,
+   dark logo/nav, PDP info width, drawer cross-sell clip ===== */
+/* Predictive: thumb span must not inherit the title's flex:1 (specificity
+   .predictive__item span beat .predictive__thumb, squeezing the name out);
+   title gets its own class, 2-line clamp, price capped so neither overflows */
+.predictive__item .predictive__thumb{flex:0 0 32px;width:32px;aspect-ratio:3/4}
+.predictive__item .predictive__img{flex:0 0 32px;width:32px}
+.predictive__item .predictive__title{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:normal;line-height:1.3}
+.predictive__item strong{flex:none;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Dark logo/nav/title: text follows --fg explicitly; uploaded logo/icon
+   swap to the dark-mode variant when set (same image otherwise) */
+.logo,.logo__name,.header__nav a,.menu-drawer__nav a,.drawer-link,.drawer-cat__link{color:var(--fg)}
+.logo__img--dark{display:none}
+html[data-theme="dark"] .logo__img--light{display:none}
+html[data-theme="dark"] .logo__img--dark{display:block}
+html[data-theme="dark"] .chip.is-active{background:var(--brand);border-color:var(--brand);color:var(--brand-fg)}
+html[data-theme="dark"] .chip.is-active span{color:color-mix(in srgb,var(--brand-fg) 80%,transparent)}
+/* PDP info column: tablet/small-laptop info wider than gallery, never capped;
+   stacked gallery setting actually stacks on desktop */
+@media(min-width:768px) and (max-width:1023px){.pdp{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:24px}.pdp__info{max-width:none;min-width:0;width:100%}}
+@media(min-width:1024px){.pdp__info{width:100%}.pdp-page--gallery-stacked .pdp__gallery{flex-direction:column;overflow:visible}.pdp-page--gallery-stacked .pdp__slide{width:100%}.pdp-page--gallery-stacked .pdp__thumbs{display:none}}
+/* Drawer cross-sell: end spacer (6px + 8px gap = 14px inset, scroll-container
+   end padding is dropped by some browsers) + vertical room so card border /
+   Add hit-area are not clipped by the rail's overflow */
+.bag-upsell__rail{padding-block:4px 6px}
+.bag-upsell__rail::after{content:"";flex:0 0 6px}
+
+
+/* ===== Archive filter pass (2026-12-13) =====
+   Desktop drawer layout, full-width layout, column-setting specificity,
+   sticky sidebar under header, searchable long facet lists. */
+.archive__main .archive__grid{grid-template-columns:repeat(var(--cols-mobile,2),minmax(0,1fr))}
+@media(min-width:640px){.archive__main .archive__grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1024px){
+ .archive__main .archive__grid{grid-template-columns:repeat(var(--cols-desktop,4),minmax(0,1fr))}
+ .archive__layout--full{display:block;margin-top:12px}
+ .archive__layout--full .archive__filter-btn{display:inline-flex}
+ .archive__sidebar:not(.archive__sidebar--drawer){top:calc(var(--header-h,52px) + 12px);max-height:calc(100dvh - var(--header-h,52px) - 24px)}
+ html[data-header-hidden="true"] .archive__sidebar:not(.archive__sidebar--drawer){top:12px;max-height:calc(100dvh - 24px)}
+ .archive__sidebar--drawer{position:fixed;inset:0 auto 0 0;z-index:85;width:min(360px,88vw);height:100dvh;overflow-y:auto;background:var(--bg);color:var(--fg);padding:0 16px 16px;box-shadow:0 24px 48px -16px rgba(0,0,0,.4);transform:translateX(-105%);transition:transform .28s cubic-bezier(.32,.72,.24,1);display:block;visibility:hidden}
+ .archive__sidebar--drawer.is-open{transform:none;visibility:visible}
+ .archive__sidebar--drawer .filter-drawer__head{display:flex}
+ .archive__layout:has(>.archive__sidebar--drawer) .filter-scrim{display:block;position:fixed;inset:0;z-index:84;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+ .archive__layout:has(>.archive__sidebar--drawer) .filter-scrim.is-open{opacity:1;pointer-events:auto}
+ .archive__layout:has(>.archive__sidebar--drawer) .filter-scrim[hidden]{display:none}
+}
+[data-archive][data-view="list"] .archive__main .archive__grid{grid-template-columns:minmax(0,1fr)}
+body[data-archive-toolbar="off"] .archive__toolbar{position:static}
+.filter-values{max-height:248px;overflow-y:auto;scrollbar-width:thin}
+.filter-search{width:100%;height:40px;min-height:40px;margin-bottom:6px;padding:0 10px;border:1px solid var(--line-strong);border-radius:4px;background:var(--bg);color:var(--fg);font-size:14px}
+a.filter-check{text-decoration:none}
+.filter-check.is-active{font-weight:600}
+.filter-check.is-active .filter-check__box{background:var(--brand);border-color:var(--brand)}
+.filter-check.is-active .filter-check__box .icon{opacity:1}
+.archive__sidebar .filter-drawer__foot{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-block:12px}
+
+/* ===== Breadcrumb gap guard (Boss, regression pin — keep LAST) =====
+   Root cause of the recurring huge gap: breadcrumb templates root at
+   .container.section.*, and .section{margin-top:var(--section-spacing)}
+   above adds 32px over the breadcrumb; earlier fixes only reset
+   padding-top, never that margin. Pin margin+padding here, in the last
+   loaded stylesheet, with higher specificity than .section, so section
+   spacing can never push the breadcrumb down again. Rule: breadcrumb
+   left, text vertically middle, equal tiny gap above/below — mobile
+   ~5px visual (1px wrapper + 18px row + 1px), desktop 8px/28px/8px.
+   Covers every breadcrumb template (PDP, collection, search, wishlist,
+   categories, blog, article, page); home has no breadcrumb, untouched. */
+.section.pdp-page,.section.archive,.section.page-layout,.section.article-page{margin-top:0;padding-top:8px}
+.breadcrumb{justify-content:flex-start;align-items:center;min-height:28px;margin:0;padding:0;text-align:left}
+.breadcrumb a{display:inline-flex;align-items:center;min-height:28px;padding-block:0}
+.archive__head{align-items:center;margin-top:0;padding-top:0}
+.pdp,.page-grid,.article-head{margin-top:8px}
+@media(max-width:767px){
+.section.pdp-page,.section.archive,.section.page-layout,.section.article-page{padding-top:1px}
+.breadcrumb,.breadcrumb a{min-height:18px}
+.pdp,.page-grid,.article-head{margin-top:1px}
+}
+.article-head>*:first-child{margin-top:0}
+@media(max-width:767px){.archive__title h1{line-height:18px}}
+
+/* ===== Footer blank-scroll guard (Boss — keep LAST) =====
+   Root causes of the huge blank under the footer: PDP sticky clearance
+   added .footer{padding-bottom:132px mobile / 96px desktop} ON TOP of
+   the body bottom-nav padding (176px+ blank on mobile), even though the
+   sticky bar already hides itself before the footer; plus
+   content-visibility's 480px intrinsic placeholder could reserve
+   phantom height. Pin: below-footer space is ONLY the bottom nav
+   height (44px) + safe-area on mobile, zero on desktop, zero when the
+   bottom nav is switched off in settings. */
+.footer{content-visibility:visible;contain-intrinsic-size:none;padding-bottom:0}
+body:has(.pdp__sticky) .footer{padding-bottom:0}
+body{padding-bottom:0}
+@media(max-width:767px){body:has(.bottom-nav){padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))}}
+
+/* ===== Card icon pin (Boss — keep LAST, after breadcrumb/footer guards) =====
+   Root cause of "plus sometimes top, sometimes bottom": three layered
+   patches fought each other. (1) Desktop hover-reveal above hides the
+   quick-add (opacity:0) until hover, while a later patch forced the
+   wishlist/quick-view boxes visible — so on desktop only the top-corner
+   boxes showed, on touch the plus showed bottom-right. (2) The eye was
+   first placed on the plus's own spot (right:6px;bottom:6px), then
+   pushed to bottom:52px as a 40px square box stacked over the pebble,
+   misaligned with the plus (right:2/4px), and in list view its hit area
+   overlapped the wishlist's. (3) The pebble's cream fill was overridden
+   to --surface-raised (white / dark grey), losing the Next cream.
+   Pin (Next ProductCard geometry, one fixed spot in grid/rail/list/
+   search/wishlist cards — all render the same .card markup):
+   plus bottom-right, 40px hit / 30x29 cream lean pebble, Lucide plus
+   10px/1.8 (check 10px/2); wishlist top-right and eye directly under
+   it, each 40px hit with a small 28px cream pebble chip (same lean),
+   Lucide heart/eye 16px/1.6. Always visible, no hover-hide, no big
+   square boxes. Scoped .card .card__media>… so header/PDP wishlist
+   and drawer buttons are untouched. */
+.card .card__media{position:relative}
+.card .card__media>.quick-add,.card .card__media>.wishlist,.card .card__media>.quick-view-btn{position:absolute;left:auto;z-index:3;width:40px;height:40px;min-width:40px;min-height:40px;margin:0;padding:0;border:0;background:transparent;box-shadow:none;display:grid;place-items:center;cursor:pointer;opacity:1;transform:none;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,opacity .2s ease}
+.card .card__media>.quick-add{top:auto;right:2px;bottom:2px;color:#262626}
+.card .card__media>.wishlist{top:2px;right:2px;bottom:auto;color:#262626;filter:none}
+.card .card__media>.quick-view-btn{top:44px;right:2px;bottom:auto;color:#262626;border-radius:999px}
+@media(min-width:640px){
+.card .card__media>.quick-add{right:4px;bottom:4px}
+.card .card__media>.wishlist{top:4px;right:4px}
+.card .card__media>.quick-view-btn{top:46px;right:4px}
+}
+/* Quick-add pebble: cream in both modes (Next fill-[#fff7ea]) */
+.card .card__media>.quick-add .qa-pebble{position:relative;width:30px;height:29px;display:grid;place-items:center;color:#262626}
+.card .card__media>.quick-add .qa-pebble>svg{position:absolute;inset:0;width:30px;height:29px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.16))}
+.card .card__media>.quick-add .pebble{fill:#fff7ea;stroke:rgba(0,0,0,.10);transition:fill .18s ease}
+html[data-theme="dark"] .card .card__media>.quick-add .pebble{stroke:rgba(255,255,255,.15)}
+.card .card__media>.quick-add .qa-plus,.card .card__media>.quick-add .qa-check{position:relative;display:grid;place-items:center}
+.card .card__media>.quick-add .qa-check{display:none}
+.card .card__media>.quick-add.is-added .qa-plus{display:none}
+.card .card__media>.quick-add.is-added .qa-check{display:grid}
+.card .card__media>.quick-add .qa-plus svg{width:10px;height:10px;stroke-width:1.8;filter:none}
+.card .card__media>.quick-add .qa-check svg{width:10px;height:10px;stroke-width:2;filter:none}
+.card .card__media>.quick-add:hover .qa-pebble,.card .card__media>.quick-add.is-added .qa-pebble{color:#fff}
+.card .card__media>.quick-add:hover .pebble,.card .card__media>.quick-add.is-added .pebble{fill:var(--accent)}
+/* Wishlist + eye: small discreet cream pebble chip, never a square box */
+.card .card__media>.wishlist::before,.card .card__media>.quick-view-btn::before{content:"";position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;box-sizing:border-box;background:#fff7ea;border:1px solid rgba(0,0,0,.10);border-radius:9px;transform:rotate(-5deg) skewX(-11deg);box-shadow:0 1px 3px rgba(0,0,0,.16);transition:background .18s ease}
+html[data-theme="dark"] .card .card__media>.wishlist::before,html[data-theme="dark"] .card .card__media>.quick-view-btn::before{border-color:rgba(255,255,255,.15)}
+.card .card__media>.wishlist svg,.card .card__media>.quick-view-btn svg{position:relative;width:16px;height:16px;stroke-width:1.6;filter:none}
+.card .card__media>.wishlist.is-active{color:var(--accent)}
+.card .card__media>.wishlist.is-active svg{fill:var(--accent)}
+@media(hover:hover){
+.card .card__media>.quick-add:hover{transform:scale(1.08) rotate(-3deg)}
+.card .card__media>.wishlist:hover,.card .card__media>.quick-view-btn:hover{transform:scale(1.08)}
+}
+.card .card__media>.quick-add:active,.card .card__media>.wishlist:active,.card .card__media>.quick-view-btn:active{transform:scale(.95)!important}
+.card .card__media>.quick-add:focus-visible,.card .card__media>.wishlist:focus-visible,.card .card__media>.quick-view-btn:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:999px}
+@media(prefers-reduced-motion:reduce){.card .card__media>.quick-add,.card .card__media>.wishlist,.card .card__media>.quick-view-btn{transition:none}}
+
+/* ===== Footer + quick-view Next polish (Boss, keep LAST) ===== */
+.footer{margin-top:24px}
+.footer__grid{grid-template-columns:1fr 1fr;gap:12px 20px;padding:16px 0 12px;font-size:13px}
+.footer__grid>*:first-child{grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:16px;min-width:0}
+.footer__tagline{margin:4px 0 0;max-width:38ch;line-height:1.45}
+.footer .social{margin-top:8px;gap:6px}
+.footer .social a{width:40px;height:40px;border-radius:4px}
+.footer__address-box{margin-top:8px;padding:10px 12px;width:100%;max-width:none}
+.footer__contact{min-height:36px;margin:0}
+.footer h3{height:20px;display:flex;align-items:center;margin:0}
+.footer li a{min-height:40px;line-height:1.35}
+.footer__grid>*:last-child{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
+.footer__grid>*:last-child ul{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.footer__bottom{padding:10px 0;font-size:12px;gap:4px;text-align:center}
+@media(min-width:1024px){
+.footer{margin-top:40px}
+.footer__grid{grid-template-columns:1.5fr .8fr .9fr 1.1fr;gap:0 32px;padding:28px 0;font-size:14px}
+.footer__grid>*:first-child{grid-column:auto;border-bottom:0;padding-bottom:0}
+.footer__grid>*:last-child{grid-column:auto;border-top:0;padding-top:0}
+.footer__grid>*:last-child ul{display:block}
+.footer li a{min-height:36px}
+.footer__bottom{grid-template-columns:1fr auto 1fr;text-align:left}
+}
+/* Quick view compact bottom sheet */
+.quick-view{width:min(560px,100vw);max-height:92dvh;border-radius:6px 6px 0 0;margin:auto auto 0}
+.qv__grid,.quick-view__grid{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;padding:14px 16px 10px;align-items:start}
+.qv__media{aspect-ratio:3/4;max-height:150px;border-radius:4px;overflow:hidden;background:var(--surface)}
+.qv__media img{width:100%;height:100%;object-fit:cover}
+.qv__title,.quick-view h3{font-size:15px;line-height:1.3;margin:0 32px 2px 0}
+.qv__price{font-size:15px;font-weight:700;margin:0 0 4px}
+.qv__pill{min-height:36px;padding:4px 12px;font-size:13px;border-radius:4px}
+.qv__row{display:flex;gap:6px;align-items:stretch;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.qv__qty{display:flex;align-items:stretch;width:96px;height:40px;flex:none}
+.qv__row .btn{min-height:40px;flex:1 1 0;padding-inline:8px;font-size:13.5px;white-space:nowrap}
+@media(min-width:640px){
+.quick-view{border-radius:6px;margin:auto}
+.qv__grid,.quick-view__grid{grid-template-columns:180px minmax(0,1fr);gap:18px}
+.qv__media{max-height:240px}
+.qv__row .btn{min-height:44px}
+.qv__qty{height:44px}
+}
+.qv{grid-template-columns:104px minmax(0,1fr);gap:10px 14px}
+.qv h2{font-size:15px;margin:0 36px 2px 0}
+.qv__actions{padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.qv__row{padding:0;border-top:0}
+.qv__full{min-height:32px;font-size:13px}
+@media(min-width:640px){.qv{grid-template-columns:180px minmax(0,1fr);gap:12px 18px}.qv__media img,.qv__noimg{max-height:240px}}
+
+/* ===== Footer mobile center (Boss — keep LAST) =====
+   Below desktop (<1024px, same breakpoint as the existing footer grid):
+   brand column centered (logo+name, tagline, social, address box,
+   contacts); remaining link columns run two per row; Policies is its
+   own full-width row with a tidy two-column link list. Tracks are
+   minmax(0,1fr) + min-width:0 + overflow-wrap so long titles/emails
+   can never push a column past the 16px gutter and clip a side.
+   Class-pinned (.footer__brand/.footer__col/.footer__policies), not
+   :first/:last-child, so hiding Policies or using menu blocks cannot
+   restyle the wrong column. Desktop >=1024px rules above untouched.
+   Policies heading centered on mobile; its links run row-wise in two
+   columns (1 left, 2 right, 3 left, 4 right) and an odd count gets a
+   small muted "The end" in the empty cell (hidden on desktop). Bottom bar is
+   three centered lines on mobile (copyright / pay / Built with). */
+.footer__policy-empty{display:none}
+@media(max-width:1023px){
+.footer .container{padding-inline:16px}
+.footer__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px}
+.footer__grid>*{min-width:0}
+.footer__brand{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;text-align:center}
+.footer__brand .logo{justify-content:center;max-width:100%}
+.footer__brand .logo__name{max-width:100%}
+.footer__brand .footer__tagline{margin-inline:auto;text-align:center}
+.footer__brand .social{justify-content:center}
+.footer__brand .footer__address-box{width:100%;max-width:none;margin-inline:0;text-align:left}
+.footer__brand .footer__contact{justify-content:center;width:100%}
+.footer__col{grid-column:auto;border-top:0;padding-top:0}
+.footer__col ul{display:block}
+.footer__policies{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
+.footer__policies h3{justify-content:center;text-align:center}
+.footer__policies ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:0 16px}
+.footer__policies li{min-width:0}
+.footer__policies .footer__policy-empty{display:flex;align-items:center;min-height:40px;font-size:12px;color:var(--muted)}
+.footer h3,.footer li a{overflow-wrap:anywhere}
+.footer__bottom{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+.footer__bottom>*{max-width:100%;text-align:center}
+.footer__bottom .footer__pay{justify-content:center}
+}
+@media(min-width:768px) and (max-width:1023px){
+.footer .container{padding-inline:24px}
+}
+/* Blank bottom pin (re-asserted last): below-footer space is only the
+   bottom-nav height + safe-area on mobile; footer itself adds none. */
+.footer,body:has(.pdp__sticky) .footer{padding-bottom:0}
+@media(max-width:767px){body:has(.bottom-nav){padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))}}
+
+/* ===== Drawer foot bottom pin (Boss live recheck 1438x859 — keep LAST) =====
+   Geometry: .drawer fixed inset:0 + height:100dvh, panel stretched
+   top:0/bottom:0 (no height/max-height fight), head/ship flex:none,
+   body flex:1 min-height:0 scrolls, foot flex:none. So foot bottom ==
+   viewport bottom exactly; the discount/View-bag row can then only be
+   cut by an external bottom overlay (Shopify preview bar in preview)
+   sitting over the fixed drawer — body scroll-lock + panel
+   overflow:hidden mean no scroll can reveal it. theme.js measures any
+   such fixed bottom overlay (and visualViewport shortfall) into
+   --eco-drawer-bottom-inset; foot reserves it as padding, lifting the
+   last row above the overlay. No overlay = inset 0, design unchanged.
+   Foot also caps at 65dvh with its own scroll so on very short
+   viewports every foot row stays reachable. */
+.drawer{position:fixed;inset:0;height:100dvh}
+.drawer .drawer__panel{top:0;bottom:0;height:auto;max-height:none}
+.drawer .drawer__body{flex:1 1 auto;min-height:0;overflow-y:auto}
+.drawer .drawer__foot{flex:0 0 auto;max-height:65dvh;overflow-y:auto;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+
+/* Foot compact merge (2026-12-14): discount/View-bag/WhatsApp share one
+   32px row; delivery line 24px; foot top pad 6px. Total foot ~148px
+   desktop, so with the overlay inset reserved every row is visible. */
+.drawer .drawer__foot{padding-top:6px}
+.drawer .bag-delivery summary{min-height:24px}
+.drawer .drawer__ctas{margin-top:4px}
+.drawer .drawer__links{flex-wrap:nowrap;gap:0 12px}
+.drawer .drawer__links a,.drawer .bag-discount-details summary{min-height:32px;white-space:nowrap}
+
+/* Drawer structural foot (2026-12-14, keep LAST): discount/View-bag row sits
+   ABOVE the CTAs in markup; footer last row is only Order/Checkout.
+   No overlay-inset reserve. Panel exactly 100dvh, body scrolls. */
+.drawer{position:fixed;inset:0;height:100dvh}
+.drawer .drawer__panel{top:0;bottom:auto;height:100dvh;max-height:100dvh;overflow:hidden}
+.drawer .drawer__body{flex:1 1 auto;min-height:0;overflow-y:auto}
+.drawer .drawer__foot{flex:0 0 auto;max-height:none;overflow:visible;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+
+/* ===== Homepage unify (2026-12-14, Boss screenshot vs Next/WP) =====
+   Playfair Display serif headings + Inter body/buttons (Boss correction:
+   serif heading is the reference, font does not change); hero full-bleed 440 mobile, 32/700 headline,
+   15 subtitle, 44px/r6 buttons (rose Shop now, transparent outline
+   Browse), dots+pause bottom-right; trust 1=pill, 2-3=compact grid;
+   heading 20/700 left + View all right (no pink bar, no arrow box);
+   category 4:5 r6, name+count bottom-left, no arrow circle, gap 10,
+   gutter 16. Dark tokens stay #0a0a0b / #fafafa. */
+body,h3,h4,h5,h6,button,input,select,textarea,.btn{font-family:var(--font-body,Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif)}
+h1,h2,.hero__title,.section__head h2{font-family:var(--font-heading,"Playfair Display",Georgia,serif)}
+html[data-theme="dark"]{--bg:#0a0a0b;--fg:#fafafa}
+.hero{min-height:440px;border-radius:0;align-items:flex-end;box-shadow:none}
+@media(min-width:640px){.hero{min-height:460px;border-radius:6px}}
+@media(min-width:768px){.hero{align-items:center}}
+@media(min-width:1024px){.hero{min-height:min(54svh,496px)}}
+.hero__content{padding:32px 20px 60px;max-width:672px}
+@media(min-width:640px){.hero__content{padding:32px 32px 60px}}
+@media(min-width:768px){.hero__content{padding:40px 48px 64px}}
+.hero h1,.hero__title{font-size:32px;line-height:1.12;font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balance}
+@media(min-width:768px){.hero h1,.hero__title{font-size:clamp(36px,5vw,48px)}}
+.hero__content p{margin:10px 0 0;max-width:448px;font-size:15px;line-height:1.55;color:rgba(255,255,255,.92)}
+html[data-theme="dark"] .hero__content p{color:rgba(255,255,255,.92)}
+.hero__ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.hero__ctas .btn{height:44px;min-height:44px;padding:0 20px;border-radius:6px;font-size:14px;font-weight:600;box-shadow:none}
+.hero__ctas .btn::after{display:none}
+.hero__ctas .btn--accent{background:#e11d48;border:1px solid #e11d48;color:#fff}
+.hero__ctas .btn--accent:hover{background:#be123c;border-color:#be123c;color:#fff}
+.hero__ctas .btn--outline-light{background:transparent;border:1px solid #fff;color:#fff}
+.hero__ctas .btn--outline-light:hover{background:rgba(255,255,255,.12);color:#fff}
+.hero-controls{right:16px;bottom:14px}
+.trust{margin-top:16px;padding:0}
+@media(min-width:768px){.trust{margin-top:24px}}
+.trust--1{display:flex;justify-content:center}
+.trust--1 .trust__pill{width:fit-content;max-width:100%;margin-inline:auto;justify-content:center;padding:10px 20px;border-radius:999px;box-shadow:none}
+.trust__grid{display:grid;gap:0;width:100%;border-block:1px solid var(--line)}
+.trust--2 .trust__grid{grid-template-columns:repeat(2,1fr)}
+.trust--3 .trust__grid{grid-template-columns:repeat(3,1fr)}
+.trust__grid .trust__pill{display:flex;align-items:flex-start;gap:8px;min-width:0;padding:10px 8px;border:0;border-radius:0;background:none;box-shadow:none;font-size:13px;line-height:1.35;text-align:left}
+.trust__grid .trust__pill+.trust__pill{border-left:1px solid var(--line)}
+.trust__grid .trust__icon{flex:none;width:16px;height:16px;margin-top:1px;color:var(--muted)}
+.trust__grid .trust__pill strong{font-weight:600;overflow-wrap:anywhere}
+@media(min-width:640px){.trust__grid .trust__pill{padding:12px 16px;font-size:14px;justify-content:center;align-items:center}}
+.section__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0}
+.section__head h2{padding-left:0;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+.section__head h2::before{content:none;display:none}
+.view-all{margin-left:auto;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.view-all::after{display:none}
+.cat-rail{gap:10px;margin:12px -16px 0;padding:0 16px 4px;scroll-padding-inline:16px}
+@media(min-width:640px){.cat-rail{gap:10px;margin:16px -24px 0;padding-inline:24px;scroll-padding-inline:24px}}
+@media(min-width:1024px){.cat-rail{margin-inline:0;padding-inline:0}}
+.cat-grid{gap:10px}
+.cat-card{min-width:31%;aspect-ratio:4/5;border-radius:6px;padding:0;box-shadow:none}
+@media(min-width:640px){.cat-card{min-width:23.5%;aspect-ratio:4/5;border-radius:6px}}
+@media(min-width:1024px){.cat-card{min-width:15.8%}}
+.cat-grid .cat-card{min-width:0}
+.cat-card__arrow{display:none}
+.cat-card__text{display:block;padding:12px}
+.cat-card__text strong{display:block;font-size:14px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+@media(min-width:640px){.cat-card__text strong{font-size:16px}}
+.cat-card__text span{display:block;font-size:12px;color:rgba(255,255,255,.85);font-variant-numeric:tabular-nums}

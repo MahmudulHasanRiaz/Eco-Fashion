@@ -1,0 +1,16 @@
+{
+  "general": {
+    "search": "Search products",
+    "cart": "Bag",
+    "account": "Account",
+    "add_to_bag": "Add to bag",
+    "sold_out": "Sold out",
+    "view_all": "View all",
+    "checkout": "Checkout",
+    "subtotal": "Subtotal",
+    "track_order": "Track order"
+  },
+  "products": {
+    "quick_add": "Quick add"
+  }
+}

@@ -1,0 +1,602 @@
+/* Eco Fashion checkout enhancement (v1.13.1) — Next parity, Woo rails.
+   Classic is the primary rendering (template_include intercept in
+   inc/checkout.php, Customizer opt-out to the saved page/block).
+   Classic: section headings, searchable district/thana, BD phone,
+   delivery (i) from shipping-zone config, payment/shipping cards in
+   Next order, compact top summary, sticky CTA only while the main
+   Place order is out of view. Block: searchable thana datalist, BD
+   phone check, delivery (i), same sticky CTA. No order/cart/payment
+   behaviour is replaced — Woo hooks, nonces and gateways stay. */
+(function () {
+  'use strict';
+  var cfg = window.ecoCheckout || {};
+  var thanas = cfg.thanas || {};
+  var labels = cfg.labels || {};
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* BD phone — identical acceptance to Next/EcoMate (see inc/checkout.php). */
+  var BANGLA = '০১২৩৪৫৬৭৮৯';
+  function parseBdPhone(input) {
+    var cleaned = String(input || '').replace(/[০-৯]/g, function (d) {
+      return String(BANGLA.indexOf(d));
+    }).replace(/[^\d+]/g, '');
+    var m = cleaned.match(/^\+880(1[3-9]\d{8})$/) || cleaned.match(/^880(1[3-9]\d{8})$/) ||
+      cleaned.match(/^0(1[3-9]\d{8})$/) || cleaned.match(/^(1[3-9]\d{8})$/);
+    return m ? '+880' + m[1] : null;
+  }
+
+  function deliveryInfoHtml() {
+    var lines = cfg.deliveryInfo || [];
+    if (!lines.length) return '';
+    return '<details class="eco-co-info"><summary aria-label="Delivery information">' +
+      '<svg class="eco-ic" viewBox="0 0 24 24" width="16" height="16" style="width:16px;height:16px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></summary>' +
+      '<div class="eco-co-info__pop"><ul>' +
+      lines.map(function (line) { return '<li>' + esc(line) + '</li>'; }).join('') +
+      '</ul></div></details>';
+  }
+
+  /* ---- Sticky CTA: only while the main button is out of view ---- */
+  var sticky = null, stickyBtn = null, stickyTotal = null;
+  var mainInView = true, fieldFocused = false, keyboardOpen = false, observedBtn = null, observer = null;
+  function paintSticky() {
+    if (!sticky) return;
+    var show = !mainInView && !keyboardOpen && window.innerWidth < 1024 && !!observedBtn;
+    sticky.classList.toggle('is-on', show);
+    sticky.setAttribute('aria-hidden', show ? 'false' : 'true');
+    if (stickyBtn) stickyBtn.tabIndex = show ? 0 : -1;
+  }
+  function ensureSticky() {
+    if (sticky) return sticky;
+    sticky = document.createElement('div');
+    sticky.className = 'eco-checkout-sticky';
+    sticky.setAttribute('aria-hidden', 'true');
+    sticky.innerHTML = '<span class="eco-checkout-sticky__total">Total<strong data-eco-sticky-total></strong></span>' +
+      '<button type="button" class="eco-btn eco-btn--black" tabindex="-1">' + esc(cfg.placeOrder || 'Place order') + '</button>';
+    document.body.appendChild(sticky);
+    stickyBtn = sticky.querySelector('button');
+    stickyTotal = sticky.querySelector('[data-eco-sticky-total]');
+    stickyBtn.addEventListener('click', function () { if (observedBtn) observedBtn.click(); });
+    document.addEventListener('focusin', function (e) {
+      fieldFocused = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || '');
+      paintSticky();
+    });
+    document.addEventListener('focusout', function () {
+      setTimeout(function () {
+        var a = document.activeElement;
+        fieldFocused = !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName || '');
+        paintSticky();
+      }, 0);
+    });
+    if (window.visualViewport) {
+      var baseH = window.visualViewport.height;
+      window.visualViewport.addEventListener('resize', function () {
+        keyboardOpen = window.visualViewport.height < baseH - 120;
+        if (!keyboardOpen) baseH = Math.max(baseH, window.visualViewport.height);
+        paintSticky();
+      });
+    }
+    window.addEventListener('resize', paintSticky);
+    return sticky;
+  }
+  function observeMain(btn) {
+    if (!btn || btn === observedBtn) { paintSticky(); return; }
+    ensureSticky();
+    observedBtn = btn;
+    if (observer) observer.disconnect();
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(function (entries) {
+        mainInView = entries[0].isIntersecting;
+        paintSticky();
+      }, { threshold: 0.5, rootMargin: '0px' });
+      observer.observe(btn);
+    } else {
+      mainInView = false;
+    }
+    paintSticky();
+  }
+  function setStickyTotal(text) {
+    ensureSticky();
+    if (stickyTotal && text) stickyTotal.textContent = text;
+  }
+
+  /* ================= Classic checkout ================= */
+  var form = document.querySelector('form.checkout.woocommerce-checkout');
+  if (form) {
+    var jq = window.jQuery || null;
+
+    function rowOf(id) { return document.getElementById(id + '_field'); }
+
+    function heading(text, extraHtml) {
+      var h = document.createElement('div');
+      h.className = 'eco-co-heading';
+      h.innerHTML = '<h3>' + esc(text) + '</h3>' + (extraHtml || '');
+      return h;
+    }
+
+    function addHeadings() {
+      var wrap = form.querySelector('.woocommerce-billing-fields__field-wrapper');
+      if (!wrap || wrap.dataset.ecoHeaded) return;
+      wrap.dataset.ecoHeaded = '1';
+      var contactIds = ['billing_phone', 'billing_first_name'];
+      var deliveryIds = ['billing_state', 'billing_thana', 'billing_address_1'];
+      function firstRow(ids) {
+        var rows = ids.map(rowOf).filter(Boolean);
+        rows.sort(function (a, b) {
+          return Array.prototype.indexOf.call(wrap.children, a) -
+            Array.prototype.indexOf.call(wrap.children, b);
+        });
+        return rows[0] || null;
+      }
+      /* No Contact heading: mobile/name sit directly under the
+         summary (an empty Contact section read as a gap live). */
+      var deliveryRow = firstRow(deliveryIds);
+      if (deliveryRow) wrap.insertBefore(heading(labels.delivery || 'Delivery', deliveryInfoHtml()), deliveryRow);
+      /* Shipping-method cards land right after the address fields. */
+      var slot = document.createElement('div');
+      slot.className = 'eco-co-shipping-slot';
+      slot.setAttribute('data-eco-co-shipping-slot', '');
+      var addressRow = rowOf('billing_address_1');
+      var emailRow = rowOf('billing_email');
+      if (addressRow && addressRow.parentNode === wrap) {
+        wrap.insertBefore(slot, addressRow.nextSibling);
+      } else if (emailRow) {
+        wrap.insertBefore(slot, emailRow);
+      } else {
+        wrap.appendChild(slot);
+      }
+      var shipTitle = form.querySelector('#ship-to-different-address');
+      if (shipTitle) shipTitle.classList.add('eco-co-ship-toggle');
+    }
+
+    function enhanceSelect(sel) {
+      if (!jq || !jq.fn || !jq.fn.selectWoo || !sel) return;
+      var $sel = jq(sel);
+      /* Already enhanced (by Woo or by us): never destroy/recreate —
+         that is what left duplicate, overlapping select2 containers.
+         Select2 re-reads the <option> list on open, so a value/option
+         refresh is all a repopulated select needs. */
+      if ($sel.hasClass('select2-hidden-accessible')) {
+        $sel.trigger('change.select2');
+        return;
+      }
+      $sel.selectWoo({
+        width: '100%',
+        minimumResultsForSearch: 0, /* always searchable: 64 districts, thana list */
+        dropdownParent: jq(document.body) /* no clipping/overlap inside the field grid */
+      });
+    }
+
+    /* District value -> thana list, tolerant of case/whitespace and
+       of a value that is a label rather than the canonical name. */
+    function thanasFor(value) {
+      if (!value) return [];
+      if (thanas[value]) return thanas[value].slice();
+      var wanted = String(value).trim().toLowerCase();
+      var key = Object.keys(thanas).filter(function (k) {
+        return k.toLowerCase() === wanted;
+      })[0];
+      return key ? thanas[key].slice() : [];
+    }
+
+    function populateThana(group) {
+      var district = document.getElementById(group + '_state');
+      var thana = document.getElementById(group + '_thana');
+      if (!district || !thana) return;
+      var current = thana.value;
+      var options = thanasFor(district.value);
+      if (current && options.indexOf(current) === -1) current = '';
+      thana.innerHTML = '<option value="">' +
+        esc(district.value ? 'Select thana' : 'Select district first') + '</option>' +
+        options.map(function (name) {
+          return '<option value="' + esc(name) + '"' + (name === current ? ' selected' : '') + '>' + esc(name) + '</option>';
+        }).join('');
+      if (current) thana.value = current;
+      /* Enabled the moment a district with thanas is chosen. Only a
+         truly empty district keeps thana disabled; a district whose
+         list failed to localise must not strand the shopper either. */
+      thana.disabled = !district.value;
+      if (thana.disabled) thana.setAttribute('disabled', 'disabled');
+      else thana.removeAttribute('disabled');
+      thana.dataset.ecoDistrict = district.value || '';
+      enhanceSelect(thana);
+      /* Keep the select2 shell's disabled look in step with the
+         native select (change.select2 alone does not sync it). */
+      var shell = thana.nextElementSibling;
+      if (shell && shell.classList.contains('select2-container')) {
+        shell.classList.toggle('select2-container--disabled', thana.disabled);
+        shell.setAttribute('aria-disabled', thana.disabled ? 'true' : 'false');
+      }
+      syncCity(group);
+    }
+
+    function onGeoChange(id) {
+      if (id === 'billing_state' || id === 'shipping_state') {
+        var group = id.replace('_state', '');
+        var district = document.getElementById(id);
+        var t = document.getElementById(group + '_thana');
+        /* Dedupe: native + jQuery + select2 can all report the same
+           pick; only a real district change clears the thana. */
+        if (t && district && t.dataset.ecoDistrict === district.value &&
+            t.options.length > 1) return;
+        if (t) t.value = '';
+        populateThana(group);
+        triggerUpdate();
+      } else if (id === 'billing_thana' || id === 'shipping_thana') {
+        syncCity(id.replace('_thana', ''));
+        triggerUpdate();
+      }
+    }
+
+    function syncCity(group) {
+      var thana = document.getElementById(group + '_thana');
+      var city = document.getElementById(group + '_city');
+      if (thana && city && thana.value) city.value = thana.value;
+    }
+
+    function initDistrictThana() {
+      /* Delegated change handling, bound once on the form: Woo's
+         country_to_state script REPLACES the state <select> node on
+         country change, which orphaned per-element listeners and
+         left thana stale/unsearchable. Delegation survives the swap;
+         refresh() re-enhances the new node if Woo has not. */
+      if (!form.dataset.ecoGeoDelegated) {
+        form.dataset.ecoGeoDelegated = '1';
+        form.addEventListener('change', function (e) {
+          onGeoChange(e.target && e.target.id);
+        });
+        /* ROOT (live v1.16.2: Dhaka picked, thana stayed disabled):
+           district is a selectWoo/select2 control — picking a value
+           fires a jQuery 'change' (and select2:select) on the hidden
+           native select, which a native addEventListener('change')
+           does not reliably receive. Bind the jQuery path too;
+           onGeoChange dedupes double reports. */
+        if (jq) {
+          jq(form).on('change.ecoGeo select2:select.ecoGeo',
+            '#billing_state,#shipping_state,#billing_thana,#shipping_thana',
+            function () { onGeoChange(this.id); });
+        }
+      }
+      ['billing', 'shipping'].forEach(function (group) {
+        var district = document.getElementById(group + '_state');
+        var thana = document.getElementById(group + '_thana');
+        if (district && !district.dataset.ecoBound) {
+          district.dataset.ecoBound = '1';
+          /* Woo already selectWoo-enhances state; enhancing again
+             caused duplicate/overlapping dropdown UI. Only enhance
+             if Woo has not (enhanceSelect itself also guards). */
+          if (!district.classList.contains('select2-hidden-accessible')) enhanceSelect(district);
+        }
+        if (thana && !thana.dataset.ecoBound) {
+          thana.dataset.ecoBound = '1';
+          populateThana(group);
+        } else if (thana && district &&
+            thana.dataset.ecoDistrict !== (district.value || '')) {
+          /* Self-heal on every refresh (updated_checkout / DOM swap):
+             district changed without our handler seeing it — thana
+             must still enable + repopulate, never stay disabled. */
+          populateThana(group);
+        }
+      });
+    }
+
+    function triggerUpdate() {
+      if (jq) jq(document.body).trigger('update_checkout');
+    }
+
+    function hideSingleCountry() {
+      form.querySelectorAll('.eco-co-country').forEach(function (row) {
+        var sel = row.querySelector('select');
+        if (cfg.fixedCountry && sel) sel.value = cfg.fixedCountry;
+        if (cfg.countryHidden || !sel || sel.options.length <= 1) row.classList.add('eco-co-country--hidden');
+      });
+    }
+
+    function phoneCheck(input) {
+      var row = input.closest('.form-row') || input.parentNode;
+      var err = row.querySelector('.eco-co-error');
+      var canonical = parseBdPhone(input.value);
+      if (input.value.trim() && !canonical) {
+        if (!err) {
+          err = document.createElement('span');
+          err.className = 'eco-co-error';
+          err.setAttribute('role', 'alert');
+          err.id = input.id + '-error';
+          row.appendChild(err);
+        }
+        err.textContent = cfg.phoneHint || 'Enter a valid mobile number, e.g. 01712345678.';
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', err.id);
+        return false;
+      }
+      if (err) err.remove();
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+      if (canonical) input.value = canonical;
+      return true;
+    }
+
+    function initPhone() {
+      form.querySelectorAll('[data-eco-bd-phone]').forEach(function (input) {
+        if (/^(null|undefined)$/i.test((input.value||'').trim())) input.value='';
+        if (!input.placeholder || /^(null|undefined)$/i.test(input.placeholder)) input.placeholder='01XXXXXXXXX';
+        input.setAttribute('inputmode','tel'); input.setAttribute('autocomplete','tel');
+        var req = !cfg.fieldModes || cfg.fieldModes.phone === 'required';
+        input.required = req;
+        if (req) input.setAttribute('aria-required', 'true'); else input.removeAttribute('aria-required');
+        var row = input.closest('.form-row');
+        var label = row ? row.querySelector('label') : null;
+        if (label) {
+          label.querySelectorAll('.optional').forEach(function (n) { n.remove(); });
+          if (req && !label.querySelector('.required')) {
+            var star = document.createElement('abbr');
+            star.className = 'required';
+            star.title = 'required';
+            star.setAttribute('aria-hidden', 'true');
+            star.textContent = ' *';
+            label.appendChild(star);
+          }
+        }
+        if (input.dataset.ecoBound) return;
+        input.dataset.ecoBound = '1';
+        input.addEventListener('blur', function () { phoneCheck(input); });
+      });
+    }
+
+    function paintCards() {
+      form.querySelectorAll('#payment li.wc_payment_method, ul#shipping_method li').forEach(function (li) {
+        var input = li.querySelector('input[type="radio"]');
+        li.classList.toggle('is-on', !!(input && input.checked));
+      });
+    }
+
+    function totalText() {
+      var el = form.querySelector('.order-total .amount, .order-total td');
+      return el ? el.textContent.trim() : '';
+    }
+
+    function moveNodes() {
+      var payment = form.querySelector('#payment');
+      var slot = form.querySelector('[data-eco-co-payment-slot]');
+      if (payment && slot && payment.parentNode !== slot) {
+        if (!slot.querySelector('.eco-co-heading')) {
+          slot.appendChild(heading(labels.payment || 'Payment'));
+        }
+        slot.appendChild(payment);
+      }
+      var shippingList = form.querySelector('#order_review ul#shipping_method');
+      var shipSlot = form.querySelector('[data-eco-co-shipping-slot]');
+      if (shippingList && shipSlot) {
+        shipSlot.appendChild(shippingList);
+        var row = form.querySelector('#order_review tr.shipping td');
+        if (row && !row.querySelector('.eco-co-shipping-chosen')) {
+          var chosen = document.createElement('span');
+          chosen.className = 'eco-co-shipping-chosen';
+          row.appendChild(chosen);
+        }
+      }
+      var shipHead = form.querySelector('#order_review tr.shipping th');
+      if (shipHead && labels.delivery) shipHead.textContent = labels.delivery;
+      var chosenEl = form.querySelector('.eco-co-shipping-chosen');
+      if (chosenEl) {
+        var checked = form.querySelector('ul#shipping_method input:checked') ||
+          form.querySelector('ul#shipping_method input');
+        var label = checked ? form.querySelector('label[for="' + checked.id + '"]') : null;
+        chosenEl.textContent = label ? label.textContent.replace(/\s+/g, ' ').trim() : '';
+      }
+      /* Coupon into the summary rail (Next), login stays compact on top. */
+      var coupon = document.querySelector('form.woocommerce-form-coupon');
+      var review = form.querySelector('#order_review');
+      var topBody = form.querySelector('[data-eco-co-top-body]');
+      /* Mobile: coupon lives in the compact top summary (the bottom
+         summary repeat is hidden). Desktop: summary rail. */
+      var couponHome = (window.innerWidth < 1024 && topBody) ? topBody : review;
+      if (coupon && couponHome && !couponHome.contains(coupon)) couponHome.appendChild(coupon);
+      paintCards();
+    }
+
+    function syncSummary() {
+      var total = totalText();
+      var topTotal = form.querySelector('[data-eco-co-top-total]');
+      if (topTotal && total) topTotal.textContent = total;
+      setStickyTotal(total);
+      var place = form.querySelector('#place_order');
+      if (place && total && !place.disabled) {
+        place.textContent = (cfg.placeOrder || 'Place order') + ' · ' + total;
+      }
+      var topBody = form.querySelector('[data-eco-co-top-body]');
+      var table = form.querySelector('#order_review table.eco-review-table, #order_review table.shop_table');
+      if (topBody && table) {
+        var clone = table.cloneNode(true);
+        clone.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
+        var list = clone.querySelector('ul#shipping_method');
+        if (list) list.remove();
+        var couponForm = topBody.querySelector('form.woocommerce-form-coupon');
+        topBody.innerHTML = '';
+        topBody.appendChild(clone);
+        if (couponForm) topBody.appendChild(couponForm);
+      }
+      observeMain(form.querySelector('#place_order'));
+    }
+
+    function refresh() {
+      addHeadings();
+      initDistrictThana();
+      initPhone();
+      hideSingleCountry();
+      moveNodes();
+      syncSummary();
+    }
+
+    form.addEventListener('change', function (e) {
+      if (e.target.closest('#payment, ul#shipping_method')) paintCards();
+      if (e.target.name && e.target.name.indexOf('shipping_method') === 0) moveNodes();
+    });
+    form.addEventListener('submit', function () {
+      var input = form.querySelector('[data-eco-bd-phone]');
+      if (input) phoneCheck(input);
+    }, true);
+
+    refresh();
+    form.addEventListener('focusin',function(e){if(e.target.matches('input,textarea,select'))document.body.classList.add('eco-kb-open');});
+    form.addEventListener('focusout',function(){setTimeout(function(){if(!form.contains(document.activeElement)||!document.activeElement.matches('input,textarea,select'))document.body.classList.remove('eco-kb-open');},80);});
+    if (jq) jq(document.body).on('updated_checkout', refresh);
+    var reviewEl = form.querySelector('#order_review');
+    if (reviewEl && window.MutationObserver) {
+      var tick = false;
+      new MutationObserver(function () {
+        if (tick) return;
+        tick = true;
+        requestAnimationFrame(function () { tick = false; refresh(); });
+      }).observe(reviewEl, { childList: true, subtree: false });
+    }
+    return;
+  }
+
+  /* ================= Block checkout ================= */
+  var block = document.querySelector('.wp-block-woocommerce-checkout, .wc-block-checkout');
+  if (!block) return;
+
+  var datalistId = 'eco-thana-list';
+  function ensureDatalist() {
+    var list = document.getElementById(datalistId);
+    if (!list) {
+      list = document.createElement('datalist');
+      list.id = datalistId;
+      document.body.appendChild(list);
+    }
+    return list;
+  }
+  function paintDatalist(district) {
+    var list = ensureDatalist();
+    var options = thanas[district] || [];
+    list.innerHTML = options.map(function (name) {
+      return '<option value="' + esc(name) + '"></option>';
+    }).join('');
+  }
+  function setReactValue(input, value) {
+    var setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
+    if (setter && setter.set) setter.set.call(input, value);
+    else input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function blockPhoneCheck(input) {
+    var wrap = input.closest('.wc-block-components-text-input') || input.parentNode;
+    var err = wrap.parentNode.querySelector('.eco-co-error');
+    var canonical = parseBdPhone(input.value);
+    if (input.value.trim() && !canonical) {
+      if (!err) {
+        err = document.createElement('span');
+        err.className = 'eco-co-error';
+        err.setAttribute('role', 'alert');
+        wrap.parentNode.insertBefore(err, wrap.nextSibling);
+      }
+      err.textContent = cfg.phoneHint || 'Enter a valid mobile number, e.g. 01712345678.';
+      input.setAttribute('aria-invalid', 'true');
+      return;
+    }
+    if (err) err.remove();
+    input.removeAttribute('aria-invalid');
+    if (canonical && input.value !== canonical) setReactValue(input, canonical);
+  }
+  function enhanceBlock() {
+    /* Searchable thana: datalist fed by the chosen district select. */
+    var districtSelects = block.querySelectorAll('select[id$="-state"], input[id$="-state"]');
+    var thanaInputs = block.querySelectorAll('input[id*="eco-fashion-thana"], input[data-eco-thana-input]');
+    thanaInputs.forEach(function (input) {
+      input.setAttribute('list', datalistId);
+      input.setAttribute('autocomplete', 'off');
+    });
+    districtSelects.forEach(function (sel) {
+      var val = sel.value;
+      /* Block state combobox may hold code or label; match district name. */
+      if (val && !thanas[val]) {
+        var match = (cfg.districts || []).filter(function (d) { return d.toLowerCase() === String(val).toLowerCase(); })[0];
+        val = match || '';
+      }
+      paintDatalist(val || '');
+      thanaInputs.forEach(function (input) {
+        /* Thana only from the chosen district: disabled + cleared
+           until a district is picked (when district field is on). */
+        if ((cfg.fieldModes || {}).district !== 'hidden') {
+          input.disabled = !val;
+          input.placeholder = val ? 'Select thana' : 'Select district first';
+        }
+      });
+      if (!sel.dataset.ecoBound) {
+        sel.dataset.ecoBound = '1';
+        var onDistrict = function () {
+          paintDatalist(sel.value);
+          thanaInputs.forEach(function (input) {
+            if (input.value && (thanas[sel.value] || []).indexOf(input.value) === -1) setReactValue(input, '');
+          });
+        };
+        sel.addEventListener('change', onDistrict);
+        sel.addEventListener('input', onDistrict);
+      }
+    });
+    block.querySelectorAll('input[id$="-phone"], input[autocomplete="tel"]').forEach(function (input) {
+      input.setAttribute('aria-required', 'true');
+      var wrap = input.closest('.wc-block-components-text-input');
+      if (wrap) {
+        wrap.querySelectorAll('label span').forEach(function (n) {
+          if (/^\(optional\)$/i.test(n.textContent.trim())) n.remove();
+        });
+      }
+      if (input.dataset.ecoBound) return;
+      input.dataset.ecoBound = '1';
+      input.setAttribute('inputmode', 'tel');
+      input.addEventListener('blur', function () { blockPhoneCheck(input); });
+    });
+    /* Delivery (i) beside the shipping-methods heading. */
+    if ((cfg.deliveryInfo || []).length && !block.querySelector('.eco-co-info')) {
+      var shipHead = block.querySelector('.wc-block-checkout__shipping-method .wc-block-components-checkout-step__title, .wc-block-checkout__shipping-fields .wc-block-components-checkout-step__title');
+      if (shipHead) {
+        var holder = document.createElement('span');
+        holder.innerHTML = deliveryInfoHtml();
+        shipHead.appendChild(holder.firstChild);
+      }
+    }
+    /* Delivery row always in summary: Woo block hides shipping until
+       priced; inject +delivery row, remove once real row appears. */
+    var totals = block.querySelector('.wc-block-components-totals-wrapper, .wc-block-checkout__sidebar');
+    var hasShip = block.querySelector('.wc-block-components-totals-shipping, [class*="totals-shipping"]');
+    var injected = block.querySelector('.eco-co-delivery-row');
+    if (hasShip && injected) injected.remove();
+    if (!hasShip && injected) {
+      /* Show the selected shipping rate amount when Woo has priced
+         it in the shipping options but not yet in the summary. */
+      var checkedShip = block.querySelector('.wc-block-checkout__shipping-method input[type="radio"]:checked, .wc-block-components-shipping-rates-control input[type="radio"]:checked');
+      var shipLabel = checkedShip ? (checkedShip.closest('label') || checkedShip.parentNode) : null;
+      var priceMatch = shipLabel ? shipLabel.textContent.match(/(?:৳|Tk\.?|BDT)\s*[\d,]+(?:\.\d{1,2})?/) : null;
+      var valEl = injected.querySelector('.wc-block-components-totals-item__value');
+      if (valEl) valEl.textContent = priceMatch ? priceMatch[0].trim() : (cfg.deliveryPending || '+ delivery');
+    }
+    if (!hasShip && totals && !injected) {
+      var row = document.createElement('div');
+      row.className = 'wc-block-components-totals-item eco-co-delivery-row';
+      row.innerHTML = '<span class="wc-block-components-totals-item__label">' + esc(cfg.deliveryLabel || 'Delivery') + '</span>' +
+        '<span class="wc-block-components-totals-item__value">' + esc(cfg.deliveryPending || '+ delivery') + '</span>';
+      var footer = totals.querySelector('.wc-block-components-totals-footer-item');
+      if (footer) footer.parentNode.insertBefore(row, footer); else totals.appendChild(row);
+    }
+    var place = block.querySelector('.wc-block-components-checkout-place-order-button');
+    observeMain(place);
+    var totalEl = block.querySelector('.wc-block-components-totals-footer-item .wc-block-components-totals-item__value');
+    if (totalEl) setStickyTotal(totalEl.textContent.trim());
+  }
+  enhanceBlock();
+  if (window.MutationObserver) {
+    var blockTick = false;
+    new MutationObserver(function () {
+      if (blockTick) return;
+      blockTick = true;
+      requestAnimationFrame(function () { blockTick = false; enhanceBlock(); });
+    }).observe(block, { childList: true, subtree: true });
+  }
+})();

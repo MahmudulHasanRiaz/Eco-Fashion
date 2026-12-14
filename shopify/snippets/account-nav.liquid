@@ -1,0 +1,12 @@
+{%- assign account_landing = routes.account_url -%}
+{%- if pages['account'].title != blank and pages['account'].url != blank -%}{%- assign account_landing = pages['account'].url -%}{%- endif -%}
+<nav class="account-nav" aria-label="Account">
+<a href="{{ account_landing }}"{% if active == 'overview' %} aria-current="page"{% endif %}>{% render 'icon', name: 'user-round', size: 18 %}Overview</a>
+<a href="{{ routes.account_url }}"{% if active == 'orders' %} aria-current="page"{% endif %}>{% render 'icon', name: 'package', size: 18 %}Orders &amp; profile</a>
+<a href="{{ routes.account_addresses_url }}"{% if active == 'addresses' %} aria-current="page"{% endif %}>{% render 'icon', name: 'map-pin', size: 18 %}Addresses</a>
+{% if pages['wishlist'].title != blank and pages['wishlist'].url != blank %}<a href="{{ pages['wishlist'].url }}"{% if active == 'wishlist' %} aria-current="page"{% endif %}>{% render 'icon', name: 'heart', size: 18 %}Wishlist</a>{% endif %}
+<a href="{{ routes.cart_url }}">{% render 'icon', name: 'shopping-bag', size: 18 %}Bag</a>
+{% if shop.shipping_policy.title != blank and shop.shipping_policy.url != blank %}<a href="{{ shop.shipping_policy.url }}">{% render 'icon', name: 'truck', size: 18 %}Delivery &amp; returns</a>{% endif %}
+{% if settings.phone != blank %}<a href="tel:{{ settings.phone | remove: ' ' }}">{% render 'icon', name: 'phone', size: 18 %}Call us</a>{% endif %}
+{% if customer %}<a href="{{ routes.account_logout_url }}">{% render 'icon', name: 'log-out', size: 18 %}Sign out</a>{% else %}<a href="{{ routes.account_login_url }}">{% render 'icon', name: 'user', size: 18 %}Sign in</a>{% endif %}
+</nav>

@@ -1,0 +1,173 @@
+{%- comment -%}
+  Shared upsell / cross-sell / related rail.
+  Params: role ('upsell'|'related'|'cart'), heading, subheading, source
+  ('complementary'|'related'|'collection'), collection (picker value or blank),
+  fallback (bool), limit, layout ('responsive'|'rail'|'grid'), columns,
+  card_style, show_wishlist, show_action, show_view_all, skip_unavailable,
+  exclude_ids (',id,id,' string), product (context product or blank),
+  reco_section_id (section.id, for the recommendations fetch).
+
+  Data logic (native Shopify only, never fake products):
+  1. source=complementary + Search & Discovery complementary metafield set
+     -> rendered server-side immediately.
+  2. source=complementary|related without metafield data -> skeleton
+     placeholder; theme.js fetches routes.product_recommendations_url with
+     intent=complementary|related and swaps this section in. Empty result
+     removes the section (no layout claim, no fake cards).
+  3. source=collection -> chosen collection, else the product's first
+     collection, else all products. Server-side.
+  4. fallback=true and the primary source yields nothing usable -> same
+     collection chain as (3). fallback=false -> section hides.
+  The context product, exclude_ids (e.g. products already in the bag) and
+  duplicates are always removed.
+{%- endcomment -%}
+{%- assign reco_limit = limit | default: 4 -%}
+{%- assign reco_layout = layout | default: 'responsive' -%}
+{%- assign reco_columns = columns | default: 4 -%}
+{%- assign reco_source = source | default: 'complementary' -%}
+{%- assign exclude = exclude_ids | default: ',' -%}
+{%- if product != blank -%}{%- assign exclude = exclude | append: product.id | append: ',' -%}{%- endif -%}
+{%- assign fb = collection -%}
+{%- if fb == blank and product != blank -%}
+  {%- for c in product.collections -%}{%- unless c.handle == 'frontpage' or c.title == 'Home page' -%}{%- assign fb = c -%}{%- break -%}{%- endunless -%}{%- endfor -%}
+{%- endif -%}
+{%- if fb == blank -%}{%- assign fb = collections['all'] -%}{%- endif -%}
+{%- assign reco_list = nil -%}
+{%- assign reco_mode = 'placeholder' -%}
+{%- assign reco_used_collection = false -%}
+{%- if recommendations.performed -%}
+  {%- assign reco_list = recommendations.products -%}
+  {%- assign reco_mode = 'list' -%}
+{%- elsif reco_source == 'collection' -%}
+  {%- assign reco_list = fb.products -%}
+  {%- assign reco_mode = 'list' -%}
+  {%- assign reco_used_collection = true -%}
+{%- elsif reco_source == 'complementary' and product != blank -%}
+  {%- assign comp = product.metafields.shopify--discovery--product_recommendation.complementary_products.value -%}
+  {%- if comp != blank and comp.size > 0 -%}
+    {%- assign reco_list = comp -%}
+    {%- assign reco_mode = 'list' -%}
+  {%- endif -%}
+{%- endif -%}
+{%- assign reco_enhance = false -%}
+{%- if reco_mode == 'placeholder' and fallback and product != blank -%}
+  {%- assign reco_list = fb.products -%}
+  {%- assign reco_mode = 'list' -%}
+  {%- assign reco_used_collection = true -%}
+  {%- assign reco_enhance = true -%}
+{%- endif -%}
+{%- if reco_mode == 'placeholder' and product == blank -%}
+  {%- if fallback -%}
+    {%- assign reco_list = fb.products -%}
+    {%- assign reco_mode = 'list' -%}
+    {%- assign reco_used_collection = true -%}
+  {%- else -%}
+    {%- assign reco_mode = 'empty' -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if reco_mode == 'list' -%}
+  {%- assign usable = 0 -%}
+  {%- assign seen = ',' -%}
+  {%- for item in reco_list -%}
+    {%- assign needle = ',' | append: item.id | append: ',' -%}
+    {%- unless exclude contains needle or seen contains needle -%}
+      {%- unless skip_unavailable and item.available == false -%}
+        {%- assign usable = usable | plus: 1 -%}
+        {%- assign seen = seen | append: item.id | append: ',' -%}
+      {%- endunless -%}
+    {%- endunless -%}
+  {%- endfor -%}
+  {%- if usable == 0 and fallback and reco_used_collection == false -%}
+    {%- assign reco_list = fb.products -%}
+    {%- assign reco_used_collection = true -%}
+    {%- assign seen = ',' -%}
+    {%- for item in reco_list -%}
+      {%- assign needle = ',' | append: item.id | append: ',' -%}
+      {%- unless exclude contains needle or seen contains needle -%}
+        {%- unless skip_unavailable and item.available == false -%}
+          {%- assign usable = usable | plus: 1 -%}
+          {%- assign seen = seen | append: item.id | append: ',' -%}
+        {%- endunless -%}
+      {%- endunless -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endif -%}
+{%- comment -%} Widen: the product's first collection can hold only excluded
+  products (cart page excludes every bag item, so a small collection empties
+  the section into a blank skeleton). Fall through to all products, exactly
+  like the bag drawer, whenever fallback is on and nothing usable showed. {%- endcomment -%}
+{%- if reco_mode == 'list' and usable == 0 and fallback and fb.handle != 'all' -%}
+  {%- assign fb = collections['all'] -%}
+  {%- assign reco_list = fb.products -%}
+  {%- assign reco_used_collection = true -%}
+  {%- assign seen = ',' -%}
+  {%- for item in reco_list -%}
+    {%- assign needle = ',' | append: item.id | append: ',' -%}
+    {%- unless exclude contains needle or seen contains needle -%}
+      {%- unless skip_unavailable and item.available == false -%}
+        {%- assign usable = usable | plus: 1 -%}
+        {%- assign seen = seen | append: item.id | append: ',' -%}
+      {%- endunless -%}
+    {%- endunless -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- comment -%} Count-aware layout: tracks/columns adapt to the cards that
+  will actually show, so 1-3 cards never leave empty grid tracks. {%- endcomment -%}
+{%- if usable == nil -%}{%- assign usable = 0 -%}{%- endif -%}
+{%- assign reco_shown_count = usable | at_most: reco_limit -%}
+{%- assign reco_effective_cols = reco_columns | at_most: reco_shown_count | at_least: 1 -%}
+{%- if reco_mode == 'list' and usable == 0 and reco_enhance -%}{%- assign reco_mode = 'placeholder' -%}{%- endif -%}
+{%- if reco_mode == 'placeholder' -%}
+<section class="container section reco product-recommendations" data-reco-section data-reco-role="{{ role }}" data-reco-placeholder data-reco-url="{{ routes.product_recommendations_url }}?section_id={{ reco_section_id }}&product_id={{ product.id }}&limit={{ reco_limit | plus: 2 | at_most: 10 }}&intent={{ reco_source }}" style="--reco-cols:{{ reco_columns }};--reco-cols-full:{{ reco_columns }}" aria-label="{{ heading | escape }}">
+  {% if heading != blank %}<div class="section__head"><h2>{{ heading }}</h2></div>{% endif %}
+  <div class="reco__list reco__list--{{ reco_layout }}" aria-hidden="true">
+    {%- assign skel = reco_limit | at_most: 4 -%}
+    {%- for i in (1..skel) -%}<div class="reco-skel"><span class="reco-skel__media"></span><span class="reco-skel__line"></span><span class="reco-skel__line reco-skel__line--short"></span></div>{%- endfor -%}
+  </div>
+</section>
+{%- elsif reco_mode == 'list' and usable > 0 -%}
+<section class="container section reco product-recommendations{% if role == 'related' %} related{% endif %}" data-reco-section data-reco-role="{{ role }}"{% if reco_enhance %} data-reco-url="{{ routes.product_recommendations_url }}?section_id={{ reco_section_id }}&product_id={{ product.id }}&limit={{ reco_limit | plus: 2 | at_most: 10 }}&intent={{ reco_source }}" data-reco-enhance{% endif %} style="--reco-cols:{{ reco_effective_cols }};--reco-cols-full:{{ reco_columns }}" data-reco-count="{{ reco_shown_count }}" aria-label="{{ heading | escape }}">
+  <div class="section__head">
+    {% if heading != blank %}<h2>{{ heading }}</h2>{% endif %}
+    {% if reco_layout != 'grid' %}<span class="rail-arrows"><button type="button" class="rail-arrow" data-rail-prev aria-label="Previous products">{% render 'icon', name: 'chevron-left', size: 18 %}</button><button type="button" class="rail-arrow" data-rail-next aria-label="Next products">{% render 'icon', name: 'chevron-right', size: 18 %}</button></span>{% endif %}
+    {% if show_view_all and reco_used_collection and fb != blank and fb.url != blank %}<a class="view-all" href="{{ fb.url }}">View all</a>{% endif %}
+  </div>
+  {% if subheading != blank %}<p class="reco__sub">{{ subheading }}</p>{% endif %}
+  <div class="reco__list reco__list--{{ reco_layout }}" data-rail data-reco-count="{{ reco_shown_count }}">
+    {%- assign shown = 0 -%}
+    {%- assign seen = ',' -%}
+    {%- comment -%} Related on collection fallback walks the pool from the
+      end, so it shows different products from Complete your look (which
+      walks from the start) instead of duplicates theme.js must delete —
+      on a small catalogue that deletion emptied the whole section. {%- endcomment -%}
+    {%- if role == 'related' and reco_used_collection -%}
+      {%- for item in reco_list reversed -%}
+        {%- if shown >= reco_limit -%}{%- break -%}{%- endif -%}
+        {%- assign needle = ',' | append: item.id | append: ',' -%}
+        {%- if exclude contains needle or seen contains needle -%}{%- continue -%}{%- endif -%}
+        {%- if skip_unavailable and item.available == false -%}{%- continue -%}{%- endif -%}
+        {%- assign seen = seen | append: item.id | append: ',' -%}
+        {%- assign shown = shown | plus: 1 -%}
+        {% render 'product-card', product: item, show_action: show_action, show_wishlist: show_wishlist, card_style: card_style %}
+      {%- endfor -%}
+    {%- else -%}
+      {%- for item in reco_list -%}
+        {%- if shown >= reco_limit -%}{%- break -%}{%- endif -%}
+        {%- assign needle = ',' | append: item.id | append: ',' -%}
+        {%- if exclude contains needle or seen contains needle -%}{%- continue -%}{%- endif -%}
+        {%- if skip_unavailable and item.available == false -%}{%- continue -%}{%- endif -%}
+        {%- assign seen = seen | append: item.id | append: ',' -%}
+        {%- assign shown = shown | plus: 1 -%}
+        {% render 'product-card', product: item, show_action: show_action, show_wishlist: show_wishlist, card_style: card_style %}
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+</section>
+{%- elsif request.design_mode -%}
+<section class="container section reco" data-reco-section data-reco-role="{{ role }}" data-reco-empty data-reco-keep>
+  <div class="section__head">{% if heading != blank %}<h2>{{ heading }}</h2>{% endif %}</div>
+  <p class="reco__note">No products to show here yet. Add complementary/related products in the Shopify Search &amp; Discovery app, pick a collection in this section's settings, or enable the collection fallback. This note is only visible in the theme editor.</p>
+</section>
+{%- else -%}
+<section data-reco-section data-reco-role="{{ role }}" data-reco-empty hidden></section>
+{%- endif -%}

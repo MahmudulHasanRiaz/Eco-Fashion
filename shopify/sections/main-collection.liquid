@@ -1,0 +1,115 @@
+<section class="container section archive" data-archive data-default-view="{{ section.settings.default_view | default: 'grid' }}" style="--cols-desktop:{{ section.settings.columns_desktop | default: 4 }};--cols-mobile:{{ section.settings.columns_mobile | default: 2 }}">
+<div class="archive__head">
+{% if section.settings.show_breadcrumb != false %}<nav aria-label="Breadcrumb" class="breadcrumb"><a href="{{ routes.root_url }}">Home</a><span aria-hidden="true">/</span>{% if collection.handle == 'all' %}<a href="{{ routes.all_products_collection_url }}" aria-current="page">Shop</a>{% else %}<a href="{{ routes.all_products_collection_url }}">Shop</a><span aria-hidden="true">/</span><a href="{{ collection.url }}" aria-current="page">{{ collection.title }}</a>{% endif %}</nav>{% endif %}
+<div class="archive__title"><h1>{{ collection.title }}</h1>{% if section.settings.show_count != false %}<p role="status" data-collection-count>{% if collection.products_count != collection.all_products_count %}{{ collection.products_count }} of {{ collection.all_products_count }} products{% else %}{{ collection.products_count }} {% if collection.products_count == 1 %}product{% else %}products{% endif %}{% endif %}</p>{% endif %}</div>
+</div>
+{%- assign visible_collections = 0 -%}
+{%- for c in collections -%}{%- unless c.handle == 'frontpage' or c.handle == 'all' -%}{%- assign visible_collections = visible_collections | plus: 1 -%}{%- endunless -%}{%- endfor -%}
+{% if section.settings.show_category_chips != false and visible_collections > 0 %}
+<nav class="chip-scroller" aria-label="Categories">
+<a class="chip{% if collection.handle == 'all' %} is-active{% endif %}" href="{{ routes.all_products_collection_url }}"{% if collection.handle == 'all' %} aria-current="page"{% endif %}>All</a>
+{% for c in collections %}{% unless c.handle == 'frontpage' or c.handle == 'all' %}<a class="chip{% if c.handle == collection.handle %} is-active{% endif %}" href="{{ c.url }}"{% if c.handle == collection.handle %} aria-current="page"{% endif %}>{{ c.title }}<span>{{ c.products_count }}</span></a>{% endunless %}{% endfor %}
+</nav>
+{% endif %}
+{% if section.settings.show_description != false and collection.description != blank %}<div class="archive__desc rte">{{ collection.description }}</div>{% endif %}
+{%- assign active_count = current_tags.size -%}
+{%- assign has_tag_facet = false -%}
+{%- for filter in collection.filters -%}{%- assign active_count = active_count | plus: filter.active_values.size -%}{%- if filter.type == 'price_range' and filter.min_value.value != nil or filter.type == 'price_range' and filter.max_value.value != nil -%}{%- assign active_count = active_count | plus: 1 -%}{%- endif -%}{%- if filter.param_name contains 'filter.p.tag' -%}{%- assign has_tag_facet = true -%}{%- endif -%}{%- endfor -%}
+{%- assign sale_collection = section.settings.sale_collection -%}
+{%- if sale_collection == blank -%}{%- assign sale_collection = collections['sale'] -%}{%- if sale_collection == blank or sale_collection.products_count == 0 -%}{%- assign sale_collection = collections['on-sale'] -%}{%- endif -%}{%- endif -%}
+{%- capture filter_query -%}{%- if collection.sort_by != blank -%}&sort_by={{ collection.sort_by | url_encode }}{%- endif -%}{%- for filter in collection.filters -%}{%- for value in filter.active_values -%}&{{ value.param_name | url_encode }}={{ value.value | url_encode }}{%- endfor -%}{%- if filter.type == 'price_range' -%}{%- if filter.min_value.value -%}&{{ filter.min_value.param_name | url_encode }}={{ filter.min_value.value | money_without_currency | replace: ',', '' }}{%- endif -%}{%- if filter.max_value.value -%}&{{ filter.max_value.param_name | url_encode }}={{ filter.max_value.value | money_without_currency | replace: ',', '' }}{%- endif -%}{%- endif -%}{%- endfor -%}{%- endcapture -%}
+{%- assign clear_url = collection.url -%}{%- if collection.sort_by != blank -%}{%- assign clear_url = clear_url | append: '?sort_by=' | append: collection.sort_by -%}{%- endif -%}
+<div class="archive__layout{% if section.settings.show_filters == false or section.settings.filter_layout == 'drawer' %} archive__layout--full{% endif %}">
+{% if section.settings.show_filters != false %}<form method="get" class="archive__sidebar{% if section.settings.filter_layout == 'drawer' %} archive__sidebar--drawer{% endif %}" id="ArchiveFilters" data-filter-panel data-filter-layout="{{ section.settings.filter_layout | default: 'sidebar' }}" aria-label="Filters">{% if collection.sort_by != blank %}<input type="hidden" name="sort_by" value="{{ collection.sort_by }}">{% endif %}
+<div class="filter-drawer__head"><strong>Filters{% if active_count > 0 %} ({{ active_count }}){% endif %}</strong>
+<button class="icon-btn" type="button" data-close-filters aria-label="Close filters">{% render 'icon', name: 'x', size: 18 %}</button></div>
+{% if visible_collections > 0 %}
+<details class="filter-group"{% if section.settings.filter_groups_open != false %} open{% endif %}><summary>Categories{% render 'icon', name: 'plus', size: 15, class: 'summary-plus' %}</summary>
+<ul class="filter-cats">
+<li><a href="{{ routes.all_products_collection_url }}"{% if collection.handle == 'all' %} class="is-active" aria-current="page"{% endif %}>All products<span>{{ collections['all'].products_count }}</span></a></li>
+{% for c in collections %}{% unless c.handle == 'frontpage' or c.handle == 'all' %}
+<li><a href="{{ c.url }}"{% if c.handle == collection.handle %} class="is-active" aria-current="page"{% endif %}>{{ c.title }}<span>{{ c.products_count }}</span></a></li>
+{% endunless %}{% endfor %}
+</ul></details>
+{% endif %}
+{% if section.settings.show_sale_link != false and sale_collection != blank and sale_collection.products_count > 0 %}
+<details class="filter-group"{% if section.settings.filter_groups_open != false %} open{% endif %}><summary>Offers{% render 'icon', name: 'plus', size: 15, class: 'summary-plus' %}</summary>
+<ul class="filter-cats filter-offers"><li><a href="{{ sale_collection.url }}"{% if sale_collection.handle == collection.handle %} class="is-active" aria-current="page"{% endif %}>On sale<span>{{ sale_collection.products_count }}</span></a></li></ul></details>
+{% endif %}
+{% for filter in collection.filters %}
+<details class="filter-group"{% if section.settings.filter_groups_open != false %} open{% endif %}><summary>{{ filter.label }}{% if filter.active_values.size > 0 %}<span class="filter-count">{{ filter.active_values.size }}</span>{% endif %}{% render 'icon', name: 'plus', size: 15, class: 'summary-plus' %}</summary>
+{% case filter.type %}
+{% when 'list' or 'boolean' %}
+{% if filter.values.size > 8 %}<input type="search" class="filter-search" placeholder="Search {{ filter.label | downcase | escape }}" aria-label="Search {{ filter.label | escape }} options" data-filter-search autocomplete="off">{% endif %}
+<ul class="filter-values">
+{% for value in filter.values %}
+<li><label class="filter-check{% if value.count == 0 and value.active == false %} is-disabled{% endif %}">
+<input type="checkbox" name="{{ value.param_name | escape }}" value="{{ value.value | escape }}"{% if value.active %} checked{% endif %}{% if value.count == 0 and value.active == false %} disabled{% endif %} data-filter-input>
+<span class="filter-check__box" aria-hidden="true">{% render 'icon', name: 'check', size: 11, stroke: 3 %}</span><span class="filter-check__label">{{ value.label }}</span><span class="filter-check__count">{{ value.count }}</span>
+</label></li>
+{% endfor %}
+</ul>
+{% when 'price_range' %}
+<div class="filter-price">
+<label>From<span>{{ cart.currency.symbol }}<input type="number" min="0" step="1" name="{{ filter.min_value.param_name | escape }}" value="{% if filter.min_value.value %}{{ filter.min_value.value | money_without_currency | replace: ',', '' }}{% endif %}" placeholder="0" data-filter-input></span></label>
+<label>To<span>{{ cart.currency.symbol }}<input type="number" min="0" step="1" name="{{ filter.max_value.param_name | escape }}" value="{% if filter.max_value.value %}{{ filter.max_value.value | money_without_currency | replace: ',', '' }}{% endif %}" placeholder="{{ filter.range_max | money_without_currency | replace: ',', '' }}" data-filter-input></span></label>
+</div>
+{% endcase %}
+</details>
+{% endfor %}
+{% if section.settings.show_tag_fallback != false and has_tag_facet == false and collection.all_tags.size > 0 %}
+<details class="filter-group"{% if section.settings.filter_groups_open != false %} open{% endif %}><summary>Tags{% if current_tags.size > 0 %}<span class="filter-count">{{ current_tags.size }}</span>{% endif %}{% render 'icon', name: 'plus', size: 15, class: 'summary-plus' %}</summary>
+{% if collection.all_tags.size > 8 %}<input type="search" class="filter-search" placeholder="Search tags" aria-label="Search tag options" data-filter-search autocomplete="off">{% endif %}
+<ul class="filter-values filter-tags">
+{%- assign tag_limit = section.settings.tag_limit | default: 20 -%}{% for tag in collection.all_tags %}{% if forloop.index <= tag_limit or current_tags contains tag %}
+{%- capture tag_path -%}{%- for ct in current_tags -%}{%- unless ct == tag -%}+{{ ct | handleize }}{%- endunless -%}{%- endfor -%}{%- unless current_tags contains tag -%}+{{ tag | handleize }}{%- endunless -%}{%- endcapture -%}
+<li><a class="filter-check{% if current_tags contains tag %} is-active{% endif %}" href="{{ collection.url }}{% if tag_path != blank %}/{{ tag_path | remove_first: '+' }}{% endif %}{% if filter_query != blank %}?{{ filter_query | remove_first: '&' }}{% endif %}"{% if current_tags contains tag %} aria-current="true"{% endif %}><span class="filter-check__box" aria-hidden="true">{% render 'icon', name: 'check', size: 11, stroke: 3 %}</span><span class="filter-check__label">{{ tag }}</span></a></li>
+{% endif %}{% endfor %}
+</ul></details>
+{% endif %}
+{% if collection.filters.size == 0 and visible_collections == 0 and collection.all_tags.size == 0 %}<p class="filter-empty">No filters available yet. Add collections and Search &amp; Discovery filters in Shopify admin.</p>{% endif %}
+<div class="filter-drawer__foot">
+<a class="btn btn--outline" href="{{ clear_url }}">Clear all</a>
+<button class="btn btn--accent" type="submit">Show results</button>
+</div>
+</form>{% endif %}
+<div class="filter-scrim" data-close-filters hidden></div>
+<div class="archive__main">
+<form method="get" class="archive__toolbar-form" data-archive-form>
+{% for filter in collection.filters %}{% for value in filter.active_values %}<input type="hidden" name="{{ value.param_name | escape }}" value="{{ value.value | escape }}">{% endfor %}
+{% if filter.type == 'price_range' %}{% if filter.min_value.value %}<input type="hidden" name="{{ filter.min_value.param_name | escape }}" value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}">{% endif %}{% if filter.max_value.value %}<input type="hidden" name="{{ filter.max_value.param_name | escape }}" value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}">{% endif %}{% endif %}{% endfor %}
+<div class="archive__toolbar">
+{% if section.settings.show_filters != false %}<button class="toolbar-btn archive__filter-btn" type="button" data-open-filters aria-expanded="false" aria-controls="ArchiveFilters">{% render 'icon', name: 'sliders-horizontal', size: 15 %}Filters{% if active_count > 0 %}<span class="filter-count">{{ active_count }}</span>{% endif %}</button>{% endif %}
+{% if section.settings.show_sort != false %}<label class="sr-only" for="ArchiveSort">Sort products</label>
+<select id="ArchiveSort" class="toolbar-select" name="sort_by" data-auto-submit>
+{% for option in collection.sort_options %}<option value="{{ option.value | escape }}"{% if option.value == collection.sort_by %} selected{% endif %}>{{ option.name }}</option>{% endfor %}
+</select>
+<noscript><button class="toolbar-btn" type="submit">Apply</button></noscript>{% endif %}{% if section.settings.enable_grid_list != false %}<span class="view-toggle" role="group" aria-label="View"><button class="toolbar-btn view-toggle__btn" type="button" data-view-btn="grid" aria-label="Grid view" aria-pressed="true">{% render 'icon', name: 'layout-grid', size: 15 %}</button><button class="toolbar-btn view-toggle__btn" type="button" data-view-btn="list" aria-label="List view" aria-pressed="false">{% render 'icon', name: 'list', size: 15 %}</button></span>{% endif %}
+</div>
+</form>
+{% if section.settings.show_active_filters != false and active_count > 0 %}
+<div class="active-filters" aria-label="Active filters">
+{% for tag in current_tags %}{%- capture tag_path -%}{%- for ct in current_tags -%}{%- unless ct == tag -%}+{{ ct | handleize }}{%- endunless -%}{%- endfor -%}{%- endcapture -%}<a class="active-filter" href="{{ collection.url }}{% if tag_path != blank %}/{{ tag_path | remove_first: '+' }}{% endif %}{% if filter_query != blank %}?{{ filter_query | remove_first: '&' }}{% endif %}">Tag: {{ tag }}{% render 'icon', name: 'x', size: 14 %}</a>{% endfor %}
+{% for filter in collection.filters %}{% for value in filter.active_values %}
+<a class="active-filter" href="{{ value.url_to_remove }}">{{ filter.label }}: {{ value.label }}{% render 'icon', name: 'x', size: 14 %}</a>
+{% endfor %}{% if filter.type == 'price_range' and filter.min_value.value != nil or filter.type == 'price_range' and filter.max_value.value != nil %}
+<a class="active-filter" href="{{ filter.url_to_remove }}">Price{% render 'icon', name: 'x', size: 14 %}</a>{% endif %}{% endfor %}
+<a class="active-filters__clear" href="{{ clear_url }}">Clear all</a>
+</div>
+{% endif %}
+{% paginate collection.products by section.settings.products_per_page %}
+{% if collection.products.size > 0 %}
+<div class="grid archive__grid" data-archive-grid>
+{% for product in collection.products %}{% if forloop.index <= 2 %}{% render 'product-card', product: product, eager: true, show_quick_view: section.settings.enable_quick_view %}{% else %}{% render 'product-card', product: product, show_quick_view: section.settings.enable_quick_view %}{% endif %}{% endfor %}
+</div>
+{% if paginate.pages > 1 %}{% if section.settings.pagination_style == 'pages' %}<nav class="pagination" aria-label="Pagination">{{ paginate | default_pagination }}</nav>{% else %}<div class="load-more-wrap"><button class="btn btn--outline" type="button" data-load-more data-next-url="{{ paginate.next.url }}">Load more products</button><p class="load-more-count" role="status">Showing {{ paginate.current_offset | plus: collection.products.size }} of {{ paginate.items }}</p></div><nav class="pagination" aria-label="Pagination" hidden>{{ paginate | default_pagination }}</nav>{% endif %}{% endif %}
+{% else %}
+{% if collection.all_products_count == 0 %}<div class="empty-state"><p>No products here yet.</p><a class="btn btn--accent" href="{{ routes.all_products_collection_url }}">Browse the shop</a></div>{% else %}<div class="empty-state"><p>No products match these filters.</p><a class="btn btn--accent" href="{{ clear_url }}">Clear filters</a></div>{% endif %}
+{% endif %}
+{% endpaginate %}
+</div>
+</div>
+</section>
+
+{% content_for 'blocks' %}
+{% schema %}{"name": "Collection", "settings": [{"type": "range", "id": "products_per_page", "label": "Products per page", "min": 8, "max": 48, "step": 4, "default": 24}, {"type": "range", "id": "columns_desktop", "label": "Columns (desktop)", "min": 3, "max": 5, "step": 1, "default": 4}, {"type": "select", "id": "columns_mobile", "label": "Columns (mobile)", "options": [{"value": "2", "label": "2"}, {"value": "3", "label": "3"}], "default": "2"}, {"type": "select", "id": "default_view", "label": "Default view", "options": [{"value": "grid", "label": "Grid"}, {"value": "list", "label": "List"}], "default": "grid"}, {"type": "checkbox", "id": "enable_grid_list", "label": "Grid / list toggle", "default": true}, {"type": "checkbox", "id": "enable_quick_view", "label": "Quick view", "default": true}, {"type": "select", "id": "pagination_style", "label": "Pagination", "options": [{"value": "load_more", "label": "Load more button"}, {"value": "pages", "label": "Page numbers"}], "default": "load_more"}, {"type": "checkbox", "id": "show_breadcrumb", "label": "Show breadcrumb", "default": true}, {"type": "checkbox", "id": "show_count", "label": "Show product count", "default": true}, {"type": "checkbox", "id": "show_category_chips", "label": "Show category chips", "default": true}, {"type": "checkbox", "id": "show_description", "label": "Show collection description", "default": true}, {"type": "checkbox", "id": "show_filters", "label": "Show filters", "default": true}, {"type": "select", "id": "filter_layout", "label": "Filter layout (desktop)", "options": [{"value": "sidebar", "label": "Sidebar"}, {"value": "drawer", "label": "Drawer"}], "default": "sidebar"}, {"type": "checkbox", "id": "filter_groups_open", "label": "Filter groups open by default", "default": true}, {"type": "checkbox", "id": "show_sort", "label": "Show sort", "default": true}, {"type": "checkbox", "id": "show_active_filters", "label": "Show active filter chips", "default": true}, {"type": "checkbox", "id": "show_tag_fallback", "label": "Tag filter fallback", "default": true}, {"type": "range", "id": "tag_limit", "label": "Tags shown", "min": 5, "max": 50, "step": 5, "default": 20}, {"type": "checkbox", "id": "show_sale_link", "label": "On sale link", "default": true}, {"type": "collection", "id": "sale_collection", "label": "On sale collection"}, {"type": "paragraph", "content": "Brand, type, size, colour, availability and price facets come from Shopify admin > Search & Discovery > Filters. Enable Vendor, Tags, Availability and Price there; they appear here automatically. Tags also work without it via the fallback above. On sale uses the picked collection, else a sale/on-sale collection if one exists."}], "blocks": [{"type": "@theme"}, {"type": "@app"}]}{% endschema %}

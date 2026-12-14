@@ -1,0 +1,29 @@
+<article class="container section article-page">
+{% if section.settings.show_breadcrumb != false %}<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">Home</a><span aria-hidden="true">/</span><a href="{{ blog.url }}">{{ blog.title }}</a></nav>{% endif %}
+<header class="article-head"><p class="pdp__eyebrow">{{ blog.title }}</p><h1>{{ article.title }}</h1>
+<p class="blog-card__meta">{{ article.published_at | date: '%d %b %Y' }}{% if article.author != blank %} · {{ article.author }}{% endif %}</p>
+{% if section.settings.show_tags != false and article.tags.size > 0 %}<div class="chip-scroller">{% for tag in article.tags %}<a class="chip" href="{{ blog.url }}/tagged/{{ tag | handleize }}">{{ tag }}</a>{% endfor %}</div>{% endif %}
+</header>
+{% if article.image %}<div class="article-hero">{{ article.image | image_url: width: 1400 | image_tag: widths: '600,900,1400', sizes: '(min-width:990px) 60rem,100vw', loading: 'eager', fetchpriority: 'high', alt: article.title }}</div>{% endif %}
+<div class="page-content rte article-body">{{ article.content }}</div>
+{% if section.settings.show_share != false %}<div class="article-share"><span class="article-share__label">{% render 'icon', name: 'share-2', size: 16 %} Share</span>
+<a {% assign share_url = shop.url | append: article.url %}href="https://www.facebook.com/sharer/sharer.php?u={{ share_url | url_encode }}" target="_blank" rel="noopener">Facebook</a>
+<a href="https://wa.me/?text={{ article.title | append: ' ' | append: share_url | url_encode }}" target="_blank" rel="noopener">{% render 'icon', name: 'message-circle', size: 15 %} WhatsApp</a>
+<button type="button" data-copy-link="{{ share_url | escape }}">{% render 'icon', name: 'copy', size: 15 %} Copy link</button></div>{% endif %}
+{% if blog.previous_article or blog.next_article %}<nav class="article-nav" aria-label="More stories">
+{% if blog.previous_article %}<a href="{{ blog.previous_article.url }}">{% render 'icon', name: 'arrow-left', size: 16 %} {{ blog.previous_article.title }}</a>{% endif %}
+{% if blog.next_article %}<a href="{{ blog.next_article.url }}">{{ blog.next_article.title }} {% render 'icon', name: 'arrow-right', size: 16 %}</a>{% endif %}
+</nav>{% endif %}
+{% if section.settings.show_comments != false and blog.comments_enabled? %}
+<h2 class="account-subhead">Comments ({{ article.comments_count }})</h2>
+{% for comment in article.comments %}<div class="account-panel"><strong>{{ comment.author | escape }}</strong><p>{{ comment.content }}</p></div>{% endfor %}
+{% form 'new_comment', article %}{{ form.errors | default_errors }}
+<div class="field"><label>Name<input name="comment[author]" required></label></div>
+<div class="field"><label>Email<input type="email" name="comment[email]" required></label></div>
+<div class="field"><label>Comment<textarea name="comment[body]" rows="4" required></textarea></label></div>
+<button class="btn btn--accent" type="submit">Post comment</button>{% endform %}
+{% endif %}
+</article>
+
+{% content_for 'blocks' %}
+{% schema %}{"name": "Article", "settings": [{"type": "checkbox", "id": "show_breadcrumb", "label": "Show breadcrumb", "default": true}, {"type": "checkbox", "id": "show_share", "label": "Show share buttons", "default": true}, {"type": "checkbox", "id": "show_comments", "label": "Show comments", "default": true}, {"type": "checkbox", "id": "show_tags", "label": "Show tags", "default": true}], "blocks": [{"type": "@theme"}, {"type": "@app"}]}{% endschema %}

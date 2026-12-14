@@ -1,0 +1,410 @@
+/* Eco Fashion — parity-home: home / product-card / PDP polish.
+   Layered after main.css (enqueue dep). Reuses main tokens:
+   --accent --ink --muted --line --surface --bg --cream --radius.
+   Motion mirrors Next globals: fast .15s / base .25s / slow .5s. */
+:root{
+  --eco-motion-fast:.15s;--eco-motion-base:.25s;--eco-motion-slow:.5s;
+  --eco-ease:cubic-bezier(.22,1,.36,1);
+  --eco-star:#f59e0b;--eco-success:#16a34a;
+}
+
+/* ---------- Reveal on scroll (JS-gated: no-JS stays visible) ---------- */
+.eco-js .eco-reveal{opacity:0;transform:translateY(14px);
+  transition:opacity .6s var(--eco-ease),transform .6s var(--eco-ease);
+  transition-delay:var(--eco-reveal-delay,0s);will-change:opacity,transform}
+.eco-js .eco-reveal.is-in{opacity:1;transform:none;will-change:auto}
+/* v1.8.1 fail-safe (also in modern.css; duplicated so it holds even
+   if the modern layer fails to load): opacity-only, 1.6s, forwards. */
+@keyframes eco-reveal-failsafe{to{opacity:1}}
+.eco-js .eco-reveal:not(.is-in){
+  animation:eco-reveal-failsafe .01s linear 1.6s forwards}
+
+/* ---------- Hero slideshow ---------- */
+.eco-hero__track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;
+  scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.eco-hero__track::-webkit-scrollbar{display:none}
+.eco-hero__slide{position:relative;flex:0 0 100%;scroll-snap-align:center;
+  display:flex;align-items:center;overflow:hidden;min-height:300px}
+@media(min-width:1024px){.eco-hero__slide{min-height:min(54svh,31rem)}}
+.eco-hero__bg{position:absolute;inset:0}
+body .eco-hero__bg img{width:100%;height:100%;object-fit:cover;object-position:center}
+.eco-hero__slide.is-active .eco-hero__bg img{animation:eco-hero-kenburns 7s var(--eco-ease) both}
+@keyframes eco-hero-kenburns{from{transform:scale(1.07)}to{transform:scale(1)}}
+.eco-hero__scrim{position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.42) 55%,rgba(0,0,0,.12)),
+             linear-gradient(to right,rgba(0,0,0,.5),rgba(0,0,0,.08) 60%,transparent)}
+.eco-hero__slide--gradient{background:
+  radial-gradient(60rem 30rem at 85% -10%,color-mix(in srgb,var(--accent) 55%,transparent),transparent 60%),
+  linear-gradient(120deg,#101013 30%,color-mix(in srgb,var(--accent) 38%,#101013))}
+.eco-hero__slide--alt{background:
+  radial-gradient(55rem 28rem at 12% -10%,color-mix(in srgb,var(--accent) 45%,transparent),transparent 60%),
+  linear-gradient(240deg,#101013 25%,color-mix(in srgb,var(--accent) 30%,#17171b))}
+/* Designed art for no-image slides (Next HeroCarousel rings + arch). */
+.eco-hero__art{position:absolute;right:-6rem;top:50%;width:30rem;aspect-ratio:1;
+  transform:translateY(-50%);border:1px solid rgba(255,255,255,.15);border-radius:999px;display:none}
+.eco-hero__art::before{content:"";position:absolute;inset:18%;border:1px solid rgba(255,255,255,.1);
+  border-radius:999px;background:rgba(255,255,255,.04)}
+.eco-hero__art::after{content:"";position:absolute;right:38%;top:16%;width:11rem;aspect-ratio:3/4;
+  border-radius:999px 999px 12px 12px;transform:rotate(6deg);
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03))}
+@media(min-width:768px){.eco-hero__art{display:block}}
+.eco-hero__copy{position:relative;z-index:1;max-width:42rem;padding:36px 20px 52px}
+@media(min-width:768px){.eco-hero__copy{padding-inline:32px}}
+@media(min-width:1024px){.eco-hero__copy{padding-block:48px 56px}}
+.eco-hero h1.eco-hero__title,.eco-hero p.eco-hero__title{font-size:clamp(28px,5.5vw,48px);
+  line-height:1.08;letter-spacing:-.02em;font-weight:700;color:#fff;
+  margin:0 0 10px;max-width:16ch;text-wrap:balance;overflow-wrap:break-word}
+.eco-hero__copy p{color:rgba(255,255,255,.88);margin:0 0 18px;max-width:48ch;overflow-wrap:break-word}
+.eco-hero__slide.is-active .eco-hero__copy>*{animation:eco-hero-copy-in .65s var(--eco-ease) both}
+.eco-hero__slide.is-active .eco-hero__copy>*:nth-child(2){animation-delay:.08s}
+.eco-hero__slide.is-active .eco-hero__copy>*:nth-child(3){animation-delay:.16s}
+@keyframes eco-hero-copy-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.eco-hero__ctas .eco-btn{transition:transform var(--eco-motion-fast) var(--eco-ease),
+  background var(--eco-motion-fast),opacity var(--eco-motion-fast)}
+.eco-hero__ctas .eco-btn:hover{transform:translateY(-1px);opacity:.94}
+.eco-hero__ctas .eco-btn:active{transform:scale(.98)}
+/* Dots + pause: 44px targets, pill indicator, autoplay progress. */
+.eco-hero__dots{position:absolute;right:8px;bottom:4px;z-index:2;display:flex;align-items:center}
+.eco-hero__dots button{min-width:40px;min-height:44px;display:grid;place-items:center;
+  background:none;border:0;padding:0;cursor:pointer;color:#fff;border-radius:var(--radius)}
+.eco-hero__dots button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.eco-hero__dot{position:relative;display:block;width:6px;height:6px;border-radius:999px;
+  background:rgba(255,255,255,.5);overflow:hidden;
+  transition:width var(--eco-motion-base) var(--eco-ease),background var(--eco-motion-base)}
+.eco-hero__dots button.is-on .eco-hero__dot{width:24px;background:rgba(255,255,255,.35)}
+.eco-hero__dot::after{content:"";position:absolute;inset:0;border-radius:999px;background:#fff;
+  transform:scaleX(0);transform-origin:left}
+.eco-hero.is-playing .eco-hero__dots button.is-on .eco-hero__dot::after{
+  animation:eco-hero-progress 6s linear both}
+.eco-hero.is-paused .eco-hero__dots button.is-on .eco-hero__dot::after{animation-play-state:paused}
+@keyframes eco-hero-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.eco-hero__pause{font-size:11px;opacity:.9}
+.eco-hero__pause:hover{background:rgba(255,255,255,.12)}
+
+/* ---------- Trust ---------- */
+.eco-trust li{transition:border-color var(--eco-motion-base),transform var(--eco-motion-base) var(--eco-ease)}
+@media(hover:hover){.eco-trust li:hover{transform:translateY(-1px);border-color:var(--muted)}}
+.eco-trust .eco-ic{color:var(--eco-success)}
+
+/* ---------- Section heads + carousel arrows/dots ---------- */
+.eco-section__head{align-items:center}
+.eco-rail-btns{gap:6px}
+.eco-rail-btns button{width:40px;height:40px;display:none;place-items:center;font-size:16px;
+  transition:background var(--eco-motion-fast),opacity var(--eco-motion-fast),transform var(--eco-motion-fast)}
+.eco-rail-btns button:hover{background:var(--surface)}
+.eco-rail-btns button:active{transform:scale(.94)}
+.eco-rail-btns button[disabled]{opacity:.35;cursor:default;transform:none}
+@media(min-width:768px){.eco-carousel-wrap.is-scrollable .eco-rail-btns button{display:grid}}
+.eco-carousel-dots{display:flex;justify-content:center;align-items:center;gap:2px;margin-top:6px}
+.eco-carousel-dots:empty{display:none}
+.eco-carousel-dots button{min-width:24px;min-height:40px;display:grid;place-items:center;
+  background:none;border:0;padding:0;cursor:pointer;border-radius:var(--radius)}
+.eco-carousel-dots button span{display:block;width:6px;height:6px;border-radius:999px;
+  background:var(--line);transition:width var(--eco-motion-base) var(--eco-ease),background var(--eco-motion-base)}
+.eco-carousel-dots button.is-on span{width:20px;background:var(--ink)}
+.eco-rail,.eco-cat-rail,.eco-reviews{scroll-behavior:smooth;overscroll-behavior-x:contain;
+  touch-action:pan-x pan-y}
+.eco-rail:focus-visible,.eco-cat-rail:focus-visible,.eco-reviews:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- Category rail ---------- */
+body .eco-cat img{transition:transform var(--eco-motion-slow) var(--eco-ease)}
+.eco-cat__arrow{transition:transform var(--eco-motion-base) var(--eco-ease),background var(--eco-motion-base)}
+@media(hover:hover){
+  .eco-cat:hover img{transform:scale(1.06)}
+  .eco-cat:hover .eco-cat__arrow{transform:translateX(2px);background:#fff}
+}
+.eco-cat:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- Product card ---------- */
+.eco-card{display:flex;flex-direction:column;height:100%}
+.eco-card__media>a{position:absolute;inset:0}
+body .eco-card__media img{transition:transform var(--eco-motion-slow) var(--eco-ease),
+  opacity var(--eco-motion-base) var(--eco-ease)}
+.eco-card__img--alt{position:absolute;inset:0;opacity:0}
+@media(hover:hover){
+  .eco-card:hover .eco-card__media img{transform:scale(1.05)}
+  .eco-card:hover .eco-card__img--alt{opacity:1}
+}
+.eco-card.is-out .eco-card__media img{opacity:.72;filter:saturate(.45)}
+.eco-card.is-out:hover .eco-card__img--alt{opacity:0}
+.eco-card__badges{position:absolute;top:8px;left:8px;z-index:2;display:flex;
+  flex-direction:column;align-items:flex-start;gap:4px}
+.eco-card__badges .eco-badge{position:static}
+.eco-badge--new{background:var(--ink);color:var(--bg)}
+.eco-badge--out{background:color-mix(in srgb,var(--bg) 90%,transparent);color:var(--accent);
+  backdrop-filter:none}
+.eco-heart{transition:transform var(--eco-motion-fast) var(--eco-ease),color var(--eco-motion-fast)}
+@media(hover:hover){.eco-heart:hover{transform:scale(1.12)}}
+.eco-heart:active{transform:scale(.92)}
+.eco-heart.is-pop .eco-ic{animation:eco-heart-pop .38s var(--eco-ease)}
+@keyframes eco-heart-pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.eco-pebble span{transition:background var(--eco-motion-fast),color var(--eco-motion-fast),
+  transform var(--eco-motion-fast) var(--eco-ease)}
+@media(hover:hover){.eco-pebble:hover span{transform:rotate(-4deg) scale(1.07)}}
+.eco-pebble:active span{transform:rotate(-4deg) scale(.94)}
+.eco-pebble.is-added span{animation:eco-pebble-added .35s var(--eco-ease)}
+@keyframes eco-pebble-added{0%{transform:rotate(-4deg) scale(.8)}
+  60%{transform:rotate(-4deg) scale(1.12)}
+  100%{transform:rotate(-4deg) scale(1)}}
+.eco-card__body{display:flex;flex:1;flex-direction:column;padding-inline:4px}
+@media(min-width:768px){.eco-card__body{padding-inline:0}}
+.eco-card__title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;overflow-wrap:break-word}
+.eco-card__title a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.eco-card__meta{display:none;margin:1px 0 0;font-size:12px;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:768px){.eco-card__meta{display:block}}
+.eco-card__price{margin-top:auto;padding-top:2px;font-variant-numeric:tabular-nums}
+.eco-card__rating{font-variant-numeric:tabular-nums}
+.eco-card__rating .eco-star{color:var(--accent)}
+
+/* ---------- Eid promo ---------- */
+.eco-promo{position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--cream),color-mix(in srgb,var(--accent) 10%,var(--surface)))}
+html[data-theme="dark"] .eco-promo{background:linear-gradient(135deg,
+  color-mix(in srgb,var(--accent) 16%,var(--surface)),var(--surface))}
+.eco-promo::before,.eco-promo::after{content:"";position:absolute;border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);pointer-events:none}
+.eco-promo::before{width:16rem;height:16rem;right:-6rem;top:-8rem}
+.eco-promo::after{width:11rem;height:11rem;left:-4.5rem;bottom:-6rem}
+.eco-promo>*{position:relative;z-index:1}
+.eco-promo .eco-btn{transition:transform var(--eco-motion-fast) var(--eco-ease),opacity var(--eco-motion-fast)}
+.eco-promo .eco-btn:hover{transform:translateY(-1px);opacity:.92}
+
+/* ---------- Reviews slider ---------- */
+.eco-review{display:flex;flex-direction:column;transition:transform var(--eco-motion-base) var(--eco-ease)}
+@media(hover:hover){.eco-review:hover{transform:translateY(-2px)}}
+.eco-review .eco-stars{color:var(--accent);font-size:13px;letter-spacing:2px}
+.eco-review__product{font-size:12px;color:var(--muted);margin-top:2px}
+.eco-review footer{margin-top:auto;padding-top:10px}
+
+/* ---------- PDP layout ---------- */
+.eco-pdp{padding-top:10px}
+@media(min-width:1024px){.eco-pdp{padding-top:14px}}
+body .eco-pdp .woocommerce-breadcrumb{font-size:12.5px;line-height:1.4;padding-block:0;margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v1.9.5: this file loads after main.css, so its margin above beat
+   main.css's mobile margin-bottom — live mobile gap was 11px above /
+   15px below. Mobile bottom gap must be set here too: 1px + the 18px
+   row = ~5px visual below the text, matching the 1px wrapper above. */
+@media(max-width:767px){body .eco-pdp .woocommerce-breadcrumb{margin-bottom:1px;line-height:1.2}}
+.eco-pdp__grid{display:grid;gap:20px}
+@media(min-width:1024px){
+  .eco-pdp__grid{grid-template-columns:minmax(0,42rem) minmax(0,34rem);
+    justify-content:center;gap:40px;align-items:start}
+  .eco-pdp-gallery-wrap{position:sticky;top:calc(var(--header-h) + 16px)}
+}
+.eco-pdp .summary{min-width:0}
+.eco-pdp .product_title{overflow-wrap:anywhere}
+.eco-woo.eco-pdp div.product p.price{font-size:24px;font-variant-numeric:tabular-nums}
+@media(min-width:1024px){.eco-woo.eco-pdp div.product p.price{font-size:30px}}
+.eco-accordions--details{margin-top:-1px}
+.eco-price-off{display:inline-block;vertical-align:middle;background:var(--accent);color:#fff;
+  font-size:12px;font-weight:700;border-radius:4px;padding:2px 7px;margin-left:6px}
+.eco-pdp-stars a{color:inherit}
+.eco-pdp-stars span{color:var(--accent)}
+.eco-stock--low{color:#b45309}
+html[data-theme="dark"] .eco-stock--low{color:#fbbf24}
+.eco-stock--low .eco-stock__dot{background:#f59e0b;animation:eco-stock-pulse 1.6s ease-in-out infinite}
+@keyframes eco-stock-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* PDP gallery: ratio stage (Customizer --eco-pdp-ratio, default 3:4),
+   thumbs, counter, arrows. Ancestor+element selector beats WooCommerce
+   .woocommerce img{height:auto} (0,1,1) without !important — that rule
+   was letterboxing landscape images with a grey band below. */
+.eco-pdp-gallery{position:relative;border-radius:8px;overflow:hidden;background:var(--surface);
+  aspect-ratio:var(--eco-pdp-ratio,3/4)}
+@media(min-width:1024px){.eco-pdp-gallery{max-height:calc(100svh - var(--header-h) - 120px)}}
+.eco-pdp-gallery img.eco-pdp-gallery__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.eco-pdp-gallery img.eco-pdp-gallery__img.is-switching{animation:eco-gallery-in var(--eco-motion-base) var(--eco-ease)}
+@keyframes eco-gallery-in{from{opacity:.35;transform:scale(1.02)}to{opacity:1;transform:none}}
+.eco-pdp-gallery__placeholder{position:absolute;inset:0;display:grid;place-items:center;
+  color:var(--muted);font-size:14px;padding:16px;text-align:center}
+.eco-pdp-gallery .eco-card__badges{top:10px;left:10px}
+.eco-pdp-gallery__count{position:absolute;left:10px;bottom:10px;z-index:2;background:rgba(0,0,0,.6);
+  color:#fff;font-size:11px;font-weight:650;border-radius:var(--radius);padding:2px 8px;
+  font-variant-numeric:tabular-nums}
+.eco-pdp-gallery__nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;
+  width:40px;height:40px;border:0;border-radius:999px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);font-size:18px;
+  box-shadow:0 1px 6px rgba(0,0,0,.18);transition:opacity var(--eco-motion-fast),background var(--eco-motion-fast)}
+.eco-pdp-gallery__nav:hover{background:var(--bg)}
+.eco-pdp-gallery__nav[disabled]{opacity:.35;cursor:default}
+.eco-pdp-gallery__nav--prev{left:8px}.eco-pdp-gallery__nav--next{right:8px}
+@media(hover:hover) and (min-width:1024px){
+  .eco-pdp-gallery__nav{opacity:0}
+  .eco-pdp-gallery:hover .eco-pdp-gallery__nav,.eco-pdp-gallery:focus-within .eco-pdp-gallery__nav{opacity:1}
+}
+.eco-pdp-thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.eco-pdp-thumbs::-webkit-scrollbar{display:none}
+.eco-pdp-thumb{flex:none;width:48px;height:64px;border-radius:6px;overflow:hidden;
+  border:2px solid transparent;padding:0;background:var(--surface);cursor:pointer;
+  transition:border-color var(--eco-motion-fast),opacity var(--eco-motion-fast)}
+body .eco-pdp-thumb img{width:100%;height:100%;object-fit:cover}
+.eco-pdp-thumb{opacity:.65}
+.eco-pdp-thumb:hover{opacity:1}
+.eco-pdp-thumb.is-on{border-color:var(--ink);opacity:1}
+
+/* PDP form: variation pills, qty stepper, outline Add + black Order now */
+.eco-pdp form.cart{align-items:center}
+.eco-pdp form.cart table.variations th{font-size:14px;font-weight:650}
+.eco-size-pill{min-height:44px;min-width:44px;overflow-wrap:anywhere;
+  transition:background var(--eco-motion-fast),color var(--eco-motion-fast),
+  border-color var(--eco-motion-fast),transform var(--eco-motion-fast) var(--eco-ease)}
+.eco-size-pill:hover{border-color:var(--muted)}
+.eco-size-pill:active{transform:scale(.96)}
+.eco-size-pill.is-disabled,.eco-size-pill[disabled]{color:var(--muted);
+  text-decoration:line-through;opacity:.55;cursor:not-allowed;transform:none}
+.eco-pdp form.cart .quantity{flex:none}
+.eco-qty-btn{width:36px;height:40px;border-radius:999px;
+  transition:background var(--eco-motion-fast),transform var(--eco-motion-fast)}
+.eco-qty-btn:hover{background:var(--surface)}
+.eco-qty-btn:active{transform:scale(.9)}
+.eco-pdp form.cart .qty{font-variant-numeric:tabular-nums}
+.eco-pdp .single_add_to_cart_button{min-width:128px;white-space:nowrap;
+  transition:background var(--eco-motion-fast),color var(--eco-motion-fast),opacity var(--eco-motion-fast)}
+.eco-pdp .single_add_to_cart_button:hover{background:var(--ink)!important;color:var(--bg)!important;opacity:1}
+.eco-pdp .single_add_to_cart_button.disabled,
+.eco-pdp .single_add_to_cart_button[disabled]{opacity:.45;cursor:not-allowed}
+.eco-pdp .eco-order-now{flex:1;min-width:128px;width:auto;white-space:nowrap;
+  transition:opacity var(--eco-motion-fast),transform var(--eco-motion-fast) var(--eco-ease)}
+.eco-pdp .eco-order-now:hover{opacity:.88}
+.eco-pdp .eco-order-now:active{transform:scale(.99)}
+.eco-pdp-wish{flex:none;width:46px;height:46px;display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);
+  cursor:pointer;transition:border-color var(--eco-motion-fast),transform var(--eco-motion-fast) var(--eco-ease)}
+.eco-pdp-wish:hover{border-color:var(--muted)}
+.eco-pdp-wish:active{transform:scale(.93)}
+.eco-pdp-wish.is-on{color:var(--accent);border-color:var(--accent)}
+.eco-pdp-wish.is-on .eco-ic{fill:var(--accent)}
+.eco-pdp-wish.is-pop .eco-ic{animation:eco-heart-pop .38s var(--eco-ease)}
+.eco-pdp-trust span{transition:background var(--eco-motion-fast)}
+.eco-accordions summary{min-height:44px;align-items:center}
+.eco-accordions summary::-webkit-details-marker{display:none}
+.eco-accordions details[open]>div{animation:eco-accordion-in var(--eco-motion-base) var(--eco-ease)}
+@keyframes eco-accordion-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.eco-pdp-details{display:grid;gap:6px;margin:0;font-size:14px}
+.eco-pdp-details>div{display:flex;gap:12px}
+.eco-pdp-details dt{flex:none;width:96px;color:var(--muted)}
+.eco-pdp-details dd{margin:0;overflow-wrap:anywhere}
+
+/* PDP reviews + related */
+.eco-pdp-reviews{margin-top:36px}
+.eco-pdp-reviews__grid{display:grid;gap:12px;margin-top:14px}
+@media(min-width:1024px){.eco-pdp-reviews__grid{grid-template-columns:1fr 1fr}}
+.eco-pdp-review{background:var(--surface);border-radius:10px;padding:16px}
+.eco-pdp-review .eco-stars{color:var(--accent);font-size:13px;letter-spacing:2px;margin-bottom:6px}
+.eco-pdp-review p{margin:0 0 8px;font-size:14px}
+.eco-pdp-review footer{font-weight:650;font-size:13px;color:var(--muted)}
+.eco-pdp-related{margin-top:36px}
+.eco-pdp-related .eco-rail{padding-inline:0}
+@media(max-width:767px){.eco-pdp-related .eco-rail{margin-inline:-16px;padding-inline:16px}}
+
+/* PDP sticky CTA (mobile above bottom nav, desktop at bottom:0) */
+.eco-pdp-sticky{position:fixed;left:0;right:0;z-index:55;
+  bottom:calc(var(--bottom-h) + env(safe-area-inset-bottom));
+  background:color-mix(in srgb,var(--bg) 97%,transparent);backdrop-filter:none;
+  -webkit-backdrop-filter:none;pointer-events:none;
+  border-top:1px solid var(--line);padding:8px 12px;
+  transform:translateY(calc(100% + var(--bottom-h)));visibility:hidden;
+  transition:transform var(--eco-motion-base) var(--eco-ease),visibility var(--eco-motion-base)}
+.eco-pdp-sticky.is-shown{transform:none;visibility:visible;pointer-events:auto}
+@media(min-width:1024px){
+  /* Desktop sticky bar: bottom nav is hidden, so sit at bottom:0;
+     name/price left, compact fixed-width buttons right. */
+  .eco-pdp-sticky{bottom:0;padding:10px 24px}
+  .eco-pdp-sticky__row{gap:16px}
+  .eco-pdp-sticky__meta{flex:1 1 auto}
+  .eco-pdp-sticky__name{display:block;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+  .eco-pdp-sticky .eco-btn{flex:0 1 240px;padding:12px 16px}
+}
+.eco-pdp-sticky__row{display:flex;align-items:center;gap:8px;max-width:86rem;margin-inline:auto}
+.eco-pdp-sticky__meta{min-width:0;flex:0 1 auto}
+.eco-pdp-sticky__name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow:hidden;font-size:12px;line-height:1.3;color:var(--muted);max-width:9rem}
+.eco-pdp-sticky__price{display:block;font-weight:750;line-height:1.25;white-space:nowrap;
+  font-size:clamp(13px,4vw,16px);font-variant-numeric:tabular-nums}
+.eco-pdp-sticky__price del{color:var(--muted);font-weight:400;font-size:12px}
+.eco-pdp-sticky__price ins{text-decoration:none}
+.eco-pdp-sticky .eco-btn{flex:1;min-width:0;padding:11px 8px;white-space:nowrap;
+  font-size:clamp(12px,3.7vw,14px)}
+.eco-pdp-sticky .eco-btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ---------- Reduced motion / print ---------- */
+@media(prefers-reduced-motion:reduce){
+  .eco-js .eco-reveal{opacity:1;transform:none;transition:none}
+  .eco-hero__slide.is-active .eco-hero__bg img,
+  .eco-hero__slide.is-active .eco-hero__copy>*,
+  .eco-hero.is-playing .eco-hero__dots button.is-on .eco-hero__dot::after,
+  .eco-heart.is-pop .eco-ic,.eco-pdp-wish.is-pop .eco-ic,.eco-pebble.is-added span,
+  .eco-pdp-gallery img.eco-pdp-gallery__img.is-switching,.eco-accordions details[open]>div,
+  .eco-stock--low .eco-stock__dot{animation:none!important}
+  .eco-hero__dot::after{transform:scaleX(1)}
+  .eco-card__media img,.eco-cat img,.eco-review,.eco-pdp-sticky{transition:none!important}
+  .eco-card:hover .eco-card__media img,.eco-cat:hover img{transform:none}
+  .eco-rail,.eco-cat-rail,.eco-reviews,.eco-hero__track{scroll-behavior:auto}
+}
+@media print{.eco-pdp-sticky,.eco-hero__dots,.eco-rail-btns{display:none!important}}
+
+/* v1.4.2 card/PDP root fixes */
+/* Pebble anchor was stretched over whole media by .eco-card__media>a
+   (variable "+" sat top-left over the badge); only image link fills. */
+.eco-card__media>a:not(.eco-pebble){position:absolute;inset:0}
+.eco-card__media>a.eco-pebble{position:absolute;inset:auto;right:6px;bottom:6px;z-index:3}
+.eco-card__media .eco-pebble{right:6px;bottom:6px;z-index:3}
+.eco-card__media .eco-heart{z-index:3}
+/* One PDP price only: variation price duplicates the main price row
+   (JS updates main price from variation.price_html). */
+.eco-pdp .woocommerce-variation-price{display:none!important}
+.eco-pdp .woocommerce-message{display:none!important}
+/* Size row alignment: label above pills, both flush left, clear below. */
+.eco-pdp form.cart table.variations,.eco-pdp form.cart table.variations tbody,
+.eco-pdp form.cart table.variations tr{display:block;width:100%}
+.eco-pdp form.cart table.variations th{display:block;text-align:left;padding:0 0 8px}
+.eco-pdp form.cart table.variations td{display:block;padding:0}
+.eco-pdp form.cart table.variations td.value{position:relative}
+.eco-pdp .reset_variations{display:inline-block;margin-top:8px;font-size:13px;color:var(--muted);text-decoration:underline}
+.eco-pdp .single_variation_wrap{flex:1 1 100%;min-width:0}
+.eco-pdp .woocommerce-variation-add-to-cart{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;width:100%}
+.eco-pdp .woocommerce-variation-add-to-cart .quantity{order:1}
+.eco-pdp .woocommerce-variation-add-to-cart .single_add_to_cart_button{order:2;flex:1 1 140px}
+.eco-pdp .woocommerce-variation-add-to-cart .eco-order-now{order:3;flex:1 1 calc(100% - 56px)}
+.eco-pdp .woocommerce-variation-add-to-cart .eco-pdp-wish{order:4}
+.eco-pdp form.cart>.eco-order-now{flex:1 1 calc(100% - 56px)}
+.eco-pdp .single_add_to_cart_button.is-loading{opacity:.6;pointer-events:none}
+/* Price format: amount+symbol never split; range may wrap between parts. */
+.woocommerce-Price-amount{white-space:nowrap;font-variant-numeric:tabular-nums}
+.eco-card__price,.woocommerce .price{white-space:normal}
+.eco-pdp .summary p.price{white-space:normal;overflow-wrap:break-word}
+
+/* v1.4.3 critical fixes */
+/* Pebble: square 30px visual (was 30x29 oval), inset so skew never clips */
+.eco-card__media .eco-pebble{right:8px;bottom:8px;width:44px;height:44px}
+.eco-pebble span{width:30px;height:30px;flex:none;aspect-ratio:1}
+/* Price: never wrap mid-range on card/PDP; shrink instead */
+.eco-card__price,.eco-woo ul.products li.product .price{white-space:nowrap;font-size:clamp(12px,3.4vw,14px)}
+.eco-pdp .summary p.price{white-space:nowrap;font-size:clamp(19px,5.6vw,30px)}
+.woocommerce-Price-currencySymbol{margin-right:.14em}
+/* Order now: fit full label, never clip */
+.eco-pdp .eco-order-now{min-width:0;flex:1 1 0;padding-inline:10px;font-size:clamp(13px,3.8vw,15px);overflow:hidden;text-overflow:ellipsis}
+.eco-pdp .single_add_to_cart_button{min-width:0;flex:1 1 0;padding-inline:10px}
+.eco-pdp .woocommerce-variation-add-to-cart .eco-order-now,.eco-pdp form.cart>.eco-order-now{flex:1 1 calc(100% - 56px)}
+
+/* v1.4.4: pebble true square (skew made it read oval), Order fits,
+   price spacing from Woo format only (no extra symbol margin) */
+.eco-pebble{width:44px;height:44px;right:8px;bottom:8px}
+.eco-pebble span{width:30px;height:30px;min-width:30px;min-height:30px;aspect-ratio:1;flex:none;box-sizing:border-box;transform:rotate(-4deg)}
+.eco-pdp .eco-order-now{overflow:visible;text-overflow:clip;white-space:nowrap}
+.woocommerce-Price-currencySymbol{margin-right:0}
+
+/* v1.4.6: hero/promo decoration can never widen the page */
+.eco-hero,.eco-promo{overflow:hidden;max-width:100%}
+.eco-hero__track{max-width:100%;min-width:0}
+.eco-hero__slide{flex:0 0 100%;max-width:100%;min-width:0}
+.eco-rail,.eco-cat-rail,.eco-reviews{max-width:100%;min-width:0}
+
+/* v1.4.7: dots transparent (no white square), cat card never grows */
+.eco-hero__dots{background:transparent!important;box-shadow:none!important}
+.eco-hero__dots button{background:transparent!important;border:0!important;
+  box-shadow:none!important;border-radius:999px!important}
+.eco-cat{flex-grow:0}

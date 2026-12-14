@@ -1,0 +1,40 @@
+<section class="container section archive" data-archive data-default-view="{{ section.settings.default_view | default: 'grid' }}" style="--cols-desktop:{{ section.settings.columns_desktop | default: 4 }};--cols-mobile:{{ section.settings.columns_mobile | default: 2 }}">
+<div class="archive__head archive__head--left"><nav aria-label="Breadcrumb" class="breadcrumb"><a href="{{ routes.root_url }}">Home</a></nav>
+<div class="archive__title"><h1>Search</h1>{% if search.performed %}<p role="status">{{ search.results_count }} {% if search.results_count == 1 %}result{% else %}results{% endif %}</p>{% endif %}</div></div>
+<form class="archive__search search-page__form" action="{{ routes.search_url }}" method="get" role="search" data-predictive>
+{% render 'icon', name: 'search', size: 16 %}
+<input type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'general.search' | t }}" autocomplete="off" data-predictive-input aria-label="Search products">
+<button class="btn btn--accent" type="submit">Search</button>
+<div class="predictive" data-predictive-results hidden></div>
+</form>
+{% unless search.performed %}{% if section.settings.show_popular != false %}
+<div class="search-popular"><p>Popular right now</p><div class="chip-scroller">
+{% for c in collections limit: 6 %}{% unless c.handle == 'frontpage' or c.handle == 'all' %}<a class="chip" href="{{ c.url }}">{{ c.title }}</a>{% endunless %}{% endfor %}
+<a class="chip" href="{{ routes.all_products_collection_url }}">Shop all</a>
+<a class="chip" href="{{ routes.all_products_collection_url }}?sort_by=created-descending">New in</a>
+</div></div>
+{% endif %}{% if section.settings.show_featured != false and collections['all'].products_count > 0 %}<div class="section__head"><h2>Featured</h2><a class="view-all" href="{{ routes.all_products_collection_url }}">View all</a></div>
+<div class="featured-rail" data-rail>{% for product in collections['all'].products limit: section.settings.featured_limit %}{% render 'product-card', product: product %}{% endfor %}</div>{% endif %}
+{% endunless %}
+{% if search.performed %}
+<p class="archive__desc">Results for “{{ search.terms | escape }}”</p>
+{% if section.settings.show_type_chips != false %}<nav class="chip-scroller" aria-label="Result types">
+<a class="chip{% unless search.types contains 'article' or search.types contains 'page' %} is-active{% endunless %}"{% unless search.types contains 'article' or search.types contains 'page' %} aria-current="page"{% endunless %} href="{{ routes.search_url }}?q={{ search.terms | url_encode }}&type=product">Products</a>
+<a class="chip{% if search.types contains 'article' %} is-active{% endif %}"{% if search.types contains 'article' %} aria-current="page"{% endif %} href="{{ routes.search_url }}?q={{ search.terms | url_encode }}&type=article">Stories</a>
+<a class="chip{% if search.types contains 'page' %} is-active{% endif %}"{% if search.types contains 'page' %} aria-current="page"{% endif %} href="{{ routes.search_url }}?q={{ search.terms | url_encode }}&type=page">Pages</a>
+</nav>{% endif %}
+{% if section.settings.show_sort != false %}<form method="get" class="archive__toolbar-form" data-archive-form><input type="hidden" name="q" value="{{ search.terms | escape }}">{% if search.types.size == 1 %}<input type="hidden" name="type" value="{{ search.types.first }}">{% endif %}<div class="archive__toolbar"><label class="sr-only" for="SearchSort">Sort results</label><select id="SearchSort" class="toolbar-select" name="sort_by" data-auto-submit>{% for option in search.sort_options %}<option value="{{ option.value | escape }}"{% if option.value == search.sort_by %} selected{% endif %}>{{ option.name }}</option>{% endfor %}</select>{% if section.settings.enable_grid_list != false %}<span class="view-toggle" role="group" aria-label="View"><button class="toolbar-btn view-toggle__btn" type="button" data-view-btn="grid" aria-label="Grid view" aria-pressed="true">{% render 'icon', name: 'layout-grid', size: 15 %}</button><button class="toolbar-btn view-toggle__btn" type="button" data-view-btn="list" aria-label="List view" aria-pressed="false">{% render 'icon', name: 'list', size: 15 %}</button></span>{% endif %}</div></form>{% endif %}
+{% paginate search.results by section.settings.products_per_page %}
+{% if search.results.size > 0 %}
+<div class="grid archive__grid" data-archive-grid>{% for item in search.results %}{% if item.object_type == 'product' %}
+{% if forloop.index <= 2 %}{% render 'product-card', product: item, eager: true, show_quick_view: section.settings.enable_quick_view %}{% else %}{% render 'product-card', product: item, show_quick_view: section.settings.enable_quick_view %}{% endif %}{% else %}<article class="result-card"><p class="result-card__type">{{ item.object_type }}</p><h3><a href="{{ item.url }}">{{ item.title }}</a></h3>{% if item.content %}<p>{{ item.content | strip_html | truncate: 120 }}</p>{% endif %}</article>{% endif %}{% endfor %}</div>
+{% if paginate.pages > 1 %}{% if section.settings.pagination_style == 'pages' %}<nav class="pagination" aria-label="Pagination">{{ paginate | default_pagination }}</nav>{% else %}<div class="load-more-wrap"><button class="btn btn--outline" type="button" data-load-more data-next-url="{{ paginate.next.url }}">Load more results</button><p class="load-more-count" role="status">Showing {{ paginate.current_offset | plus: search.results.size }} of {{ paginate.items }}</p></div>{% endif %}{% endif %}
+{% else %}
+<div class="empty-state"><p>Nothing found for “{{ search.terms | escape }}”. Try a shorter word or browse the shop.</p><a class="btn btn--accent" href="{{ routes.all_products_collection_url }}">Browse the shop</a></div>
+{% endif %}
+{% endpaginate %}
+{% endif %}
+</section>
+
+{% content_for 'blocks' %}
+{% schema %}{"name": "Search", "settings": [{"type": "range", "id": "products_per_page", "label": "Products per page", "min": 8, "max": 48, "step": 4, "default": 24}, {"type": "range", "id": "columns_desktop", "label": "Columns (desktop)", "min": 3, "max": 5, "step": 1, "default": 4}, {"type": "select", "id": "columns_mobile", "label": "Columns (mobile)", "options": [{"value": "2", "label": "2"}, {"value": "3", "label": "3"}], "default": "2"}, {"type": "select", "id": "default_view", "label": "Default view", "options": [{"value": "grid", "label": "Grid"}, {"value": "list", "label": "List"}], "default": "grid"}, {"type": "checkbox", "id": "enable_grid_list", "label": "Grid / list toggle", "default": true}, {"type": "checkbox", "id": "enable_quick_view", "label": "Quick view", "default": true}, {"type": "select", "id": "pagination_style", "label": "Pagination", "options": [{"value": "load_more", "label": "Load more button"}, {"value": "pages", "label": "Page numbers"}], "default": "load_more"}, {"type": "checkbox", "id": "show_popular", "label": "Show popular categories (before search)", "default": true}, {"type": "checkbox", "id": "show_featured", "label": "Show featured (before search)", "default": true}, {"type": "range", "id": "featured_limit", "label": "Featured products", "min": 4, "max": 16, "step": 2, "default": 8}, {"type": "checkbox", "id": "show_type_chips", "label": "Show result type chips", "default": true}, {"type": "checkbox", "id": "show_sort", "label": "Show sort", "default": true}], "blocks": [{"type": "@theme"}, {"type": "@app"}]}{% endschema %}

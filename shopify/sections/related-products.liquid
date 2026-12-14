@@ -1,0 +1,145 @@
+{%- comment -%} Related products (PDP). Duplicates already shown in the upsell section are removed by theme.js. {%- endcomment -%}
+{%- if settings.related_pdp_enabled != false and section.settings.show_section != false -%}
+{% render 'reco-section', role: 'related', heading: section.settings.heading, subheading: section.settings.subheading, source: section.settings.product_source, collection: section.settings.fallback_collection, fallback: section.settings.use_fallback, limit: section.settings.products_to_show, layout: section.settings.display_layout, columns: section.settings.desktop_columns, card_style: section.settings.card_style, show_wishlist: section.settings.show_wishlist, show_action: section.settings.show_add_button, show_view_all: section.settings.show_view_all, skip_unavailable: false, exclude_ids: ',', product: product, reco_section_id: section.id %}
+{%- endif -%}
+{% schema %}
+{
+  "name": "Related products",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Drag this section in the editor to move it. Products come from Search & Discovery, with collection fallback below."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_section",
+      "label": "Show this section",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading (blank hides it)",
+      "default": "You may also like"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading (blank hides it)"
+    },
+    {
+      "type": "select",
+      "id": "product_source",
+      "label": "Product source",
+      "options": [
+        {
+          "value": "complementary",
+          "label": "Complementary products (pairs well)"
+        },
+        {
+          "value": "related",
+          "label": "Related products (similar)"
+        },
+        {
+          "value": "collection",
+          "label": "Collection"
+        }
+      ],
+      "default": "related"
+    },
+    {
+      "type": "collection",
+      "id": "fallback_collection",
+      "label": "Collection",
+      "info": "For Collection source / fallback. Blank = product collection, then all products."
+    },
+    {
+      "type": "checkbox",
+      "id": "use_fallback",
+      "label": "Fall back to collection when no recommendations",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "select",
+      "id": "display_layout",
+      "label": "Layout",
+      "options": [
+        {
+          "value": "responsive",
+          "label": "Mobile rail, desktop grid"
+        },
+        {
+          "value": "rail",
+          "label": "Rail (scroll) on all screens"
+        },
+        {
+          "value": "grid",
+          "label": "Grid on all screens"
+        }
+      ],
+      "default": "responsive"
+    },
+    {
+      "type": "range",
+      "id": "desktop_columns",
+      "label": "Desktop columns",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "Card style",
+      "options": [
+        {
+          "value": "standard",
+          "label": "Standard"
+        },
+        {
+          "value": "compact",
+          "label": "Compact"
+        },
+        {
+          "value": "minimal",
+          "label": "Minimal (no discount badge)"
+        }
+      ],
+      "default": "standard"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "Show wishlist heart",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add_button",
+      "label": "Show Add to bag / Choose options button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show View all (collection source/fallback only)",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Related products"
+    }
+  ]
+}
+{% endschema %}

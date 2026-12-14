@@ -1,0 +1,16 @@
+<section class="container section page-layout page-layout--{{ section.settings.content_width | default: 'wide' }}">
+{% if section.settings.show_breadcrumb != false %}<nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">Home</a></nav>{% endif %}
+<div class="page-grid">
+{% if section.settings.show_sidebar != false %}<aside class="page-side">
+<p class="menu-drawer__label">Help</p>
+{% for policy in shop.policies %}{% if policy.title != blank and policy.url != blank %}<a href="{{ policy.url }}">{{ policy.title }}</a>{% endif %}{% endfor %}
+<a href="{{ routes.account_url }}">My account</a>
+{% if pages['wishlist'].title != blank and pages['wishlist'].url != blank %}<a href="{{ pages['wishlist'].url }}">Wishlist</a>{% endif %}
+{% if settings.phone != blank %}<a href="tel:{{ settings.phone | remove: ' ' }}">{{ settings.phone }}</a>{% endif %}
+{% if settings.email != blank %}<a href="mailto:{{ settings.email }}">{{ settings.email }}</a>{% endif %}
+</aside>{% endif %}
+<div><h1>{{ page.title }}</h1><div class="page-content rte">{{ page.content }}</div></div>
+</div></section>
+
+{% content_for 'blocks' %}
+{% schema %}{"name": "Page", "settings": [{"type": "checkbox", "id": "show_breadcrumb", "label": "Show breadcrumb", "default": true}, {"type": "checkbox", "id": "show_sidebar", "label": "Show help sidebar", "default": true}, {"type": "select", "id": "content_width", "label": "Content width", "options": [{"value": "narrow", "label": "Narrow"}, {"value": "wide", "label": "Wide"}], "default": "wide"}], "blocks": [{"type": "@theme"}, {"type": "@app"}]}{% endschema %}

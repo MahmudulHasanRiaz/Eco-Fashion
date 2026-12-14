@@ -1,0 +1,41 @@
+<section class="container section account-page"><div class="account-grid">
+{% render 'account-nav', active: 'addresses' %}
+<div><header class="account-head"><p class="pdp__eyebrow">My account</p><h1>Addresses</h1></header>
+{% if customer.addresses.size > 0 %}<div class="address-grid">
+{% for address in customer.addresses %}
+<article class="account-panel address-card">
+{% if address == customer.default_address %}<span class="card__badge address-card__badge">{% render 'icon', name: 'star', size: 11, fill: true %} Default</span>{% endif %}
+{{ address | format_address }}
+<details class="pdp__details"><summary>Edit address{% render 'icon', name: 'plus', size: 15, class: 'summary-plus' %}</summary>
+{% form 'customer_address', address %}{{ form.errors | default_errors }}
+<div class="field"><label>First name<input name="address[first_name]" value="{{ address.first_name | escape }}"></label></div>
+<div class="field"><label>Last name<input name="address[last_name]" value="{{ address.last_name | escape }}"></label></div>
+<div class="field"><label>Address<input name="address[address1]" value="{{ address.address1 | escape }}"></label></div>
+<div class="field"><label>Address line 2<input name="address[address2]" value="{{ address.address2 | escape }}" autocomplete="address-line2"></label></div>
+<div class="field"><label>City<input name="address[city]" value="{{ address.city | escape }}" autocomplete="address-level2"></label></div>
+<div class="field"><label>Postcode<input name="address[zip]" value="{{ address.zip | escape }}" autocomplete="postal-code"></label></div>
+<div class="field"><label>Country<select name="address[country]" autocomplete="country">{{ address.country | default: shop.address.country | country_option_tags }}</select></label></div>
+<div class="field"><label>Phone<input type="tel" name="address[phone]" value="{{ address.phone | escape }}" autocomplete="tel"></label></div>
+<label class="filter-check"><input type="checkbox" name="address[default]" value="1"{% if address == customer.default_address %} checked{% endif %}><span class="filter-check__box">{% render 'icon', name: 'check', size: 11, stroke: 3 %}</span><span>Set as default</span></label>
+<button class="btn btn--accent" type="submit">Save address</button>{% endform %}
+<form method="post" action="{{ address.url }}" data-confirm-delete>
+<input type="hidden" name="_method" value="delete">
+<button class="btn btn--outline" type="submit">{% render 'icon', name: 'trash-2', size: 14 %} <span data-delete-label>Delete</span></button></form>
+</details></article>
+{% endfor %}</div>{% else %}<p>No saved addresses yet.</p>{% endif %}
+<h2 class="account-subhead">Add a new address</h2>
+<div class="account-panel">
+{% form 'customer_address', customer.new_address %}{{ form.errors | default_errors }}
+<div class="field"><label>First name<input name="address[first_name]" autocomplete="given-name"></label></div>
+<div class="field"><label>Last name<input name="address[last_name]" autocomplete="family-name"></label></div>
+<div class="field"><label>Address<input name="address[address1]" autocomplete="address-line1"></label></div>
+<div class="field"><label>Address line 2<input name="address[address2]" autocomplete="address-line2"></label></div>
+<div class="field"><label>City<input name="address[city]" autocomplete="address-level2"></label></div>
+<div class="field"><label>Postcode<input name="address[zip]" autocomplete="postal-code"></label></div>
+<div class="field"><label>Country<select name="address[country]" autocomplete="country">{{ shop.address.country | country_option_tags }}</select></label></div>
+<div class="field"><label>Phone<input type="tel" name="address[phone]" autocomplete="tel"></label></div>
+<button class="btn btn--accent" type="submit">Add address</button>{% endform %}
+</div></div></div></section>
+
+{% content_for 'blocks' %}
+{% schema %}{"name": "Addresses", "settings": [{"type": "checkbox", "id": "show_help", "label": "Show help / contact card", "default": true}], "blocks": [{"type": "@theme"}, {"type": "@app"}]}{% endschema %}

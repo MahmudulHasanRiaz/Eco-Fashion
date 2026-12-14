@@ -1,0 +1,18 @@
+{%- comment -%} Compact horizontal card for the bag drawer Complete your look rail. Param: product. {%- endcomment -%}
+<article class="bag-upsell__card" data-product-id="{{ product.id }}">
+  <a class="bag-upsell__media" href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+    {% if product.featured_image %}{{ product.featured_image | image_url: width: 160 | image_tag: widths: '120,160', sizes: '80px', loading: 'lazy', alt: product.title }}{% else %}<span class="card__placeholder" aria-hidden="true"></span>{% endif %}
+    {% if product.compare_at_price > product.price %}<span class="bag-upsell__badge">-{{ product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round }}%</span>{% endif %}
+  </a>
+  <div class="bag-upsell__body">
+    <a class="bag-upsell__title" href="{{ product.url }}">{{ product.title }}</a>
+    <div class="bag-upsell__row">
+      <span class="bag-upsell__price">{{ product.price | money }}{% if product.compare_at_price > product.price %} <s>{{ product.compare_at_price | money }}</s>{% endif %}</span>
+      {% if product.variants.size > 1 %}
+        <a class="bag-upsell__add" href="{{ product.url }}">Choose options</a>
+      {% else %}
+        <button class="bag-upsell__add" type="button" data-quick-add="{{ product.selected_or_first_available_variant.id }}" aria-label="Add {{ product.title | escape }} to bag">Add</button>
+      {% endif %}
+    </div>
+  </div>
+</article>

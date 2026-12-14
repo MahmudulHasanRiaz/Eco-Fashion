@@ -1,0 +1,31 @@
+<section class="container section account-page">
+<div class="account-grid">
+{% render 'account-nav', active: 'overview' %}
+<div>
+<header class="account-head"><p class="pdp__eyebrow">My account</p>
+<h1>{% assign greet_name = customer.first_name | default: customer.name %}{% if greet_name != blank %}Hello, {{ greet_name }}{% else %}Hello{% endif %}</h1><p>{{ customer.email }}</p></header>
+
+<div class="account-cards">
+<a class="account-card" href="{{ routes.account_url }}"><span class="account-card__icon">{% render 'icon', name: 'package', size: 18 %}</span><strong>Orders</strong><span>Track, reorder and see order history</span></a>
+<a class="account-card" href="{{ routes.account_url }}"><span class="account-card__icon">{% render 'icon', name: 'user-round', size: 18 %}</span><strong>Profile</strong><span>Name, email and sign-in details</span></a>
+<a class="account-card" href="{{ routes.account_addresses_url }}"><span class="account-card__icon">{% render 'icon', name: 'map-pin', size: 18 %}</span><strong>Addresses</strong><span>Saved delivery addresses</span></a>
+{% if pages['wishlist'].title != blank and pages['wishlist'].url != blank %}<a class="account-card" href="{{ pages['wishlist'].url }}"><span class="account-card__icon">{% render 'icon', name: 'heart', size: 18 %}</span><strong>Wishlist</strong><span>Pieces you saved for later</span></a>{% endif %}
+<a class="account-card" href="{{ routes.cart_url }}"><span class="account-card__icon">{% render 'icon', name: 'shopping-bag', size: 18 %}</span><strong>Bag</strong><span>Items waiting for checkout</span></a>
+<a class="account-card" href="{% if shop.shipping_policy.title != blank and shop.shipping_policy.url != blank %}{{ shop.shipping_policy.url }}{% elsif pages['contact'].title != blank and pages['contact'].url != blank %}{{ pages['contact'].url }}{% else %}{{ routes.all_products_collection_url }}{% endif %}"><span class="account-card__icon">{% render 'icon', name: 'circle-help', size: 18 %}</span><strong>Help</strong><span>Delivery, exchange and returns</span></a>
+</div>
+
+<h2 class="account-subhead">Recent orders</h2>
+{% if customer.orders.size > 0 %}
+<div class="order-list">
+{% for order in customer.orders limit: 5 %}
+<a class="order-row" href="{{ order.customer_url }}"><span><strong>{{ order.name }}</strong><small>{{ order.created_at | date: '%d %b %Y' }} · {{ order.fulfillment_status_label }} · {{ order.financial_status_label }}</small></span><strong>{{ order.total_price | money }}</strong></a>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><p>No orders yet.</p><a class="btn btn--accent" href="{{ routes.all_products_collection_url }}">Start shopping</a></div>
+{% endif %}
+{% if customer.default_address %}<h2 class="account-subhead">Default address</h2><div class="account-panel">{{ customer.default_address | format_address }}</div>{% endif %}
+</div></div></section>
+
+{% content_for 'blocks' %}
+{% schema %}{"name": "Account", "settings": [{"type": "checkbox", "id": "show_help", "label": "Show help / contact card", "default": true}], "blocks": [{"type": "@theme"}, {"type": "@app"}]}{% endschema %}

@@ -1,0 +1,86 @@
+<header class="header" data-sticky-mode="{{ section.settings.sticky_mode | default: 'smart' }}"><div class="container header__inner">
+<button class="icon-btn header__menu-btn" data-open-menu aria-label="Menu" aria-expanded="false">{% render 'icon', name: 'menu', size: 19 %}</button>
+<a class="logo" href="{{ routes.root_url }}">
+{% if settings.logo_mode == 'logo' and settings.logo or settings.logo_mode == 'logo' and settings.logo_dark %}{% assign lg_light = settings.logo | default: settings.logo_dark %}{% assign lg_dark = settings.logo_dark | default: settings.logo %}{{ lg_light | image_url: width: 300 | image_tag: alt: shop.name, class: 'logo__img logo__img--light' }}{{ lg_dark | image_url: width: 300 | image_tag: alt: shop.name, class: 'logo__img logo__img--dark' }}
+{% elsif settings.logo_mode == 'name' %}<span class="logo__name">{{ shop.name }}</span>
+{% else %}{% if settings.icon or settings.icon_dark %}{% assign ic_light = settings.icon | default: settings.icon_dark %}{% assign ic_dark = settings.icon_dark | default: settings.icon %}{{ ic_light | image_url: width: 80 | image_tag: alt: '', class: 'logo__img logo__img--light' }}{{ ic_dark | image_url: width: 80 | image_tag: alt: '', class: 'logo__img logo__img--dark' }}{% else %}<svg class="logo__mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M38 6C22 8 10 18 8 36c0 2 1 3 3 3C29 37 39 25 40 9c0-2-1-3-2-3Z" fill="#159947"/><path d="M12 36C18 26 27 17 36 11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="37" cy="38" r="4.5" fill="#e11d48"/></svg>{% endif %}<span class="logo__name">{{ shop.name }}</span>{% endif %}</a>
+<nav class="header__nav" aria-label="Shop">
+{%- if section.settings.menu != blank and linklists[section.settings.menu].links.size > 0 -%}
+{% for link in linklists[section.settings.menu].links %}<a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title }}</a>{% endfor %}
+{%- else -%}
+{%- assign nav_handles = 'kids,men,women' | split: ',' -%}
+{%- for handle in nav_handles -%}{%- assign c = collections[handle] -%}
+{% if c != blank %}<a href="{{ c.url }}">{{ c.title }}</a>{% endif %}
+{%- endfor -%}
+<a href="{{ routes.all_products_collection_url }}">Shop all</a>
+{% if section.settings.show_sale %}<a class="is-sale" href="{% if collections['sale'] != blank %}{{ collections['sale'].url }}{% else %}{{ routes.all_products_collection_url }}{% endif %}">{{ section.settings.sale_label | default: 'Sale' }}</a>{% endif %}
+{%- endif -%}
+</nav>
+{% if section.settings.show_search != false %}<form class="header__search" action="{{ routes.search_url }}" method="get" role="search">{% render 'icon', name: 'search', size: 16 %}<input type="search" name="q" placeholder="Search products" aria-label="Search products"></form>{% endif %}
+{% if section.settings.show_search != false %}<button class="icon-btn header__search-btn" data-toggle-search aria-label="Search" aria-expanded="false">{% render 'icon', name: 'search', size: 19 %}</button>{% endif %}
+{% if section.settings.show_wishlist != false and pages['wishlist'].title != blank and pages['wishlist'].url != blank %}<a class="icon-btn header__wishlist" href="{{ pages['wishlist'].url }}" aria-label="Wishlist">{% render 'icon', name: 'heart', size: 19 %}<span class="wishlist-count" hidden>0</span></a>{% endif %}
+{% if section.settings.show_theme_toggle != false %}<button class="icon-btn header__theme" type="button" data-theme-toggle aria-label="Toggle dark mode">{% render 'icon', name: 'moon', size: 18, class: 'icon-moon' %}{% render 'icon', name: 'sun', size: 18, class: 'icon-sun' %}</button>{% endif %}
+{% if section.settings.show_account != false %}<a class="icon-btn header__account" href="{% if pages['account'].title != blank and pages['account'].url != blank %}{{ pages['account'].url }}{% else %}{{ routes.account_url }}{% endif %}" aria-label="Account">{% render 'icon', name: 'user', size: 19 %}</a>{% endif %}
+<button class="icon-btn" data-open-cart aria-label="Bag">{% render 'icon', name: 'shopping-bag', size: 19 %}<span class="cart-count"{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span></button>
+</div>
+<div class="header__search-row" hidden><form class="container header__search-mobile" action="{{ routes.search_url }}" method="get" role="search" data-predictive>{% render 'icon', name: 'search', size: 16, class: 'header__search-mobile-icon' %}<input type="search" name="q" placeholder="Search products" aria-label="Search products" data-search-input></form></div>
+</header>
+<div class="menu-drawer" aria-hidden="true"><div class="drawer__scrim" data-close-menu></div>
+<aside class="menu-drawer__panel" role="dialog" aria-modal="true" aria-label="Menu">
+<div class="menu-drawer__head">
+<a class="logo" href="{{ routes.root_url }}">
+{% if settings.logo_mode == 'logo' and settings.logo or settings.logo_mode == 'logo' and settings.logo_dark %}{% assign lg_light = settings.logo | default: settings.logo_dark %}{% assign lg_dark = settings.logo_dark | default: settings.logo %}{{ lg_light | image_url: width: 300 | image_tag: alt: shop.name, class: 'logo__img logo__img--light' }}{{ lg_dark | image_url: width: 300 | image_tag: alt: shop.name, class: 'logo__img logo__img--dark' }}
+{% elsif settings.logo_mode == 'name' %}<span class="logo__name">{{ shop.name }}</span>
+{% else %}{% if settings.icon or settings.icon_dark %}{% assign ic_light = settings.icon | default: settings.icon_dark %}{% assign ic_dark = settings.icon_dark | default: settings.icon %}{{ ic_light | image_url: width: 80 | image_tag: alt: '', class: 'logo__img logo__img--light' }}{{ ic_dark | image_url: width: 80 | image_tag: alt: '', class: 'logo__img logo__img--dark' }}{% else %}<svg class="logo__mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M38 6C22 8 10 18 8 36c0 2 1 3 3 3C29 37 39 25 40 9c0-2-1-3-2-3Z" fill="#159947"/><path d="M12 36C18 26 27 17 36 11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="37" cy="38" r="4.5" fill="#e11d48"/></svg>{% endif %}<span class="logo__name">{{ shop.name }}</span>{% endif %}</a>
+<button class="icon-btn" data-close-menu aria-label="Close menu">{% render 'icon', name: 'x', size: 19 %}</button>
+</div>
+<nav class="menu-drawer__nav" aria-label="Menu">
+<div class="menu-drawer__group">
+<a class="drawer-link is-strong" href="{{ routes.all_products_collection_url }}">{% render 'icon', name: 'shopping-bag', size: 17 %}Shop all</a>
+<a class="drawer-link is-strong" href="{{ routes.all_products_collection_url }}?sort_by=created-descending">{% render 'icon', name: 'sparkles', size: 17 %}New in</a>
+<a class="drawer-link is-strong is-sale" href="{% if collections['sale'] != blank %}{{ collections['sale'].url }}{% else %}{{ routes.all_products_collection_url }}{% endif %}">{% render 'icon', name: 'tag', size: 17 %}Sale</a>
+</div>
+<div class="menu-drawer__group">
+<div class="menu-drawer__label-row"><p class="menu-drawer__label">Categories</p><a class="menu-drawer__viewall" href="{{ routes.collections_url }}">View all</a></div>
+{%- assign visible_collections = 0 -%}
+{%- for c in collections -%}{%- unless c.handle == 'frontpage' or c.handle == 'all' -%}{%- assign visible_collections = visible_collections | plus: 1 -%}{%- endunless -%}{%- endfor -%}
+{% if visible_collections == 0 %}<p class="menu-drawer__empty">No categories yet.</p>{% endif %}
+<ul class="drawer-cats">
+{% for c in collections %}{% unless c.handle == 'frontpage' or c.handle == 'all' %}
+<li>
+<div class="drawer-cat__row">
+<a class="drawer-cat__link" href="{{ c.url }}">{{ c.title }}</a>
+{% if c.all_tags.size > 0 %}<button class="drawer-cat__toggle" type="button" data-cat-toggle aria-expanded="false" aria-label="Expand {{ c.title | escape }} subcategories">{% render 'icon', name: 'chevron-down', size: 17, class: 'drawer-cat__chev' %}</button>{% endif %}
+</div>
+{% if c.all_tags.size > 0 %}<div class="drawer-cat__sub" hidden><ul>
+<li><a href="{{ c.url }}">All {{ c.title }}</a></li>
+{% for tag in c.all_tags limit: 8 %}<li><a href="{{ c.url }}/{{ tag | handleize }}">{{ tag }}</a></li>{% endfor %}
+</ul></div>{% endif %}
+</li>
+{% endunless %}{% endfor %}
+</ul>
+</div>
+<div class="menu-drawer__group">
+<p class="menu-drawer__label">Pages</p>
+<a class="drawer-link" href="{% if pages['account'].title != blank and pages['account'].url != blank %}{{ pages['account'].url }}{% else %}{{ routes.account_url }}{% endif %}">{% render 'icon', name: 'user', size: 17 %}My account</a>
+{% if section.settings.show_wishlist != false and pages['wishlist'].title != blank and pages['wishlist'].url != blank %}<a class="drawer-link" href="{{ pages['wishlist'].url }}">{% render 'icon', name: 'heart', size: 17 %}Wishlist</a>{% endif %}
+<a class="drawer-link" href="{{ routes.cart_url }}" data-open-cart>{% render 'icon', name: 'shopping-bag', size: 17 %}Bag<span class="drawer-badge"{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span></a>
+{% for link in linklists[section.settings.menu].links %}{% assign link_title = link.title | strip | downcase %}{% unless link.title == blank or link.url == blank or link_title == 'search' or link.url == routes.search_url %}<a class="drawer-link" href="{{ link.url }}">{%- assign lt = link.title | downcase -%}{%- if lt contains 'privacy' -%}{% render 'icon', name: 'shield-check', size: 17 %}{%- elsif lt contains 'shipping' or lt contains 'delivery' -%}{% render 'icon', name: 'truck', size: 17 %}{%- elsif lt contains 'return' or lt contains 'refund' or lt contains 'exchange' -%}{% render 'icon', name: 'rotate-ccw', size: 17 %}{%- elsif lt contains 'payment' or lt contains 'cod' -%}{% render 'icon', name: 'wallet', size: 17 %}{%- else -%}{% render 'icon', name: 'file-text', size: 17 %}{%- endif -%}{{ link.title }}</a>{% endunless %}{% endfor %}
+</div>
+{% capture wa_url %}{% render 'whatsapp-url', text: 'Hello, I need help with my order.' %}{% endcapture %}{% assign wa_url = wa_url | strip %}{% if settings.phone != blank or settings.email != blank %}
+<div class="menu-drawer__group">
+<p class="menu-drawer__label">Contact</p>
+{% if settings.phone != blank %}<a class="drawer-link" href="tel:{{ settings.phone | remove: ' ' }}">{% render 'icon', name: 'phone', size: 17 %}{{ settings.phone }}</a>{% endif %}
+{% if wa_url != blank %}<a class="drawer-link" href="{{ wa_url }}" target="_blank" rel="noopener">{% render 'icon', name: 'message-circle', size: 17 %}Chat on WhatsApp</a>{% endif %}
+{% if settings.email != blank %}<a class="drawer-link" href="mailto:{{ settings.email }}">{% render 'icon', name: 'mail', size: 17 %}{{ settings.email }}</a>{% endif %}
+</div>
+{% endif %}
+</nav>
+<div class="menu-drawer__footer">
+<div class="theme-switch" role="group" aria-label="Theme">
+<button type="button" data-theme-set="light" aria-pressed="true">{% render 'icon', name: 'sun', size: 14 %} Light</button>
+<button type="button" data-theme-set="dark" aria-pressed="false">{% render 'icon', name: 'moon', size: 14 %} Dark</button>
+</div>
+</div>
+</aside></div>
+{% schema %}{"name": "Header", "settings": [{"type": "link_list", "id": "menu", "label": "Desktop menu (blank = auto categories)"}, {"type": "select", "id": "sticky_mode", "label": "Sticky header", "options": [{"value": "smart", "label": "Smart (hide down, show up)"}, {"value": "always", "label": "Always sticky"}, {"value": "none", "label": "Not sticky"}], "default": "smart"}, {"type": "checkbox", "id": "show_search", "label": "Show search", "default": true}, {"type": "checkbox", "id": "show_wishlist", "label": "Show wishlist", "default": true}, {"type": "checkbox", "id": "show_theme_toggle", "label": "Show dark/light toggle", "default": true}, {"type": "checkbox", "id": "show_account", "label": "Show account", "default": true}, {"type": "checkbox", "id": "show_sale", "label": "Show Sale link (auto menu)", "default": true}, {"type": "text", "id": "sale_label", "label": "Sale label", "default": "Sale"}]}{% endschema %}

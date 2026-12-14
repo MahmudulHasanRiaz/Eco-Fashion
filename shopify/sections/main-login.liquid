@@ -1,0 +1,8 @@
+<section class="container section"><div class="auth-card">
+<p class="pdp__eyebrow">{{ shop.name }}</p><h1>{{ section.settings.heading | default: 'Sign in' }}</h1>{% if section.settings.subheading != blank %}<p class="auth-sub">{{ section.settings.subheading }}</p>{% endif %}
+{% form 'customer_login' %}{{ form.errors | default_errors }}<div class="field"><label>Email<input type="email" name="customer[email]" autocomplete="email" required></label></div><div class="field"><label>Password<input type="password" name="customer[password]" autocomplete="current-password" required></label></div>
+<button class="btn btn--accent" type="submit" style="width:100%">Sign in</button>{% endform %}
+<p class="auth-foot">New here? <a href="{{ routes.account_register_url }}">Create account</a></p><details class="pdp__details auth-recover"><summary>Forgot password?{% render 'icon', name: 'plus', size: 15, class: 'summary-plus' %}</summary>{% form 'recover_customer_password' %}{{ form.errors | default_errors }}{% if form.posted_successfully? %}<p class="bag-note" role="status">If that email has an account, a reset link is on its way.</p>{% endif %}<div class="field"><label>Email<input type="email" name="email" autocomplete="email" required></label></div><button class="btn btn--outline" type="submit" style="width:100%">Send reset link</button>{% endform %}</details></div></section>
+
+{% content_for 'blocks' %}
+{% schema %}{"name": "Sign in", "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "Sign in"}, {"type": "text", "id": "subheading", "label": "Subheading (optional)"}], "blocks": [{"type": "@theme"}, {"type": "@app"}]}{% endschema %}

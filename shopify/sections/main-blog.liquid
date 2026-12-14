@@ -1,0 +1,22 @@
+<section class="container section archive">
+<div class="archive__head"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">Home</a></nav>
+<div class="archive__title"><h1>{{ blog.title }}</h1><p>{{ blog.articles_count }} {% if blog.articles_count == 1 %}story{% else %}stories{% endif %}</p></div></div>
+{% if section.settings.show_tags != false and blog.all_tags.size > 0 %}<nav class="chip-scroller" aria-label="Topics">
+<a class="chip{% unless current_tags %} is-active{% endunless %}"{% unless current_tags %} aria-current="page"{% endunless %} href="{{ blog.url }}">All</a>
+{% for tag in blog.all_tags %}<a class="chip{% if current_tags contains tag %} is-active{% endif %}"{% if current_tags contains tag %} aria-current="page"{% endif %} href="{{ blog.url }}/tagged/{{ tag | handleize }}">{{ tag }}</a>{% endfor %}
+</nav>{% endif %}
+{% paginate blog.articles by section.settings.articles_per_page %}
+{% if blog.articles.size > 0 %}<div class="blog-grid" style="--cols-desktop:{{ section.settings.columns_desktop | default: 3 }}">
+{% for a in blog.articles %}<article class="blog-card">
+<a class="blog-card__media" href="{{ a.url }}">{% if a.image %}{{ a.image | image_url: width: 800 | image_tag: widths: '400,600,800', sizes: '(min-width:990px) 33vw,100vw', loading: 'lazy', alt: a.title }}{% else %}<span class="card__placeholder" aria-hidden="true"></span>{% endif %}</a>
+<p class="blog-card__meta">{{ a.published_at | date: '%d %b %Y' }}{% if a.author != blank %} · {{ a.author }}{% endif %}</p>
+<h2><a href="{{ a.url }}">{{ a.title }}</a></h2>
+{% if section.settings.show_excerpt != false %}<p>{{ a.excerpt_or_content | strip_html | truncate: 130 }}</p>{% endif %}
+<a class="view-all" href="{{ a.url }}">Read story</a></article>{% endfor %}
+</div>
+{% if paginate.pages > 1 %}<nav class="pagination" aria-label="Pagination">{{ paginate | default_pagination }}</nav>{% endif %}
+{% else %}<div class="empty-state"><p>No stories yet.</p><a class="btn btn--accent" href="{{ routes.all_products_collection_url }}">Shop instead</a></div>{% endif %}
+{% endpaginate %}</section>
+
+{% content_for 'blocks' %}
+{% schema %}{"name": "Blog", "settings": [{"type": "range", "id": "articles_per_page", "label": "Articles per page", "min": 6, "max": 24, "step": 2, "default": 12}, {"type": "range", "id": "columns_desktop", "label": "Columns (desktop)", "min": 2, "max": 4, "step": 1, "default": 3}, {"type": "checkbox", "id": "show_tags", "label": "Show tag chips", "default": true}, {"type": "checkbox", "id": "show_excerpt", "label": "Show excerpt", "default": true}], "blocks": [{"type": "@theme"}, {"type": "@app"}]}{% endschema %}

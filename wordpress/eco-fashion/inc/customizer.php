@@ -1,0 +1,264 @@
+<?php
+/**
+ * Customizer: logo mode, colours, hero, delivery/trust, footer,
+ * upsell/cross-sell recommendations (defaults in inc/upsell.php).
+ * Every claim is config-gated — empty means hidden.
+ *
+ * @package Eco_Fashion
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Register settings.
+ *
+ * @param WP_Customize_Manager $wp_customize Customizer.
+ */
+function eco_fashion_customize( $wp_customize ) {
+	$wp_customize->add_section( 'eco_fashion_design', array( 'title' => __( 'Eco Fashion design', 'eco-fashion' ), 'priority' => 30 ) );
+	$wp_customize->add_section( 'eco_fashion_hero', array( 'title' => __( 'Homepage hero', 'eco-fashion' ), 'priority' => 31 ) );
+	$wp_customize->add_section( 'eco_fashion_trust', array( 'title' => __( 'Delivery & trust', 'eco-fashion' ), 'priority' => 32 ) );
+	$wp_customize->add_section( 'eco_fashion_footer', array( 'title' => __( 'Footer & contact', 'eco-fashion' ), 'priority' => 33 ) );
+	$wp_customize->add_section( 'eco_fashion_home', array( 'title' => __( 'Homepage sections', 'eco-fashion' ), 'priority' => 35 ) );
+	$wp_customize->add_section( 'eco_fashion_shop', array( 'title' => __( 'Shop page', 'eco-fashion' ), 'priority' => 36 ) );
+	$wp_customize->add_section( 'eco_fashion_checkout', array( 'title' => __( 'Checkout', 'eco-fashion' ), 'priority' => 37, 'description' => __( 'Next-style checkout: classic rendering by default (district/thana guaranteed), field order and delivery info. Delivery charges stay in WooCommerce shipping zones; payment methods stay in WooCommerce payments.', 'eco-fashion' ) ) );
+	$wp_customize->add_section( 'eco_fashion_recommendations', array(
+		'title'       => __( 'Upsell & cross-sell', 'eco-fashion' ),
+		'priority'    => 34,
+		'description' => __( 'Product recommendations on the product page, in the bag drawer and on the cart page. Products come from WooCommerce linked products (upsells/cross-sells) and, if allowed below, the same category/tag. A section with nothing to show stays hidden.', 'eco-fashion' ),
+	) );
+
+	$fields = array(
+		// key, section, label, type, default.
+		array( 'eco_logo_mode', 'eco_fashion_design', __( 'Header logo mode', 'eco-fashion' ), 'select', 'logo' ),
+		array( 'eco_accent', 'eco_fashion_design', __( 'Accent colour', 'eco-fashion' ), 'color', '#e11d48' ),
+		array( 'eco_pdp_ratio', 'eco_fashion_design', __( 'Product image ratio', 'eco-fashion' ), 'select', '3-4' ),
+		array( 'eco_hero_title', 'eco_fashion_hero', __( 'Hero title (max ~30 chars)', 'eco-fashion' ), 'text', '' ),
+		array( 'eco_hero_subtitle', 'eco_fashion_hero', __( 'Hero subtitle (max ~60 chars)', 'eco-fashion' ), 'text', '' ),
+		array( 'eco_hero_cta', 'eco_fashion_hero', __( 'Hero button text', 'eco-fashion' ), 'text', '' ),
+		array( 'eco_hero_url', 'eco_fashion_hero', __( 'Hero button URL', 'eco-fashion' ), 'url', '' ),
+		array( 'eco_trust_cod', 'eco_fashion_trust', __( 'Trust: cash on delivery text', 'eco-fashion' ), 'text', 'Cash on delivery' ),
+		array( 'eco_trust_delivery', 'eco_fashion_trust', __( 'Trust: delivery text', 'eco-fashion' ), 'text', '' ),
+		array( 'eco_trust_exchange', 'eco_fashion_trust', __( 'Trust: exchange text', 'eco-fashion' ), 'text', '' ),
+		array( 'eco_trust_support', 'eco_fashion_trust', __( 'Trust: support text', 'eco-fashion' ), 'text', '' ),
+		array( 'eco_pay_with', 'eco_fashion_footer', __( 'Pay with line (e.g. COD, bKash, Nagad)', 'eco-fashion' ), 'text', 'COD' ),
+		array( 'eco_footer_desc', 'eco_fashion_footer', __( 'Footer description (empty = site tagline)', 'eco-fashion' ), 'textarea', '' ),
+		array( 'eco_address', 'eco_fashion_footer', __( 'Address (clear = hidden)', 'eco-fashion' ), 'textarea', ECO_FASHION_DEFAULT_ADDRESS ),
+		array( 'eco_phone', 'eco_fashion_footer', __( 'Phone', 'eco-fashion' ), 'text', '' ),
+		array( 'eco_email', 'eco_fashion_footer', __( 'Email', 'eco-fashion' ), 'email', '' ),
+		array( 'eco_facebook', 'eco_fashion_footer', __( 'Facebook URL (clear = hidden)', 'eco-fashion' ), 'url', 'https://www.facebook.com/' ),
+		array( 'eco_instagram', 'eco_fashion_footer', __( 'Instagram URL (clear = hidden)', 'eco-fashion' ), 'url', 'https://www.instagram.com/' ),
+		array( 'eco_tiktok', 'eco_fashion_footer', __( 'TikTok URL (clear = hidden)', 'eco-fashion' ), 'url', 'https://www.tiktok.com/' ),
+		array( 'eco_youtube', 'eco_fashion_footer', __( 'YouTube URL (clear = hidden)', 'eco-fashion' ), 'url', 'https://www.youtube.com/' ),
+		array( 'eco_whatsapp', 'eco_fashion_footer', __( 'WhatsApp URL (clear = hidden)', 'eco-fashion' ), 'url', 'https://wa.me/' ),
+		array( 'eco_announce_text', 'eco_fashion_design', __( 'Announcement bar text (empty = hidden)', 'eco-fashion' ), 'text', '' ),
+		array( 'eco_announce_url', 'eco_fashion_design', __( 'Announcement bar link URL', 'eco-fashion' ), 'url', '' ),
+		array( 'eco_announce_label', 'eco_fashion_design', __( 'Announcement bar link label', 'eco-fashion' ), 'text', '' ),
+		array( 'eco_promo_text', 'eco_fashion_hero', __( 'Home promo strip text (empty = hidden)', 'eco-fashion' ), 'text', '' ),
+		array( 'eco_promo_body', 'eco_fashion_hero', __( 'Home promo strip sub-text', 'eco-fashion' ), 'text', '' ),
+		array( 'eco_promo_url', 'eco_fashion_hero', __( 'Home promo strip URL', 'eco-fashion' ), 'url', '' ),
+		array( 'eco_trust_cod_sub', 'eco_fashion_trust', __( 'Trust: cash on delivery sub-line', 'eco-fashion' ), 'text', 'Pay at your door' ),
+		array( 'eco_trust_delivery_sub', 'eco_fashion_trust', __( 'Trust: delivery sub-line', 'eco-fashion' ), 'text', '' ),
+		array( 'eco_trust_exchange_sub', 'eco_fashion_trust', __( 'Trust: exchange sub-line', 'eco-fashion' ), 'text', '' ),
+		array( 'eco_trust_inspect', 'eco_fashion_trust', __( 'Trust: check-before-paying text', 'eco-fashion' ), 'text', '' ),
+		array( 'eco_trust_inspect_sub', 'eco_fashion_trust', __( 'Trust: check-before-paying sub-line', 'eco-fashion' ), 'text', '' ),
+		array( 'eco_hours', 'eco_fashion_footer', __( 'Opening hours', 'eco-fashion' ), 'text', '' ),
+		array( 'eco_home_categories', 'eco_fashion_home', __( 'Show category rail', 'eco-fashion' ), 'checkbox', true ),
+		array( 'eco_home_featured', 'eco_fashion_home', __( 'Show featured products', 'eco-fashion' ), 'checkbox', true ),
+		array( 'eco_home_second', 'eco_fashion_home', __( 'Show New in / Best sellers', 'eco-fashion' ), 'checkbox', true ),
+		array( 'eco_home_reviews', 'eco_fashion_home', __( 'Show customer reviews (real reviews only)', 'eco-fashion' ), 'checkbox', true ),
+		array( 'eco_shop_per_page', 'eco_fashion_shop', __( 'Products per page (default)', 'eco-fashion' ), 'select', '24' ),
+		array( 'eco_shop_quick_view', 'eco_fashion_shop', __( 'Quick view button on product cards', 'eco-fashion' ), 'checkbox', true ),
+		array( 'eco_shop_rating_filter', 'eco_fashion_shop', __( 'Rating filter on shop page', 'eco-fashion' ), 'checkbox', true ),
+		array( 'eco_checkout_render_mode', 'eco_fashion_checkout', __( 'Checkout rendering', 'eco-fashion' ), 'select', 'classic' ),
+		array( 'eco_checkout_field_order', 'eco_fashion_checkout', __( 'Field order (phone,name,district,thana,address)', 'eco-fashion' ), 'text', 'phone,name,district,thana,address' ),
+		array( 'eco_co_field_name', 'eco_fashion_checkout', __( 'Field: Name', 'eco-fashion' ), 'select', 'required' ),
+		array( 'eco_co_field_phone', 'eco_fashion_checkout', __( 'Field: Mobile', 'eco-fashion' ), 'select', 'required' ),
+		array( 'eco_co_field_email', 'eco_fashion_checkout', __( 'Field: Email (block checkout: email stays as Woo contact field)', 'eco-fashion' ), 'select', 'optional' ),
+		array( 'eco_co_field_district', 'eco_fashion_checkout', __( 'Field: District (searchable select)', 'eco-fashion' ), 'select', 'required' ),
+		array( 'eco_co_field_thana', 'eco_fashion_checkout', __( 'Field: Thana / Upazila', 'eco-fashion' ), 'select', 'required' ),
+		array( 'eco_co_field_address', 'eco_fashion_checkout', __( 'Field: Address', 'eco-fashion' ), 'select', 'required' ),
+		array( 'eco_co_field_address2', 'eco_fashion_checkout', __( 'Field: Address line 2', 'eco-fashion' ), 'select', 'hidden' ),
+		array( 'eco_co_field_city', 'eco_fashion_checkout', __( 'Field: City (hidden = synced from thana)', 'eco-fashion' ), 'select', 'hidden' ),
+		array( 'eco_co_field_postcode', 'eco_fashion_checkout', __( 'Field: Postcode', 'eco-fashion' ), 'select', 'hidden' ),
+		array( 'eco_co_field_company', 'eco_fashion_checkout', __( 'Field: Company', 'eco-fashion' ), 'select', 'hidden' ),
+		array( 'eco_checkout_country_mode', 'eco_fashion_checkout', __( 'Country at checkout', 'eco-fashion' ), 'select', 'auto' ),
+		array( 'eco_co_field_note', 'eco_fashion_checkout', __( 'Field: Order note (block: remove Order Note block to hide)', 'eco-fashion' ), 'select', 'optional' ),
+		array( 'eco_checkout_delivery_info', 'eco_fashion_checkout', __( 'Delivery information (i) from shipping zones', 'eco-fashion' ), 'checkbox', true ),
+	);
+	// Recommendation fields: defaults come from inc/upsell.php so the
+	// Customizer and the render can never disagree. Grouped by
+	// placement, then shared source/card behaviour.
+	$eco_rec_defaults = eco_rec_defaults();
+	$eco_rec_fields   = array(
+		array( 'eco_rec_pdp_upsell_enable', __( 'Product page upsell — show section', 'eco-fashion' ), 'checkbox' ),
+		array( 'eco_rec_pdp_upsell_heading', __( 'Product page upsell — heading (empty = no heading)', 'eco-fashion' ), 'text' ),
+		array( 'eco_rec_pdp_upsell_count', __( 'Product page upsell — product count (1–12)', 'eco-fashion' ), 'number' ),
+		array( 'eco_rec_pdp_related_enable', __( 'Product page related — show section', 'eco-fashion' ), 'checkbox' ),
+		array( 'eco_rec_pdp_related_heading', __( 'Product page related — heading (empty = no heading)', 'eco-fashion' ), 'text' ),
+		array( 'eco_rec_pdp_related_count', __( 'Product page related — product count (1–12)', 'eco-fashion' ), 'number' ),
+		array( 'eco_rec_pdp_position', __( 'Product page — upsell position', 'eco-fashion' ), 'select' ),
+		array( 'eco_rec_drawer_enable', __( 'Bag drawer cross-sell — show rail', 'eco-fashion' ), 'checkbox' ),
+		array( 'eco_rec_drawer_heading', __( 'Bag drawer cross-sell — heading (empty = no heading)', 'eco-fashion' ), 'text' ),
+		array( 'eco_rec_drawer_count', __( 'Bag drawer cross-sell — product count (1–12)', 'eco-fashion' ), 'number' ),
+		array( 'eco_rec_cart_enable', __( 'Cart page cross-sell — show section', 'eco-fashion' ), 'checkbox' ),
+		array( 'eco_rec_cart_heading', __( 'Cart page cross-sell — heading (empty = no heading)', 'eco-fashion' ), 'text' ),
+		array( 'eco_rec_cart_count', __( 'Cart page cross-sell — product count (1–12)', 'eco-fashion' ), 'number' ),
+		array( 'eco_rec_source', __( 'Product source', 'eco-fashion' ), 'select' ),
+		array( 'eco_rec_card_style', __( 'Card style', 'eco-fashion' ), 'select' ),
+		array( 'eco_rec_layout', __( 'Layout (product + cart page)', 'eco-fashion' ), 'select' ),
+		array( 'eco_rec_show_wishlist', __( 'Show wishlist heart on cards', 'eco-fashion' ), 'checkbox' ),
+		array( 'eco_rec_show_rating', __( 'Show rating on cards (only when reviews exist)', 'eco-fashion' ), 'checkbox' ),
+		array( 'eco_rec_hide_in_bag', __( 'Hide products already in the bag (product page)', 'eco-fashion' ), 'checkbox' ),
+		array( 'eco_rec_hide_out_of_stock', __( 'Hide out-of-stock products', 'eco-fashion' ), 'checkbox' ),
+	);
+	foreach ( $eco_rec_fields as $eco_rec_field ) {
+		$fields[] = array( $eco_rec_field[0], 'eco_fashion_recommendations', $eco_rec_field[1], $eco_rec_field[2], $eco_rec_defaults[ $eco_rec_field[0] ] );
+	}
+
+	$eco_choices = array(
+		'eco_checkout_render_mode' => array(
+			'classic' => __( 'Classic checkout — district/thana guaranteed, ignores page block (default)', 'eco-fashion' ),
+			'page'    => __( 'Page content as saved — Checkout block / shortcode (opt-out)', 'eco-fashion' ),
+		),
+		'eco_checkout_country_mode' => array(
+			'auto'       => __( 'Auto — hide & lock when only one country is allowed (default)', 'eco-fashion' ),
+			'fixed_hide' => __( 'Fixed — lock to store country & hide selector', 'eco-fashion' ),
+			'show'       => __( 'Always show country selector', 'eco-fashion' ),
+		),
+		'eco_rec_pdp_position' => array(
+			'before_related' => __( 'Upsell before related (default)', 'eco-fashion' ),
+			'after_related'  => __( 'Upsell after related', 'eco-fashion' ),
+		),
+		'eco_rec_source'       => array(
+			'native_fallback' => __( 'Woo linked first, then same category/tag, then best-selling/latest (default)', 'eco-fashion' ),
+			'native'          => __( 'Woo linked products only (upsells/cross-sells)', 'eco-fashion' ),
+			'category'        => __( 'Same category/tag, then best-selling/latest (no Woo links)', 'eco-fashion' ),
+		),
+		'eco_rec_card_style'   => array(
+			'standard' => __( 'Standard — Add to bag / Choose options button (default)', 'eco-fashion' ),
+			'compact'  => __( 'Compact — pebble quick-add', 'eco-fashion' ),
+			'minimal'  => __( 'Minimal — image, title, price only', 'eco-fashion' ),
+		),
+		'eco_rec_layout'       => array(
+			'rail_grid' => __( 'Mobile swipe rail, desktop grid (default)', 'eco-fashion' ),
+			'rail'      => __( 'Swipe rail on all screens', 'eco-fashion' ),
+			'grid'      => __( 'Grid on all screens', 'eco-fashion' ),
+		),
+	);
+
+	foreach ( $fields as $field ) {
+		list( $key, $section, $label, $type, $default ) = $field;
+		$sanitize = 'sanitize_text_field';
+		if ( 'url' === $type ) {
+			$sanitize = 'esc_url_raw';
+		} elseif ( 'email' === $type ) {
+			$sanitize = 'sanitize_email';
+		} elseif ( 'color' === $type ) {
+			$sanitize = 'sanitize_hex_color';
+		} elseif ( 'textarea' === $type ) {
+			$sanitize = 'sanitize_textarea_field';
+		} elseif ( 'checkbox' === $type ) {
+			$sanitize = 'eco_fashion_sanitize_checkbox';
+		} elseif ( 'number' === $type ) {
+			$sanitize = 'eco_fashion_sanitize_rec_count';
+		}
+		if ( 'eco_checkout_field_order' === $key ) {
+			$sanitize = function ( $value ) {
+				$known = array( 'phone', 'name', 'district', 'thana', 'address' );
+				$out   = array();
+				foreach ( preg_split( '/[\s,]+/', strtolower( (string) $value ) ) as $part ) {
+					if ( in_array( $part, $known, true ) && ! in_array( $part, $out, true ) ) {
+						$out[] = $part;
+					}
+				}
+				foreach ( $known as $part ) {
+					if ( ! in_array( $part, $out, true ) ) {
+						$out[] = $part;
+					}
+				}
+				return implode( ',', $out );
+			};
+		}
+		if ( 'eco_shop_per_page' === $key ) {
+			$sanitize = function ( $value ) {
+				return in_array( (string) $value, array( '12', '24', '48' ), true ) ? (string) $value : '24';
+			};
+		}
+		if ( 0 === strpos( $key, 'eco_co_field_' ) ) {
+			$sanitize = function ( $value ) use ( $default ) {
+				return in_array( $value, array( 'hidden', 'optional', 'required' ), true ) ? $value : $default;
+			};
+		}
+		if ( isset( $eco_choices[ $key ] ) ) {
+			// Whitelist select values on save.
+			$eco_allowed = array_keys( $eco_choices[ $key ] );
+			$sanitize    = function ( $value ) use ( $eco_allowed, $default ) {
+				return in_array( $value, $eco_allowed, true ) ? $value : $default;
+			};
+		}
+		$wp_customize->add_setting( $key, array( 'default' => $default, 'sanitize_callback' => $sanitize, 'transport' => 'refresh' ) );
+		$args = array( 'label' => $label, 'section' => $section, 'type' => $type );
+		if ( 'eco_pdp_ratio' === $key ) {
+			$args['choices'] = array(
+				'3-4' => __( '3:4 portrait (default)', 'eco-fashion' ),
+				'4-5' => __( '4:5 portrait', 'eco-fashion' ),
+				'1-1' => __( '1:1 square', 'eco-fashion' ),
+			);
+		}
+		if ( 'eco_shop_per_page' === $key ) {
+			$args['choices'] = array( '12' => '12', '24' => '24', '48' => '48' );
+		}
+		if ( 'eco_logo_mode' === $key ) {
+			$args['choices'] = array(
+				'logo'      => __( 'Logo only', 'eco-fashion' ),
+				'icon-name' => __( 'Icon + business name', 'eco-fashion' ),
+				'name'      => __( 'Name only', 'eco-fashion' ),
+			);
+		}
+		if ( isset( $eco_choices[ $key ] ) ) {
+			$args['choices'] = $eco_choices[ $key ];
+		}
+		if ( 0 === strpos( $key, 'eco_co_field_' ) ) {
+			$args['choices'] = array(
+				'hidden'   => __( 'Hidden / disabled', 'eco-fashion' ),
+				'optional' => __( 'Optional', 'eco-fashion' ),
+				'required' => __( 'Required', 'eco-fashion' ),
+			);
+		}
+		if ( 'number' === $type ) {
+			$args['input_attrs'] = array( 'min' => 1, 'max' => 12, 'step' => 1 );
+		}
+		if ( 'color' === $type ) {
+			$wp_customize->add_control( new WP_Customize_Color_Control( $wp_customize, $key, $args ) );
+		} else {
+			$wp_customize->add_control( $key, $args );
+		}
+	}
+
+	$wp_customize->add_setting( 'eco_hero_image', array( 'default' => '', 'sanitize_callback' => 'esc_url_raw' ) );
+	$wp_customize->add_control( new WP_Customize_Image_Control( $wp_customize, 'eco_hero_image', array( 'label' => __( 'Hero image (1600×900)', 'eco-fashion' ), 'section' => 'eco_fashion_hero' ) ) );
+	$wp_customize->add_setting( 'eco_icon', array( 'default' => '', 'sanitize_callback' => 'esc_url_raw' ) );
+	$wp_customize->add_control( new WP_Customize_Image_Control( $wp_customize, 'eco_icon', array( 'label' => __( 'Icon / favicon image', 'eco-fashion' ), 'section' => 'eco_fashion_design' ) ) );
+}
+add_action( 'customize_register', 'eco_fashion_customize' );
+
+/**
+ * Checkbox sanitizer for Customizer settings.
+ *
+ * @param mixed $value Raw value.
+ * @return bool
+ */
+function eco_fashion_sanitize_checkbox( $value ) {
+	return true === $value || 1 === $value || '1' === $value;
+}
+
+/**
+ * Recommendation count sanitizer: integer clamped to 1–12.
+ *
+ * @param mixed $value Raw value.
+ * @return int
+ */
+function eco_fashion_sanitize_rec_count( $value ) {
+	return max( 1, min( 12, absint( $value ) ) );
+}

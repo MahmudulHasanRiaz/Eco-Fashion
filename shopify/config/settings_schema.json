@@ -1,0 +1,388 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Eco Fashion",
+    "theme_version": "1.0.0",
+    "theme_author": "EcoMate",
+    "theme_documentation_url": "https://ecomate.bd",
+    "theme_support_url": "https://ecomate.bd"
+  },
+  {
+    "name": "Brand",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Wide logo"
+      },
+      {
+        "type": "image_picker",
+        "id": "logo_dark",
+        "label": "Wide logo (dark mode, optional)"
+      },
+      {
+        "type": "image_picker",
+        "id": "icon",
+        "label": "Icon / favicon"
+      },
+      {
+        "type": "image_picker",
+        "id": "icon_dark",
+        "label": "Icon (dark mode, optional)"
+      },
+      {
+        "type": "select",
+        "id": "logo_mode",
+        "label": "Header logo mode",
+        "options": [
+          {
+            "value": "logo",
+            "label": "Logo only"
+          },
+          {
+            "value": "icon_name",
+            "label": "Icon + business name"
+          },
+          {
+            "value": "name",
+            "label": "Name only"
+          }
+        ],
+        "default": "icon_name"
+      },
+      {
+        "type": "color",
+        "id": "accent",
+        "label": "Accent colour",
+        "default": "#e11d48"
+      },
+      {
+        "type": "color",
+        "id": "background",
+        "label": "Light-mode background",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "text",
+        "label": "Light-mode text",
+        "default": "#111111"
+      },
+      {
+        "type": "font_picker",
+        "id": "body_font",
+        "label": "Body font (also copy this font into Settings → Checkout → Customize for checkout/thank-you)",
+        "default": "inter_n4"
+      },
+      {
+        "type": "font_picker",
+        "id": "heading_font",
+        "label": "Heading font (serif display for hero and section headings)",
+        "default": "playfair_display_n7"
+      },
+      {
+        "type": "paragraph",
+        "content": "Checkout, thank-you and order-status pages are hosted by Shopify — theme settings cannot style them and checkout.liquid no longer runs on any plan. Copy the same logo, accent colour, background, text colour and font into Shopify admin → Settings → Checkout → Customize (checkout & accounts editor); that branding also covers new customer accounts. See README 'Checkout, thank-you & order status'."
+      },
+      {
+        "type": "paragraph",
+        "content": "Background/text above apply to light mode. Dark mode uses the built-in dark tokens so both modes stay readable; the accent colour applies to both (lightened automatically in dark mode)."
+      }
+    ]
+  },
+  {
+    "name": "Delivery & trust",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "show_cod",
+        "label": "Show Cash on Delivery trust item",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "cod_text",
+        "label": "COD text",
+        "default": "Cash on delivery — pay at your door"
+      },
+      {
+        "type": "text",
+        "id": "delivery_text",
+        "label": "Delivery text (blank hides it)",
+        "default": "Delivery 2–4 days"
+      },
+      {
+        "type": "text",
+        "id": "exchange_text",
+        "label": "Exchange text (blank hides it)",
+        "default": "7-day exchange"
+      },
+      {
+        "type": "text",
+        "id": "pay_with_text",
+        "label": "Footer pay-with text",
+        "default": "Pay with COD"
+      },
+      {
+        "type": "number",
+        "id": "free_shipping_threshold",
+        "label": "Free delivery threshold BDT (0 hides progress bar)",
+        "default": 2000
+      }
+    ]
+  },
+  {
+    "name": "Store info",
+    "settings": [
+      {
+        "type": "textarea",
+        "id": "address",
+        "label": "Address (footer address box)",
+        "default": "Mostul, 300 Feet Purbachal Express Highway, Dhaka-1229"
+      },
+      {
+        "type": "text",
+        "id": "phone",
+        "label": "Phone"
+      },
+      {
+        "type": "text",
+        "id": "email",
+        "label": "Email"
+      },
+      {
+        "type": "text",
+        "id": "hours",
+        "label": "Opening hours"
+      },
+      {
+        "type": "url",
+        "id": "facebook",
+        "label": "Facebook URL (footer social)",
+        "default": "https://www.facebook.com/"
+      },
+      {
+        "type": "url",
+        "id": "instagram",
+        "label": "Instagram URL (footer social)",
+        "default": "https://www.instagram.com/"
+      },
+      {
+        "type": "url",
+        "id": "tiktok",
+        "label": "TikTok URL (footer social)",
+        "default": "https://www.tiktok.com/"
+      },
+      {
+        "type": "url",
+        "id": "youtube",
+        "label": "YouTube URL (footer social)",
+        "default": "https://www.youtube.com/"
+      }
+    ]
+  },
+  {
+    "name": "Order & thank-you",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "These texts show on the themed account/order pages in this theme. The hosted thank-you/order-status page itself is branded in Settings → Checkout → Customize and extended only with app blocks (all plans for thank-you/order-status; in-checkout steps need Plus)."
+      },
+      {
+        "type": "text",
+        "id": "thank_you_note",
+        "label": "Thank-you note (order page)",
+        "default": "Thank you for your order."
+      },
+      {
+        "type": "textarea",
+        "id": "order_help_text",
+        "label": "Order help text (account + order pages)",
+        "default": "Need help with an order? Contact us with your order number and we will help with delivery or exchange."
+      }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      {
+        "type": "range",
+        "id": "page_width",
+        "label": "Page width",
+        "min": 1100,
+        "max": 1600,
+        "step": 20,
+        "default": 1280,
+        "unit": "px"
+      },
+      {
+        "type": "range",
+        "id": "section_spacing",
+        "label": "Section spacing",
+        "min": 12,
+        "max": 64,
+        "step": 4,
+        "default": 32,
+        "unit": "px"
+      },
+      {
+        "type": "range",
+        "id": "button_radius",
+        "label": "Button / card radius",
+        "min": 0,
+        "max": 6,
+        "step": 1,
+        "default": 4,
+        "unit": "px"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_bottom_nav",
+        "label": "Show mobile bottom navigation",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "enable_animations",
+        "label": "Enable scroll reveal animations",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Product cards",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "card_show_vendor",
+        "label": "Show vendor",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_badge",
+        "label": "Show discount badge",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_wishlist",
+        "label": "Show wishlist heart",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_quick_add",
+        "label": "Show quick-add button",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "card_show_quick_view",
+        "label": "Show quick-view button",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "card_second_image",
+        "label": "Second image on hover (desktop)",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "card_image_ratio",
+        "label": "Image ratio",
+        "options": [
+          {
+            "value": "portrait",
+            "label": "Portrait 3:4"
+          },
+          {
+            "value": "square",
+            "label": "Square 1:1"
+          },
+          {
+            "value": "natural",
+            "label": "Natural"
+          }
+        ],
+        "default": "portrait"
+      },
+      {
+        "type": "select",
+        "id": "card_text_align",
+        "label": "Card text alignment",
+        "options": [
+          {
+            "value": "left",
+            "label": "Left"
+          },
+          {
+            "value": "center",
+            "label": "Center"
+          }
+        ],
+        "default": "left"
+      }
+    ]
+  },
+  {
+    "name": "Search & shop",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "predictive_search",
+        "label": "Predictive search suggestions",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "predictive_limit",
+        "label": "Predictive product suggestions",
+        "min": 3,
+        "max": 10,
+        "step": 1,
+        "default": 6
+      },
+      {
+        "type": "checkbox",
+        "id": "archive_sticky_toolbar",
+        "label": "Sticky shop toolbar",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Upsell & cross-sell",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Master switches for every upsell/cross-sell placement. Turning one off hides that placement everywhere, whatever its section settings say. Heading, product source, count, layout and card style are set per section in the theme editor (product page: Complete your look + Related products; cart page: Cart cross-sell; bag drawer section). Drag sections in the editor to change their position."
+      },
+      {
+        "type": "checkbox",
+        "id": "upsell_pdp_enabled",
+        "label": "Product page: Complete your look (upsell)",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "related_pdp_enabled",
+        "label": "Product page: Related products",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "upsell_drawer_enabled",
+        "label": "Bag drawer: Complete your look",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "cross_sell_cart_enabled",
+        "label": "Cart page: cross-sell",
+        "default": true
+      }
+    ]
+  }
+]

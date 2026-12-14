@@ -1,0 +1,296 @@
+<div class="drawer" aria-hidden="true"><div class="drawer__scrim" data-close-cart></div>
+<aside class="drawer__panel" role="dialog" aria-modal="true" aria-label="Your bag">
+<style>
+/* Critical drawer layout travels with section HTML (stale theme.css cannot break it) */
+/* Bag drawer — minimal compact (Boss screenshot pass): small rows, horizontal
+   upsell cards, one-block footer. Inline copy in cart-drawer.liquid must match. */
+.drawer{position:fixed;inset:0;height:100dvh}
+.drawer__panel{position:absolute;right:0;top:0;display:flex;flex-direction:column;width:min(384px,100dvw);max-width:100dvw;height:100dvh;max-height:100dvh;overflow:hidden;box-sizing:border-box;padding:0;background:var(--bg,#fff);color:var(--fg,#111);box-shadow:0 24px 48px -16px rgba(0,0,0,.4)}
+@media(max-width:480px){.drawer__panel{left:0;right:0;width:100dvw;max-width:100dvw;box-shadow:none}}
+.drawer__head{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;padding:2px 6px 2px 14px;padding-top:max(4px,env(safe-area-inset-top));border-bottom:1px solid var(--line,#e8e8e8)}
+.drawer__head h2{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.drawer__head .icon-btn{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:4px;background:none;color:var(--fg,#111);cursor:pointer}
+.drawer__head .icon-btn:hover{background:var(--surface,#f4f4f5)}
+.drawer__ship{flex:none;padding:6px 14px;border-bottom:1px solid var(--line,#e8e8e8)}
+.drawer__ship .free-ship{margin:0;font-size:12px;line-height:1.35;color:var(--muted,#666)}
+.drawer__ship .free-ship strong{color:var(--fg,#111)}
+.drawer__ship .free-ship__bar{display:block;height:4px;margin-top:5px;border-radius:999px;background:var(--surface,#f4f4f5);overflow:hidden}
+.drawer__ship .free-ship__fill{display:block;height:100%;border-radius:999px;background:var(--success,#15803d)}
+.drawer__body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px;scrollbar-width:none}
+.drawer__body::-webkit-scrollbar{display:none}
+.bag-item{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid var(--line,#e8e8e8)}
+.bag-item__thumb{position:relative;flex:none;align-self:flex-start;width:46px;aspect-ratio:3/4;border-radius:4px;overflow:hidden;background:var(--surface,#f4f4f5)}
+.bag-item__thumb img{width:100%;height:100%;object-fit:cover}
+.bag-item__main{flex:1;min-width:0;display:flex;flex-direction:column}
+.bag-item__top{display:flex;align-items:flex-start;gap:8px}
+.bag-item__title{flex:1;min-width:0;font-size:13.5px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.bag-item__price{flex:none;text-align:right;font-size:13.5px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bag-item__price s{display:block;margin:1px 0 0;font-size:11.5px;font-weight:400;color:var(--muted,#666)}
+.bag-item__variant{margin-top:1px;font-size:11.5px;line-height:1.35;color:var(--muted,#666);overflow-wrap:anywhere}
+.bag-item__row{display:flex;align-items:center;gap:8px;margin-top:3px}
+.bag-item__remove{position:relative;margin-left:auto;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:4px;background:none;color:var(--muted,#666);cursor:pointer}
+.bag-item__remove:hover{background:var(--surface,#f4f4f5);color:var(--danger,#dc2626)}
+.qty-pill{display:inline-flex;align-items:center;height:30px;border:1px solid var(--line-strong,#d4d4d8);border-radius:999px;overflow:visible}
+.qty-pill button{width:28px;height:40px;margin-block:-5px;padding:0;display:grid;place-items:center;border:0;background:none;color:var(--fg,#111);font-size:14px;cursor:pointer}
+.qty-pill button:first-child{border-radius:999px 0 0 999px}
+.qty-pill button:last-child{border-radius:0 999px 999px 0}
+.bag-item__remove::after{content:"";position:absolute;inset:-2px}
+.qty-pill output{min-width:16px;text-align:center;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.card__placeholder{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(150deg,var(--surface,#f4f4f5),color-mix(in srgb,var(--success,#15803d) 14%,var(--surface,#f4f4f5)))}
+.card__placeholder::after{content:"";width:30%;min-width:18px;max-width:34px;aspect-ratio:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2315803d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20'/%3E%3Cpath d='M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.75}
+.bag-upsell{padding:9px 0 10px;border-top:1px solid var(--line,#e8e8e8)}
+.bag-item:last-of-type{border-bottom:0}
+.bag-upsell h3{margin:0 0 5px;font-size:13px;font-weight:700;letter-spacing:-.01em}
+.bag-upsell__sub{margin:-4px 0 8px;font-size:12px;color:var(--muted,#666)}
+.bag-upsell__rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:14px;scrollbar-width:none;padding-block:4px 6px;margin-inline:-14px;padding-inline:14px;box-sizing:border-box}.bag-upsell__rail::after{content:"";flex:0 0 6px}
+.bag-upsell__rail::-webkit-scrollbar{display:none}
+.bag-upsell__card{flex:0 0 min(262px,calc(100% - 44px));max-width:calc(100% - 28px);box-sizing:border-box;scroll-snap-align:start;display:flex;flex-direction:row;align-items:stretch;gap:8px;min-width:0;padding:6px;border:1px solid var(--line,#e8e8e8);border-radius:4px;background:var(--surface-raised,var(--bg,#fff))}
+.bag-upsell__media{position:relative;flex:none;width:50px;aspect-ratio:3/4;border-radius:4px;overflow:hidden;background:var(--surface,#f4f4f5)}
+.bag-upsell__media img{width:100%;height:100%;object-fit:cover}
+.bag-upsell__badge{position:absolute;left:4px;top:4px;z-index:1;padding:1px 5px;border-radius:2px;background:rgba(255,255,255,.92);color:#dc2626;font-size:10.5px;font-weight:600}
+.bag-upsell__body{flex:1;min-width:0;display:flex;flex-direction:column;padding-block:1px}
+.bag-upsell__title{font-size:12.5px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.bag-upsell__row{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:4px}
+.bag-upsell__price{flex:none;white-space:nowrap;overflow-wrap:normal;word-break:normal;font-size:12.5px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.bag-upsell__price s{display:block;white-space:nowrap;font-weight:400;color:var(--muted,#666);font-size:11px}
+.bag-upsell__add{flex:none;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;position:relative;height:32px;min-height:32px;padding:0 12px;border:1px solid var(--line-strong,#d4d4d8);border-radius:4px;background:none;color:var(--fg,#111);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.bag-upsell__add::after{content:"";position:absolute;inset:-4px 0}
+.bag-upsell__add:hover{background:var(--surface,#f4f4f5)}
+.bag-upsell__add[disabled]{opacity:.5;cursor:wait}
+.bag-upsell--standard .bag-upsell__card{flex-basis:min(312px,calc(100% - 28px))}
+.bag-upsell--standard .bag-upsell__media{width:58px}
+.bag-upsell--standard .bag-upsell__title{font-size:13px}
+.drawer__foot{flex:0 0 auto;position:relative;z-index:1;padding:6px 14px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line,#e8e8e8);background:var(--bg,#fff)}
+.drawer__foot .bag-applied{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:3px;font-size:12.5px}
+.drawer__foot .bag-applied li{display:flex;justify-content:space-between;gap:12px;color:var(--muted,#666)}
+.drawer__foot .bag-applied strong{color:var(--fg,#111);font-variant-numeric:tabular-nums}
+.bag-subtotal{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:13.5px}
+.bag-subtotal strong{font-size:15.5px;font-variant-numeric:tabular-nums}
+.bag-note{margin:2px 0 0;font-size:12px;line-height:1.35;color:var(--muted,#666)}
+.bag-delivery summary{position:relative;display:flex;align-items:center;gap:6px;min-height:24px;list-style:none;cursor:pointer;font-size:12px;color:var(--muted,#666)}
+.bag-delivery summary::-webkit-details-marker{display:none}
+.bag-delivery summary svg{flex:none}
+.bag-delivery__line{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bag-delivery__more{flex:none;font-weight:600;color:var(--fg,#111)}
+.bag-delivery ul{list-style:none;margin:0;padding:0 0 4px 20px;display:grid;gap:3px;font-size:12px;color:var(--muted,#666)}
+.drawer__ctas{display:flex;gap:8px;margin-top:4px}
+.drawer__foot .drawer__checkout{display:flex;flex:1;min-width:0;width:auto;height:40px;min-height:40px;margin:0;padding:0 8px;gap:5px;box-sizing:border-box;align-items:center;justify-content:center;border-radius:4px;background:var(--brand,#111);color:var(--brand-fg,#fff);font-size:13.5px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap}
+.drawer__foot .drawer__checkout--alt{background:transparent;color:var(--fg,#111);border:1px solid var(--line-strong,#d4d4d8)}
+.drawer__links{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 14px;margin-top:0}
+.drawer__links a{display:inline-flex;min-height:32px;align-items:center;font-size:12.5px;font-weight:500;text-decoration:underline;text-underline-offset:2px}
+.bag-discount-details summary{position:relative;display:inline-flex;align-items:center;min-height:32px;list-style:none;cursor:pointer;font-size:12.5px;font-weight:500;color:var(--muted,#666);text-decoration:underline;text-underline-offset:2px}
+.bag-discount-details summary::-webkit-details-marker{display:none}
+.bag-discount-details[open]{flex:1 1 100%}
+.bag-discount-details[open] summary{justify-content:flex-start;width:auto}
+.drawer__foot .bag-discount{display:flex;gap:6px;margin:0 0 4px}
+.bag-discount input{flex:1 1 auto;min-width:0;height:38px;min-height:38px;padding:0 10px;box-sizing:border-box;border:1px solid var(--line-strong,#d4d4d8);border-radius:4px;background:var(--bg,#fff);color:var(--fg,#111);font-size:14px}
+.bag-discount .btn{width:auto;flex:none;height:38px;min-height:38px;margin:0;padding:0 14px;box-sizing:border-box}
+.bag-delivery summary::after,.bag-discount-details summary::after{content:"";position:absolute;inset:-2px 0}
+@media(min-width:768px){.drawer__foot .drawer__checkout{height:44px;min-height:44px}.bag-discount input{height:40px;min-height:40px}.bag-discount .btn{height:40px;min-height:40px}.bag-upsell__add{height:34px;min-height:34px}}
+@media(prefers-reduced-motion:reduce){.drawer__panel{transition:none}}
+</style>
+
+  <div class="drawer__head">
+    <h2>Your bag{% if cart.item_count > 0 %} ({{ cart.item_count }}){% endif %}</h2>
+    <button class="icon-btn" data-close-cart aria-label="Close bag">
+      {% render 'icon', name: 'x', size: 18 %}
+    </button>
+  </div>
+  {% if cart.item_count > 0 and section.settings.show_free_shipping != false and settings.free_shipping_threshold > 0 %}
+    {%- assign threshold = settings.free_shipping_threshold | times: 100 -%}
+    <div class="drawer__ship">
+      <p class="free-ship"><span class="free-ship__line">{% render 'icon', name: 'truck', size: 16 %}<span>{% if cart.total_price >= threshold %}<strong>You have free delivery.</strong>{% else %}Add <strong>{{ threshold | minus: cart.total_price | money }}</strong> more for free delivery.{% endif %}</span></span>
+      <span class="free-ship__bar"><span class="free-ship__fill" style="width:{{ cart.total_price | times: 100 | divided_by: threshold | at_most: 100 }}%"></span></span></p>
+    </div>
+  {% endif %}
+  <div class="drawer__body">
+    {% if cart.item_count == 0 %}
+      {% render 'bag-empty' %}
+    {% else %}
+      {% for item in cart.items %}{% render 'bag-item', item: item %}{% endfor %}
+      {%- if settings.upsell_drawer_enabled != false and section.settings.show_upsell != false -%}
+        {%- assign upsell_limit = section.settings.upsell_limit | default: 6 -%}
+        {%- assign upsell_seen = ',' -%}
+        {%- for item in cart.items -%}{%- assign upsell_seen = upsell_seen | append: item.product_id | append: ',' -%}{%- endfor -%}
+        {%- capture upsell_cards -%}
+          {%- assign shown = 0 -%}
+          {%- if section.settings.upsell_source == 'complementary' -%}
+            {%- for item in cart.items -%}
+              {%- if shown >= upsell_limit -%}{%- break -%}{%- endif -%}
+              {%- assign comp = item.product.metafields.shopify--discovery--product_recommendation.complementary_products.value -%}
+              {%- for product in comp -%}
+                {%- if shown >= upsell_limit -%}{%- break -%}{%- endif -%}
+                {%- assign needle = ',' | append: product.id | append: ',' -%}
+                {%- if upsell_seen contains needle -%}{%- continue -%}{%- endif -%}
+                {%- unless product.available -%}{%- continue -%}{%- endunless -%}
+                {%- assign upsell_seen = upsell_seen | append: product.id | append: ',' -%}
+                {%- assign shown = shown | plus: 1 -%}
+                {% render 'bag-upsell-card', product: product %}
+              {%- endfor -%}
+            {%- endfor -%}
+          {%- endif -%}
+          {%- assign top_up = false -%}
+          {%- if shown < upsell_limit -%}
+            {%- if section.settings.upsell_source == 'collection' or section.settings.upsell_fallback != false -%}{%- assign top_up = true -%}{%- endif -%}
+          {%- endif -%}
+          {%- if top_up -%}
+            {%- assign upsell_coll = section.settings.upsell_collection -%}
+            {%- if upsell_coll == blank -%}{%- assign upsell_coll = collections['all'] -%}{%- endif -%}
+            {%- for product in upsell_coll.products -%}
+              {%- if shown >= upsell_limit -%}{%- break -%}{%- endif -%}
+              {%- assign needle = ',' | append: product.id | append: ',' -%}
+              {%- if upsell_seen contains needle -%}{%- continue -%}{%- endif -%}
+              {%- unless product.available -%}{%- continue -%}{%- endunless -%}
+              {%- assign upsell_seen = upsell_seen | append: product.id | append: ',' -%}
+              {%- assign shown = shown | plus: 1 -%}
+              {% render 'bag-upsell-card', product: product %}
+            {%- endfor -%}
+          {%- endif -%}
+        {%- endcapture -%}
+        {%- assign upsell_cards = upsell_cards | strip -%}
+        {% if upsell_cards != blank %}
+          <section class="bag-upsell bag-upsell--{{ section.settings.upsell_card_style | default: 'compact' }}" aria-label="{{ section.settings.upsell_heading | default: 'Complete your look' | escape }}">
+            <h3>{{ section.settings.upsell_heading | default: 'Complete your look' }}</h3>
+            {% if section.settings.upsell_subheading != blank %}<p class="bag-upsell__sub">{{ section.settings.upsell_subheading }}</p>{% endif %}
+            <div class="bag-upsell__rail">{{ upsell_cards }}</div>
+          </section>
+        {% endif %}
+      {%- endif -%}
+    {% endif %}
+  </div>
+  {% if cart.item_count > 0 %}
+    <div class="drawer__foot">
+      {% if cart.discount_applications.size > 0 %}<ul class="bag-applied">{% for d in cart.discount_applications %}<li><span>{{ d.title }}</span><strong>-{{ d.total_allocated_amount | money }}</strong></li>{% endfor %}</ul>{% endif %}
+      <div class="bag-subtotal"><span>{{ 'general.subtotal' | t }}</span><strong>{{ cart.total_price | money }}</strong></div>
+      {% if settings.delivery_text != blank or settings.exchange_text != blank or settings.show_cod and settings.cod_text != blank %}
+        <details class="bag-delivery">
+          <summary>
+            {% render 'icon', name: 'truck', size: 13 %}
+            <span class="bag-delivery__line">{% if settings.show_cod and settings.cod_text != blank %}{{ settings.cod_text }} — pay at your door{% endif %}{% if settings.delivery_text != blank %}{% if settings.show_cod and settings.cod_text != blank %} · {% endif %}{{ settings.delivery_text }}{% endif %}</span>
+            <span class="bag-delivery__more">{% render 'icon', name: 'info', size: 13 %} Details {% render 'icon', name: 'chevron-down', size: 13, class: 'bag-delivery__chev' %}</span>
+          </summary>
+          <ul>
+            <li>Delivery charge calculated at checkout.</li>
+            {% if settings.exchange_text != blank %}<li>{{ settings.exchange_text }}.</li>{% endif %}
+            {% if settings.free_shipping_threshold > 0 %}<li>Free delivery on orders over {{ settings.free_shipping_threshold | times: 100 | money }}.</li>{% endif %}
+          </ul>
+        </details>
+      {% else %}
+        <p class="bag-note">Delivery charge calculated at checkout.</p>
+      {% endif %}
+      <div class="drawer__links">
+      <details class="bag-discount-details">
+        <summary>Have a discount code?</summary>
+        <form class="bag-discount" data-discount-form>
+          <input type="text" name="discount" placeholder="Discount code" aria-label="Discount code" autocomplete="off">
+          <button class="btn btn--outline" type="submit">Apply</button>
+        </form>
+      </details>
+        <a href="{{ routes.cart_url }}">View bag</a>
+        {% capture wa_url %}{% render 'whatsapp-url', text: 'Hello, I need help with my bag.' %}{% endcapture %}{% assign wa_url = wa_url | strip %}{% if wa_url != blank %}<a href="{{ wa_url }}" target="_blank" rel="noopener">{% render 'icon', name: 'message-circle', size: 15 %} WhatsApp help</a>{% endif %}
+      </div>
+      <div class="drawer__ctas">
+      {% if section.settings.show_order_now != false %}<a class="btn drawer__checkout drawer__order-now" href="/checkout" data-ecomate-cod-open>{% render 'icon', name: 'zap', size: 14 %}{{ section.settings.order_now_label | default: 'Order now (COD)' }}</a>{% endif %}
+      <a class="btn btn--outline drawer__checkout drawer__checkout--alt" href="/checkout">{{ 'general.checkout' | t }}</a>
+      </div>
+    </div>
+  {% endif %}
+</aside></div>
+{% schema %}
+{
+  "name": "Cart drawer",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Complete your look rail inside the bag drawer. Complementary products come from the Shopify Search & Discovery app (per product in the bag); without that data the collection fallback is used. Products already in the bag are never shown."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_upsell",
+      "label": "Show Complete your look in bag drawer",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "upsell_heading",
+      "label": "Heading",
+      "default": "Complete your look"
+    },
+    {
+      "type": "text",
+      "id": "upsell_subheading",
+      "label": "Subheading (blank hides it)"
+    },
+    {
+      "type": "select",
+      "id": "upsell_source",
+      "label": "Product source",
+      "options": [
+        {
+          "value": "complementary",
+          "label": "Complementary products (pairs well)"
+        },
+        {
+          "value": "collection",
+          "label": "Collection"
+        }
+      ],
+      "default": "complementary"
+    },
+    {
+      "type": "collection",
+      "id": "upsell_collection",
+      "label": "Collection (for Collection source / fallback; blank = all products)"
+    },
+    {
+      "type": "checkbox",
+      "id": "upsell_fallback",
+      "label": "Fall back to collection when no complementary products",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "upsell_limit",
+      "label": "Products to show",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 6
+    },
+    {
+      "type": "select",
+      "id": "upsell_card_style",
+      "label": "Card style",
+      "options": [
+        {
+          "value": "compact",
+          "label": "Compact"
+        },
+        {
+          "value": "standard",
+          "label": "Standard (larger)"
+        }
+      ],
+      "default": "compact"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_free_shipping",
+      "label": "Show free-delivery progress",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_order_now",
+      "label": "Show Order now (COD) button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "order_now_label",
+      "label": "Order now label",
+      "default": "Order now (COD)"
+    }
+  ]
+}
+{% endschema %}

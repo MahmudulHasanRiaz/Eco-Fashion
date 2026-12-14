@@ -1,0 +1,455 @@
+/* Eco Fashion parity: account / cart / checkout / wishlist.
+   Uses main.css tokens only (--accent/--ink/--muted/--line/--surface/--bg),
+   so dark mode follows html[data-theme="dark"] automatically. */
+
+/* ---------- Account shell ---------- */
+.eco-woo .woocommerce.eco-acct{min-width:0}
+.eco-acct-title{font-size:20px;letter-spacing:-.01em;margin:0 0 14px}
+@media(min-width:1024px){
+ .eco-woo .woocommerce.eco-acct{display:grid;grid-template-columns:240px minmax(0,1fr);gap:36px;align-items:start}
+ .eco-woo .woocommerce.eco-acct .woocommerce-MyAccount-navigation{float:none;width:auto;position:sticky;top:calc(var(--header-h) + 16px)}
+ .eco-woo .woocommerce.eco-acct .woocommerce-MyAccount-content{float:none;width:auto;min-width:0}
+}
+/* Overview on mobile shows menu cards, not duplicate nav pills */
+@media(max-width:1023.98px){
+ .eco-woo .woocommerce.eco-acct--overview .eco-acct-nav{display:none}
+}
+.eco-acct-nav ul{list-style:none;margin:0 0 18px;padding:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.eco-acct-nav ul::-webkit-scrollbar{display:none}
+.eco-acct-nav li{flex:none}
+.eco-acct-nav a{display:flex;align-items:center;gap:9px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;white-space:nowrap;font-size:14px;font-weight:550;color:var(--ink)}
+.eco-acct-nav a .eco-ic{width:17px;height:17px;color:var(--muted)}
+.eco-acct-nav a .eco-ic:last-child{display:none}
+.eco-acct-nav .is-active a{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.eco-acct-nav .is-active a .eco-ic{color:inherit}
+@media(min-width:1024px){
+ .eco-acct-nav ul{display:grid;gap:2px;overflow:visible;margin:0}
+ .eco-acct-nav a{border:0;border-radius:var(--radius);padding:11px 12px;min-height:44px}
+ .eco-acct-nav a:hover{background:var(--surface)}
+ .eco-acct-nav a .eco-ic:last-child{display:block;margin-left:auto;width:15px;height:15px}
+ .eco-acct-nav .is-active a{background:var(--surface);color:var(--ink)}
+ .eco-acct-nav .woocommerce-MyAccount-navigation-link--customer-logout a{color:var(--accent)}
+ .eco-acct-nav .woocommerce-MyAccount-navigation-link--customer-logout a .eco-ic{color:var(--accent)}
+}
+.eco-acct-nav__label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- Overview: profile + menu cards + recent orders ---------- */
+.eco-acct-profile{display:flex;align-items:center;gap:14px;margin-bottom:18px;min-width:0}
+.eco-acct-profile__avatar{flex:none;width:56px;height:56px;border-radius:999px;overflow:hidden;background:var(--surface)}
+body .eco-acct-profile__avatar img{width:100%;height:100%;object-fit:cover}
+.eco-acct-profile__main{flex:1;min-width:0}
+.eco-acct-profile__hello{margin:0;color:var(--muted);font-size:13px}
+.eco-acct-profile__name{margin:0;font-size:20px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eco-acct-profile__meta{margin:2px 0 0;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eco-acct-profile__edit{flex:none;padding:9px 14px;font-size:14px}
+@media(max-width:479.98px){.eco-acct-profile__edit{display:none}}
+.eco-acct-cards{display:grid;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:24px}
+.eco-acct-card{display:flex;align-items:center;gap:12px;min-height:54px;padding:10px 14px;font-weight:550;font-size:15px;color:var(--ink);background:var(--bg)}
+.eco-acct-card + .eco-acct-card{border-top:1px solid var(--line)}
+.eco-acct-card:hover{background:var(--surface)}
+.eco-acct-card__icon{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:999px;background:var(--surface);color:var(--muted)}
+.eco-acct-card__icon .eco-ic{width:18px;height:18px}
+.eco-acct-card__label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eco-acct-card__meta{display:grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:var(--radius);background:var(--surface);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.eco-acct-card > .eco-ic{width:16px;height:16px;color:var(--muted);flex:none}
+.eco-acct-card--danger{color:var(--accent)}
+.eco-acct-card--danger .eco-acct-card__icon{color:var(--accent)}
+@media(min-width:768px){
+ .eco-acct-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border:0;border-radius:0;overflow:visible}
+ .eco-acct-card{border:1px solid var(--line);border-radius:10px}
+ .eco-acct-card + .eco-acct-card{border-top:1px solid var(--line)}
+}
+.eco-acct-recent__head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.eco-acct-recent__head h3{margin:0;font-size:16px}
+.eco-acct-recent__head a{font-size:14px;font-weight:600;text-decoration:underline;white-space:nowrap}
+
+/* ---------- Order rows / status ---------- */
+.eco-order-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.eco-order-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:13px 14px;color:var(--ink);background:var(--bg);min-width:0}
+a.eco-order-row:hover{background:var(--surface)}
+.eco-order-row__main{flex:1;min-width:0;display:grid;gap:1px}
+.eco-order-row__main strong{font-size:15px}
+.eco-order-row__main small{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eco-order-row__total{font-variant-numeric:tabular-nums;white-space:nowrap}
+.eco-status{flex:none;font-size:12px;font-weight:650;padding:4px 9px;border-radius:999px;background:var(--surface);color:var(--muted);white-space:nowrap}
+.eco-status--lg{font-size:13px;padding:6px 12px}
+.eco-status--completed,.eco-status--processing{background:color-mix(in srgb,#16a34a 14%,var(--bg));color:#15803d}
+.eco-status--pending,.eco-status--on-hold{background:color-mix(in srgb,#f59e0b 16%,var(--bg));color:#b45309}
+.eco-status--cancelled,.eco-status--failed,.eco-status--refunded{background:color-mix(in srgb,var(--accent) 12%,var(--bg));color:var(--accent)}
+html[data-theme="dark"] .eco-status--completed,html[data-theme="dark"] .eco-status--processing{color:#4ade80}
+html[data-theme="dark"] .eco-status--pending,html[data-theme="dark"] .eco-status--on-hold{color:#fbbf24}
+.eco-order-card{display:grid;gap:0}
+.eco-order-card__actions{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 0}
+.eco-woo .eco-order-card__actions .button{min-height:38px;padding:8px 14px;font-size:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.eco-woo .eco-order-card__actions .button:hover{background:var(--surface);color:var(--ink);opacity:1}
+.eco-acct-pagination{display:flex;gap:8px;margin-top:16px}
+.eco-woo .eco-acct-pagination .button{min-height:40px;padding:9px 16px;font-size:14px}
+
+/* ---------- View order ---------- */
+.eco-view-order__hero{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px;background:var(--surface)}
+.eco-view-order__eyebrow{margin:0 0 2px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.eco-view-order__hero .eco-acct-title{margin:0}
+.eco-view-order__meta{margin:4px 0 0;color:var(--muted);font-size:14px}
+.eco-view-order__notes{margin-bottom:18px}
+.eco-view-order__notes h3,.eco-woo .woocommerce-order-details__title,.eco-woo .woocommerce-column__title{font-size:16px;margin:0 0 10px}
+.eco-woo .woocommerce-OrderUpdates{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.eco-woo .woocommerce-OrderUpdate{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.eco-woo .woocommerce-OrderUpdate-meta{margin:0 0 4px;color:var(--muted);font-size:13px}
+.eco-woo .woocommerce-OrderUpdate-description p{margin:0}
+.eco-woo .woocommerce-order-details{margin-bottom:18px}
+.eco-woo table.woocommerce-table--order-details td.product-name .wc-item-meta{margin:4px 0 0;padding:0;list-style:none;color:var(--muted);font-size:13px}
+.eco-woo table.woocommerce-table--order-details tfoot th{text-align:left}
+.eco-woo .woocommerce-customer-details address{border:1px solid var(--line);border-radius:10px;padding:14px;font-style:normal;line-height:1.6}
+.eco-view-order__back a{font-weight:600;text-decoration:underline}
+
+/* ---------- Account forms / addresses / downloads ---------- */
+.eco-acct-form--card{border:1px solid var(--line);border-radius:10px;padding:18px;max-width:640px}
+.eco-acct-form .form-row{margin:0 0 14px}
+.eco-acct-form label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.eco-acct-form label .required{color:var(--accent)}
+.eco-acct-form input[type="text"],.eco-acct-form input[type="email"],.eco-acct-form input[type="tel"],.eco-acct-form input[type="password"],.eco-acct-form select,.eco-acct-form textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;background:var(--bg);color:var(--ink)}
+.eco-acct-form .form-row-first,.eco-acct-form .form-row-last{width:100%;float:none}
+@media(min-width:640px){
+ .eco-acct-form .woocommerce-address-fields__field-wrapper,.eco-acct-form{display:block}
+ .eco-acct-form .form-row-first{float:left;width:calc(50% - 6px)}
+ .eco-acct-form .form-row-last{float:right;width:calc(50% - 6px)}
+ .eco-acct-form .clear{clear:both}
+}
+.eco-acct-form__fieldset{border:1px solid var(--line);border-radius:10px;padding:14px;margin:18px 0 0;clear:both}
+.eco-acct-form__fieldset legend{font-weight:650;padding:0 6px}
+.eco-acct-form .eco-btn--block{margin-top:4px}
+.eco-woo .woocommerce-Addresses .woocommerce-Address-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.eco-woo .woocommerce-Addresses .woocommerce-Address-title h3{margin:0;font-size:15px}
+.eco-woo .woocommerce-Addresses .edit{font-size:14px;font-weight:600;text-decoration:underline}
+.eco-woo .woocommerce-Addresses address{font-style:normal;color:var(--muted);line-height:1.6;margin-top:8px}
+.eco-woo table.woocommerce-table--order-downloads .download-file .button{min-height:36px;padding:7px 13px;font-size:13px}
+
+/* ---------- Login / register tabs ---------- */
+.eco-auth{max-width:440px;margin-inline:auto;border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.eco-auth__tabs{display:grid;grid-template-columns:1fr 1fr;gap:2px;border:1px solid var(--line);border-radius:999px;padding:3px;margin-bottom:18px}
+.eco-auth__tabs button{border:0;background:none;color:var(--muted);font-weight:650;font-size:14px;min-height:40px;border-radius:999px;cursor:pointer}
+.eco-auth__tabs button.is-on{background:var(--ink);color:var(--bg)}
+.eco-auth:not(.is-js) .eco-auth__panel + .eco-auth__panel{margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
+.eco-auth .eco-acct-title{font-size:18px}
+.eco-auth__row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eco-auth__row label{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;margin:0;cursor:pointer}
+.eco-auth__row input[type="checkbox"]{width:18px;height:18px;accent-color:var(--accent)}
+.eco-auth__lost{font-size:14px;font-weight:550;text-decoration:underline}
+.eco-auth__note{color:var(--muted);font-size:14px;margin:0 0 14px}
+.eco-woo .woocommerce-form-login .show-password-input{top:50%;transform:translateY(-50%)}
+
+/* ---------- Empty states ---------- */
+.eco-empty{text-align:center;border:1px solid var(--line);border-radius:10px;padding:28px 18px;display:grid;justify-items:center;gap:8px}
+.eco-empty h2{margin:0;font-size:18px}
+.eco-empty p{margin:0;color:var(--muted);max-width:42ch}
+.eco-empty__icon{display:grid;place-items:center;width:52px;height:52px;border-radius:999px;background:var(--surface);color:var(--muted)}
+.eco-empty__icon .eco-ic{width:24px;height:24px}
+.eco-empty .return-to-shop{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.eco-empty .woocommerce-info{border:0;background:none;padding:0;margin:0}
+
+/* ---------- Cart ---------- */
+.eco-cart__layout{display:grid;gap:22px;align-items:start}
+@media(min-width:1024px){.eco-cart__layout{grid-template-columns:minmax(0,1fr) 380px;gap:32px}}
+.eco-cart-list{list-style:none;margin:0;padding:0}
+.eco-cart-row{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.eco-cart-row:first-child{padding-top:2px}
+.eco-cart-row__img{flex:none;width:60px}
+.eco-woo .eco-cart-row__img img{width:60px;aspect-ratio:3/4;object-fit:cover;border-radius:4px;background:var(--surface)}
+.eco-cart-row__main{flex:1;min-width:0;display:grid;gap:2px}
+.eco-cart-row__name{font-size:14px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.eco-cart-row__var,.eco-cart-row__main .variation{color:var(--muted);font-size:12px;margin:0}
+.eco-cart-row__main .variation dt,.eco-cart-row__main .variation dd{display:inline;margin:0}
+.eco-cart-row__foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px}
+.eco-cart-qty{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:2px}
+.eco-cart-qty button{width:30px;height:30px;border:0;background:none;font-size:16px;color:var(--ink);cursor:pointer;border-radius:999px;padding:0}
+.eco-cart-qty .quantity{display:inline-flex}
+.eco-woo .eco-cart-qty input.qty{width:36px;height:30px;border:0;background:none;text-align:center;padding:0;font-weight:650;color:var(--ink);-moz-appearance:textfield;appearance:textfield}
+.eco-cart-qty input.qty::-webkit-outer-spin-button,.eco-cart-qty input.qty::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.eco-cart-row__price{display:grid;justify-items:end;gap:0;text-align:right}
+.eco-cart-row__price small{color:var(--muted);font-size:12px}
+.eco-cart-row__price strong{font-size:15px;font-variant-numeric:tabular-nums}
+.eco-cart-row__remove{border:0;background:none;color:var(--muted);font-size:20px;line-height:1;padding:4px;text-decoration:none}
+.eco-cart-row__remove:hover{color:var(--accent)}
+.eco-cart__actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.eco-cart__coupon{display:flex;gap:8px;flex:1;min-width:min(320px,100%)}
+.eco-cart__coupon input{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:var(--radius);padding:9px 12px;background:var(--bg);color:var(--ink);text-transform:uppercase}
+.eco-cart__actions .eco-btn{min-height:44px}
+.eco-cart__summary .cart-collaterals{margin:0;display:grid;gap:18px}
+@media(min-width:1024px){
+ .eco-cart__summary{position:sticky;top:calc(var(--header-h) + 16px)}
+ .eco-woo .eco-cart__summary .cart-collaterals{display:grid;grid-template-columns:none}
+ .eco-woo .eco-cart__summary .cart_totals{grid-column:auto}
+}
+.eco-woo .eco-cart__summary .cart_totals{background:var(--surface);border-radius:10px;padding:18px;width:auto;float:none}
+.eco-woo .eco-cart__summary .cart_totals h2{font-size:16px;margin:0 0 12px}
+.eco-woo .eco-cart__summary .cart_totals table{border:0}
+.eco-woo .eco-cart__summary .cart_totals th,.eco-woo .eco-cart__summary .cart_totals td{border-top:1px solid var(--line);padding:10px 0;background:none}
+.eco-woo .eco-cart__summary .cart_totals tr:first-child th,.eco-woo .eco-cart__summary .cart_totals tr:first-child td{border-top:0}
+.eco-woo .eco-cart__summary .cart_totals td{text-align:right}
+.eco-woo .eco-cart__summary .wc-proceed-to-checkout{padding:14px 0 0}
+.eco-woo .eco-cart__summary .wc-proceed-to-checkout .checkout-button{display:flex;width:100%;min-height:var(--eco-btn-h,40px)}
+.eco-woo .cross-sells > h2{font-size:16px;margin:0 0 10px}
+.eco-woo .cross-sells ul.products{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+/* ---------- Checkout ---------- */
+.eco-checkout__form{display:grid;gap:22px;align-items:start}
+@media(min-width:1024px){
+ .eco-woo form.checkout.eco-checkout__form{grid-template-columns:minmax(0,1fr) 400px;column-gap:36px}
+ .eco-checkout__details{grid-column:1;grid-row:1 / span 3}
+ .eco-checkout__review-title{grid-column:2;grid-row:1;margin:0}
+ .eco-checkout__review{grid-column:2;grid-row:2;position:sticky;top:calc(var(--header-h) + 16px)}
+}
+.eco-checkout__details{display:grid;gap:20px}
+.eco-checkout__details .col-1,.eco-checkout__details .col-2{border:1px solid var(--line);border-radius:10px;padding:18px;width:auto;float:none;min-width:0}
+.eco-checkout__details h3{font-size:16px;margin:0 0 14px}
+.eco-checkout .form-row{margin:0 0 13px}
+.eco-checkout .form-row label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.eco-checkout .form-row label .required{color:var(--accent)}
+.eco-checkout .form-row input,.eco-checkout .form-row select,.eco-checkout .form-row textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;background:var(--bg);color:var(--ink)}
+.eco-checkout .form-row textarea{min-height:84px}
+@media(min-width:640px){
+ .eco-checkout .form-row-first{float:left;width:calc(50% - 6px);clear:left}
+ .eco-checkout .form-row-last{float:right;width:calc(50% - 6px)}
+ .eco-checkout .form-row-wide{clear:both}
+}
+.eco-checkout .select2-container .select2-selection--single{min-height:44px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);display:flex;align-items:center}
+.eco-checkout .select2-container .select2-selection__rendered{color:var(--ink);padding-left:12px}
+.eco-checkout__review-title{font-size:16px;margin:0}
+.eco-woo #order_review.eco-checkout__review{background:var(--surface);border-radius:10px;padding:18px}
+.eco-woo table.eco-review-table{border:0;background:none}
+.eco-woo table.eco-review-table th,.eco-woo table.eco-review-table td{border-top:1px solid var(--line);padding:10px 0;background:none;vertical-align:top}
+.eco-woo table.eco-review-table thead th{border-top:0;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.eco-woo table.eco-review-table .product-total,.eco-woo table.eco-review-table tfoot td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eco-woo table.eco-review-table .product-name .variation{margin:3px 0 0;color:var(--muted);font-size:12px}
+.eco-woo table.eco-review-table .product-name .variation dt,.eco-woo table.eco-review-table .product-name .variation dd{display:inline;margin:0}
+.eco-woo table.eco-review-table tr.order-total th,.eco-woo table.eco-review-table tr.order-total td{font-size:16px}
+.eco-checkout #payment{background:none;margin-top:14px}
+.eco-checkout #payment ul.payment_methods{list-style:none;margin:0;padding:0;display:grid;gap:8px;border:0}
+.eco-checkout #payment li.wc_payment_method{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.eco-checkout #payment li.wc_payment_method > label{font-weight:650;display:flex;align-items:center;gap:9px;cursor:pointer;margin:0}
+.eco-checkout #payment input[type="radio"]{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.eco-checkout #payment .payment_box{background:var(--surface);color:var(--muted);border-radius:var(--radius);padding:10px 12px;margin:10px 0 2px;font-size:14px}
+.eco-checkout #payment .payment_box::before{display:none}
+.eco-checkout #payment .form-row.place-order{padding:14px 0 0;margin:0}
+.eco-checkout .woocommerce-terms-and-conditions-wrapper{font-size:13px;color:var(--muted);margin-bottom:12px}
+.eco-woo .eco-checkout #place_order{display:flex;width:100%;min-height:50px;font-size:16px}
+@media(max-width:1023.98px){
+ .eco-checkout #payment .form-row.place-order{position:sticky;bottom:calc(var(--bottom-h) + 8px + env(safe-area-inset-bottom));background:var(--surface);padding:10px 0 2px;z-index:5}
+}
+.eco-woo .woocommerce-form-coupon-toggle .woocommerce-info,.eco-woo .woocommerce-form-login-toggle .woocommerce-info{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:13px 16px;margin-bottom:14px}
+.eco-woo form.checkout_coupon,.eco-woo form.woocommerce-form-login{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px}
+
+/* ---------- Wishlist ---------- */
+.eco-wishlist__head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.eco-wishlist__head h1{margin:0}
+.eco-wishlist__count{display:grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:var(--radius);background:var(--surface);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.eco-wishlist__bar{display:flex;align-items:center;gap:12px;margin:10px 0 4px}
+.eco-wishlist__bar p{flex:1;margin:0;color:var(--muted);font-size:14px}
+.eco-wishlist__bar .eco-btn{min-height:42px;padding:9px 16px}
+.eco-wishlist__note{color:var(--muted);font-size:14px;margin:8px 0}
+.eco-wishlist__stale{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid color-mix(in srgb,#f59e0b 45%,var(--line));background:color-mix(in srgb,#f59e0b 10%,var(--bg));border-radius:10px;padding:12px 14px;margin:12px 0}
+.eco-wishlist__stale p{flex:1;min-width:200px;margin:0;font-size:14px}
+.eco-wishlist__grid{margin-top:14px}
+.eco-wishlist__skeleton{display:grid;gap:8px}
+.eco-wishlist__skeleton span{aspect-ratio:3/4;border-radius:4px;background:var(--surface);animation:eco-pulse 1.2s ease-in-out 3}
+.eco-wishlist__skeleton i{height:14px;border-radius:4px;background:var(--surface);animation:eco-pulse 1.2s ease-in-out 3}
+.eco-wishlist__skeleton i.is-short{width:40%}
+@keyframes eco-pulse{50%{opacity:.45}}
+.eco-wishlist__empty,.eco-wishlist__error{margin-top:18px}
+.eco-badge--out{background:var(--ink);color:var(--bg);top:auto;bottom:8px}
+
+/* Specificity fixes vs main.css Woo defaults (this file loads after it) */
+.eco-woo .eco-acct-nav a{display:flex}
+.eco-woo .eco-acct-nav .is-active a{background:var(--ink);color:var(--bg)}
+@media(min-width:1024px){.eco-woo .eco-acct-nav .is-active a{background:var(--surface);color:var(--ink)}}
+.eco-woo .button.eco-btn--outline{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.eco-woo .button.eco-btn--outline:hover{background:var(--surface);color:var(--ink);opacity:1}
+.eco-cart__summary .cart_totals{order:-1}
+@media(min-width:1024px){
+ .eco-woo form.checkout.eco-checkout__form:not(:has(.eco-checkout__details)){grid-template-columns:minmax(0,520px);justify-content:center}
+ .eco-woo form.checkout.eco-checkout__form:not(:has(.eco-checkout__details)) .eco-checkout__review-title,
+ .eco-woo form.checkout.eco-checkout__form:not(:has(.eco-checkout__details)) .eco-checkout__review{grid-column:1}
+}
+@media(max-width:640px){
+ .eco-woo table.eco-review-table thead{display:table-header-group}
+ .eco-woo table.eco-review-table tr{display:table-row;padding:0;border-top:0}
+ .eco-woo table.eco-review-table td{display:table-cell}
+ .eco-woo table.eco-review-table td::before{content:none}
+}
+
+/* v1.4.2 account root fix: overview cards ARE the nav (server no longer
+   renders duplicate navigation there); labels never truncate to letters. */
+.eco-woo .woocommerce.eco-acct--overview{display:block;max-width:880px}
+.eco-woo .woocommerce.eco-acct .woocommerce-MyAccount-navigation,
+.eco-woo .woocommerce.eco-acct .woocommerce-MyAccount-content{float:none!important;width:auto!important;min-width:0}
+.eco-acct-card__label,.eco-acct-nav__label{flex:1 1 auto;min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal;line-height:1.35}
+.eco-acct-profile__name,.eco-acct-profile__meta{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+.eco-acct-cards{grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){.eco-acct-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* v1.4.3 account icons/gutter */
+.eco-acct-card__icon .eco-ic,.eco-acct-card>.eco-ic{display:block;flex:none}
+.eco-woo .woocommerce.eco-acct{max-width:880px;margin-inline:auto;width:100%}
+.eco-acct-cards{gap:10px;border:0;overflow:visible}
+.eco-acct-card{border:1px solid var(--line);border-radius:10px}
+@media(max-width:639.98px){.eco-acct-cards{gap:8px}.eco-acct-profile{gap:12px}}
+
+/* v1.4.8 account subpages (Next style) */
+/* Heading: page h1 + subpage title compact, never oversized */
+.eco-woo:has(.eco-acct)>h1{font-size:20px;line-height:1.2;letter-spacing:-.01em;margin:0 0 14px}
+@media(min-width:1024px){.eco-woo:has(.eco-acct)>h1{font-size:24px;margin-bottom:18px}}
+.eco-acct-title{font-size:18px;line-height:1.25;margin:0 0 12px}
+@media(min-width:1024px){.eco-acct-title{font-size:20px}}
+.eco-woo .woocommerce-MyAccount-content>h2,.eco-woo .woocommerce-MyAccount-content>h3{font-size:16px;line-height:1.3;margin:0 0 10px}
+.eco-woo .woocommerce-MyAccount-content>p{margin:0 0 14px;color:var(--muted);font-size:14px}
+/* Nav pills: smooth snap scroll, active always visible (JS centres it) */
+.eco-acct-nav ul{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;padding-bottom:2px}
+.eco-acct-nav li{scroll-snap-align:start}
+.eco-acct-nav a{min-height:40px;transition:background .15s,color .15s,border-color .15s}
+.eco-acct-nav a[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.eco-acct-nav a[aria-current="page"] .eco-ic{color:inherit}
+@media(min-width:1024px){
+  .eco-acct-nav ul{scroll-snap-type:none;padding-bottom:0}
+  .eco-acct-nav a[aria-current="page"]{background:var(--surface);color:var(--ink);border-color:transparent}
+}
+/* Address cards compact: grid, no Woo floats, tidy edit pill */
+.eco-woo .woocommerce-Addresses{display:grid;gap:10px;margin:0}
+@media(min-width:640px){.eco-woo .woocommerce-Addresses{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.eco-woo .woocommerce-Addresses .woocommerce-Address{float:none;width:auto;max-width:none;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg);min-width:0}
+.eco-woo .woocommerce-Addresses .woocommerce-Address-title h3{font-size:15px}
+.eco-woo .woocommerce-Addresses .edit{flex:none;font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--ink)}
+.eco-woo .woocommerce-Addresses .edit:hover{background:var(--surface)}
+.eco-woo .woocommerce-Addresses address{font-size:14px;line-height:1.55;margin-top:6px;overflow-wrap:break-word}
+/* Subpage bottom spacing before footer */
+.eco-woo .woocommerce.eco-acct{margin-bottom:8px}
+.eco-acct-form--card{padding:16px}
+@media(max-width:639.98px){.eco-acct-form--card{padding:14px}.eco-view-order__hero{padding:14px}}
+
+/* v1.4.9 addresses desktop: wider shell + no Woo column overlap */
+@media(min-width:1024px){
+ .eco-woo .woocommerce.eco-acct:not(.eco-acct--overview){max-width:1120px;grid-template-columns:220px minmax(0,1fr);gap:32px}
+ .eco-woo .woocommerce-Addresses{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+}
+.eco-woo .woocommerce-Addresses .woocommerce-Address.u-column1,.eco-woo .woocommerce-Addresses .woocommerce-Address.u-column2{float:none!important;width:auto!important;max-width:none!important;margin:0!important}
+.eco-woo .woocommerce-Addresses .woocommerce-Address-title{flex-wrap:wrap}
+.eco-woo .woocommerce-Addresses .woocommerce-Address-title h3{min-width:0;overflow-wrap:break-word}
+.eco-woo .woocommerce-Addresses .edit{white-space:nowrap}
+@media(min-width:640px) and (max-width:1023.98px){.eco-woo .woocommerce-Addresses{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:639.98px){.eco-woo .woocommerce-Addresses{grid-template-columns:minmax(0,1fr)}}
+
+/* v1.5.0 addresses desktop FORCE layout.
+   DOM (page.php > .eco-woo > shortcode): .woocommerce.eco-acct with
+   direct children nav.woocommerce-MyAccount-navigation.eco-acct-nav +
+   div.woocommerce-MyAccount-content.eco-acct__content; addresses
+   endpoint content = p + div.u-columns.woocommerce-Addresses.col2-set
+   > div.u-column1.col-1.woocommerce-Address + u-column2.col-2.
+   Auto-placement + Woo col2-set floats kept breaking desktop, so
+   placement is explicit and float/width are forced off. */
+@media(min-width:1024px){
+ .eco-woo .woocommerce.eco-acct:not(.eco-acct--overview){
+  display:grid!important;
+  grid-template-columns:220px minmax(0,1fr)!important;
+  grid-template-areas:"nav content"!important;
+  column-gap:32px!important;row-gap:0!important;
+  align-items:start!important;
+  width:100%!important;max-width:1120px!important;margin-inline:auto!important;
+ }
+ .eco-woo .woocommerce.eco-acct:not(.eco-acct--overview)>.woocommerce-MyAccount-navigation{
+  grid-area:nav!important;grid-column:1!important;grid-row:1!important;
+  float:none!important;width:auto!important;max-width:none!important;margin:0!important;min-width:0!important;
+ }
+ .eco-woo .woocommerce.eco-acct:not(.eco-acct--overview)>.woocommerce-MyAccount-content{
+  grid-area:content!important;grid-column:2!important;grid-row:1!important;
+  float:none!important;width:auto!important;max-width:none!important;margin:0!important;min-width:0!important;
+ }
+ .eco-woo .woocommerce.eco-acct:not(.eco-acct--overview)>*:not(.woocommerce-MyAccount-navigation):not(.woocommerce-MyAccount-content){
+  grid-column:1/-1!important;min-width:0!important;
+ }
+ .eco-woo .woocommerce-MyAccount-content .woocommerce-Addresses{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:14px!important;width:100%!important;float:none!important;clear:both!important;
+ }
+}
+.eco-woo .woocommerce-MyAccount-content .woocommerce-Addresses::before,
+.eco-woo .woocommerce-MyAccount-content .woocommerce-Addresses::after{display:none!important;content:none!important}
+.eco-woo .woocommerce-MyAccount-content .woocommerce-Addresses>.woocommerce-Address,
+.eco-woo .woocommerce-MyAccount-content .woocommerce-Addresses>.u-column1,
+.eco-woo .woocommerce-MyAccount-content .woocommerce-Addresses>.u-column2,
+.eco-woo .woocommerce-MyAccount-content .woocommerce-Addresses>.col-1,
+.eco-woo .woocommerce-MyAccount-content .woocommerce-Addresses>.col-2{
+ float:none!important;width:auto!important;max-width:none!important;
+ margin:0!important;clear:none!important;min-width:0!important;box-sizing:border-box!important;
+}
+.eco-woo .woocommerce-MyAccount-content .woocommerce-Address-title{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:10px!important;width:auto!important;float:none!important;
+}
+.eco-woo .woocommerce-MyAccount-content .woocommerce-Address address{
+ float:none!important;width:auto!important;clear:both!important;
+}
+
+/* ---------- Thank-you / order received (Next parity) ---------- */
+.eco-thanks{max-width:36rem;margin-inline:auto;padding-block:4px 8px}
+.eco-thanks__hero{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:18px 16px;text-align:center}
+@media(min-width:640px){.eco-thanks__hero{padding:20px}}
+.eco-thanks__icon{margin-inline:auto;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;background:color-mix(in srgb,#16a34a 14%,var(--bg));color:#16a34a}
+.eco-thanks__icon.is-bad{background:color-mix(in srgb,#dc2626 12%,var(--bg));color:#dc2626}
+.eco-thanks__icon .eco-ic{width:20px;height:20px}
+.eco-thanks__hero h1{margin:10px 0 0;font-size:20px;line-height:1.3;letter-spacing:-.01em;overflow-wrap:anywhere}
+.eco-thanks__meta{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.eco-thanks__number{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.eco-thanks__number small{font-size:12px;font-weight:600;color:var(--muted)}
+.eco-thanks__number.is-copied small{color:#16a34a}
+.eco-thanks__status{display:inline-flex;align-items:center;min-height:40px;padding:6px 10px;border-radius:8px;background:var(--bg);font-size:13px;font-weight:650}
+.eco-thanks__note{margin:12px 0 0;color:var(--muted);font-size:14px}
+.eco-thanks__actions{margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.eco-thanks__rows{list-style:none;margin:16px auto 0;padding:0;max-width:28rem;text-align:left;font-size:14px;border-top:1px solid var(--line)}
+.eco-thanks__rows li{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.eco-thanks__rows li:last-child{border-bottom:0;padding-bottom:2px}
+.eco-thanks__rows .eco-ic{width:17px;height:17px;flex:none;color:var(--muted);margin-top:1px}
+.eco-thanks__rows span{flex:1;min-width:0}
+.eco-thanks__rows strong{flex:none;font-variant-numeric:tabular-nums}
+.eco-thanks__card{margin-top:12px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:14px}
+@media(min-width:640px){.eco-thanks__card{padding:16px}}
+.eco-thanks__card h2{margin:0;font-size:14px}
+.eco-thanks__card h2 span{color:var(--muted);font-weight:550;font-variant-numeric:tabular-nums}
+.eco-thanks__timeline{list-style:none;margin:0;padding:0;display:grid}
+.eco-thanks__timeline li{position:relative;display:flex;align-items:flex-start;gap:10px;padding-bottom:12px}
+.eco-thanks__timeline li:last-child{padding-bottom:0}
+.eco-thanks__timeline li:not(:last-child)::before{content:"";position:absolute;left:9px;top:20px;height:calc(100% - 16px);width:2px;background:var(--line)}
+.eco-thanks__timeline li.is-done:not(:last-child)::before{background:#16a34a}
+.eco-thanks__dot{z-index:1;width:20px;height:20px;flex:none;border-radius:999px;display:grid;place-items:center;border:2px solid var(--line);background:var(--bg);color:var(--muted)}
+.eco-thanks__dot .eco-ic{width:11px;height:11px}
+.eco-thanks__dot i{width:6px;height:6px;border-radius:999px;background:currentColor}
+.eco-thanks__timeline li.is-done .eco-thanks__dot{border-color:#16a34a;background:#16a34a;color:#fff}
+.eco-thanks__timeline li.is-current .eco-thanks__dot{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.eco-thanks__step{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:14px;line-height:1.45}
+.eco-thanks__timeline li.is-upcoming .eco-thanks__step{color:var(--muted)}
+.eco-thanks__timeline li.is-done .eco-thanks__step,.eco-thanks__timeline li.is-current .eco-thanks__step{font-weight:650}
+.eco-thanks__step time{margin-left:auto;font-size:12px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.eco-thanks__step small{width:100%;font-weight:400;color:#b45309}
+.eco-thanks__items{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px;font-size:14px}
+.eco-thanks__items li{display:flex;align-items:center;gap:12px;min-width:0}
+body img.eco-thanks__thumb{width:48px;aspect-ratio:3/4;object-fit:cover;border-radius:6px;flex:none;background:var(--surface)}
+.eco-thanks__thumb.is-empty{display:block}
+.eco-thanks__item-main{flex:1;min-width:0}
+.eco-thanks__item-main a,.eco-thanks__item-main>span{font-weight:550;overflow-wrap:anywhere}
+.eco-thanks__item-main a:hover{text-decoration:underline}
+.eco-thanks__item-main small{display:block;color:var(--muted);font-variant-numeric:tabular-nums}
+.eco-thanks__items li>strong{flex:none;font-variant-numeric:tabular-nums}
+.eco-thanks__totals{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:6px;font-size:14px;font-variant-numeric:tabular-nums}
+.eco-thanks__totals div{display:flex;justify-content:space-between;gap:16px}
+.eco-thanks__totals dt,.eco-thanks__totals dd{margin:0}
+.eco-thanks__totals .is-total{border-top:1px solid var(--line);padding-top:8px;font-weight:750}
+.eco-thanks__address{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:flex-start;gap:8px;font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.eco-thanks__address .eco-ic{width:16px;height:16px;flex:none;margin-top:2px}
+.eco-thanks__save p{margin:0 0 4px;font-size:14px}
+.eco-thanks__save p+p{color:var(--muted)}
+.eco-thanks__save .eco-btn{margin-top:10px}
+.eco-thanks__cta{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.eco-thanks__cta .eco-btn{width:100%;min-height:46px;padding-inline:8px}
+.eco-thanks__links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:6px}
+.eco-thanks__links a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650;text-decoration:underline}
+/* Gateway instructions / plugin output inside the narrow column */
+.eco-thanks .woocommerce-bacs-bank-details,.eco-thanks>section,.eco-thanks>div:not([class]){margin-top:12px}
+.eco-thanks .wc-bacs-bank-details-heading{font-size:15px}

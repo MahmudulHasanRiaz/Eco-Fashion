@@ -1,0 +1,28 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-cart",
+      "settings": {}
+    },
+    "cross_sell": {
+      "type": "cart-cross-sell",
+      "settings": {
+        "show_section": true,
+        "heading": "Complete your look",
+        "product_source": "complementary",
+        "use_fallback": true,
+        "products_to_show": 4,
+        "display_layout": "responsive",
+        "desktop_columns": 4,
+        "card_style": "standard",
+        "show_wishlist": true,
+        "show_add_button": true,
+        "show_view_all": true
+      }
+    }
+  },
+  "order": [
+    "main",
+    "cross_sell"
+  ]
+}

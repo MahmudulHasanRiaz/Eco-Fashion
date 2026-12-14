@@ -1,0 +1,1509 @@
+/* Eco Fashion — finishing parity layer. Enqueue LAST (after modern.css).
+   One gutter token drives every section edge; radius 4px max
+   (dialogs/sheets 6px, pills/badges/avatars 999px, pebble blob is the
+   Next signature and stays). Buttons 40px mobile / 44px desktop.
+   --accent is NOT redefined here: the Customizer accent is an inline
+   style on the main handle and must keep winning. !important is used
+   only where WooCommerce itself ships !important. */
+
+/* ================= 1. Tokens + base type ================= */
+:root{
+  --eco-gutter:16px;
+  --eco-max:86rem;
+  --ink:#09090b;
+  --muted:#52525b;
+  --line:#e4e4e7;
+  --surface:#f4f4f5;
+  --bg:#fff;
+  --radius:4px;
+  --radius-lg:6px;
+  --eco-btn-h:40px;
+  --eco-btn-px:16px;
+  --eco-success:#16a34a;
+  --eco-warn:#b45309;
+  --eco-error:#dc2626;
+  --eco-accent-text:var(--accent);
+  --eco-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --eco-star-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z'/%3E%3C/svg%3E");
+}
+@media(min-width:768px){:root{--eco-gutter:24px;--eco-btn-h:44px;--eco-btn-px:20px}}
+@media(min-width:1280px){:root{--eco-gutter:32px}}
+@media(min-width:1536px){:root{--eco-max:100rem}}
+html[data-theme="dark"]{
+  --ink:#fafafa;
+  --muted:#a1a1aa;
+  --line:#27272a;
+  --surface:#18181b;
+  --bg:#0a0a0b;
+  --eco-accent-text:color-mix(in srgb,var(--accent) 72%,#fff);
+  --eco-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+html{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;line-height:1.5;letter-spacing:-.003em;
+  color:var(--ink);background:var(--bg);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+@media(min-width:768px){body{font-size:16px}}
+body h1,body h2,body h3,body h4{color:inherit;letter-spacing:-.02em;line-height:1.2;font-weight:700;text-wrap:balance}
+body .eco-page h1,body .eco-woo h1{font-size:24px;margin:0 0 14px}
+@media(min-width:1024px){body .eco-page h1,body .eco-woo h1{font-size:30px}}
+body .eco-section__head h2,body .eco-rec__head h2{font-size:19px;font-weight:700}
+@media(min-width:1024px){body .eco-section__head h2,body .eco-rec__head h2{font-size:22px}}
+body .eco-eyebrow,body .eco-footer h3,body .eco-drawer-menu__label{
+  font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+body .eco-eyebrow{color:var(--muted);margin:0 0 6px}
+body ::placeholder{color:var(--muted);opacity:1}
+body ::selection{background:var(--accent);color:#fff}
+
+/* ================= 2. One gutter, every section =================
+   Root bugs fixed here: modern.css tail set
+   body .eco-footer__grid{padding:16px 0} / __bottom{padding:10px 0},
+   whose shorthand outranked .eco-container and put footer content
+   flush to the viewport edge; parity-final .eco-home-grid
+   margin-inline:-10px made the home grid gutter 6px on mobile;
+   main .eco-grid--frame padded 6px. All now read the same token. */
+body .eco-container{
+  width:100%;max-width:var(--eco-max);margin-inline:auto;
+  padding-inline:var(--eco-gutter);box-sizing:border-box}
+body .eco-footer__grid,body .eco-footer__bottom{padding-inline:var(--eco-gutter)}
+body .eco-home-grid{margin-inline:0}
+body .eco-grid--frame{max-width:var(--eco-max);margin-inline:auto;padding-inline:var(--eco-gutter)}
+body .eco-section{padding-block:24px}
+@media(min-width:1024px){body .eco-section{padding-block:40px}}
+body .eco-section__head{margin-bottom:16px;align-items:center}
+body .eco-rec{margin-top:32px}
+@media(min-width:1024px){body .eco-rec{margin-top:40px}}
+/* Full-bleed rails: first/last card sits exactly on the gutter line,
+   scroll end keeps the same padding (no flush-cut last card). */
+body .eco-rail{
+  max-width:var(--eco-max);margin-inline:auto;
+  padding-inline:var(--eco-gutter);scroll-padding-inline:var(--eco-gutter)}
+body .eco-rec__track{padding-inline:0;scroll-padding-inline:0;max-width:100%}
+@media(max-width:767.98px){
+  body .eco-rec--pdp-upsell,body .eco-rec--pdp-related,body .eco-rec--cart{
+    margin-inline:calc(-1 * var(--eco-gutter))}
+  body .eco-rec--pdp-upsell .eco-rec__head,
+  body .eco-rec--pdp-related .eco-rec__head,
+  body .eco-rec--cart .eco-rec__head{padding-inline:var(--eco-gutter)}
+  body .eco-rec--pdp-upsell .eco-rec__track,
+  body .eco-rec--pdp-related .eco-rec__track,
+  body .eco-rec--cart .eco-rec__track{
+    padding-inline:var(--eco-gutter);scroll-padding-inline:var(--eco-gutter)}
+}
+/* Rails that live inside .eco-container bleed to the same line. */
+body .eco-cat-rail,body .eco-reviews{
+  margin-inline:calc(-1 * var(--eco-gutter));
+  padding-inline:var(--eco-gutter);scroll-padding-inline:var(--eco-gutter)}
+body .eco-cat-rail--few{margin-inline:0;padding-inline:0}
+body .eco-container.eco-page-wrap{max-width:46rem}
+body .eco-container.eco-404{max-width:52rem}
+body .eco-promo-strip{margin:12px 0 0;border-radius:4px;padding:8px var(--eco-gutter)}
+body .eco-announce{padding:8px var(--eco-gutter);background:#0a0a0b;color:#fafafa;
+  font-size:13px;font-weight:600;letter-spacing:.005em;line-height:1.35}
+body .eco-announce a{color:inherit;text-underline-offset:3px}
+
+/* ================= 3. Header: optical edges =================
+   The row already sat on the container, but borderless 40/44px icon
+   buttons centred a 19px glyph, so the visible marks floated ~11px
+   inside the gutter while the desktop brand sat flush on it.
+   Negative edge margins put the glyph itself on the gutter line. */
+body .eco-header{
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  -webkit-backdrop-filter:blur(12px) saturate(1.4);
+  backdrop-filter:blur(12px) saturate(1.4);
+  border-bottom:1px solid color-mix(in srgb,var(--line) 80%,transparent)}
+body .eco-header.is-scrolled{box-shadow:0 1px 12px rgba(0,0,0,.06);border-bottom-color:transparent}
+html[data-theme="dark"] body .eco-header.is-scrolled{box-shadow:0 1px 12px rgba(0,0,0,.45)}
+body .eco-header__row{gap:8px}
+@media(min-width:1024px){body .eco-header__row{gap:20px}}
+body .eco-header__row>.eco-icon-btn:first-child{
+  margin-inline-start:calc((19px - var(--eco-btn-h)) / 2)}
+body .eco-header__actions{gap:2px}
+body .eco-header__actions>.eco-bag:last-child{
+  margin-inline-end:calc((19px - var(--eco-btn-h)) / 2)}
+body .eco-brand{font-size:18px;font-weight:800;letter-spacing:-.02em;gap:8px}
+@media(min-width:1024px){body .eco-brand{font-size:19px}}
+body .eco-nav ul{gap:22px;font-size:14px;font-weight:500;letter-spacing:-.005em}
+body .eco-nav a{padding:8px 0;color:var(--ink)}
+body .eco-nav a:hover{color:var(--accent)}
+body .eco-icon-btn{width:var(--eco-btn-h);height:var(--eco-btn-h);border-radius:4px;color:var(--ink)}
+@media(hover:hover){body .eco-icon-btn:hover{background:var(--surface)}}
+body .eco-bag-count{top:2px;inset-inline-end:1px;background:var(--accent)}
+body .eco-header form.eco-search{height:40px;border-radius:4px;border-color:var(--line);background:var(--bg)}
+body .eco-search-row{padding-block:8px}
+body .eco-search-row .eco-container{padding-inline:var(--eco-gutter)}
+body .eco-search-row__inner{height:40px;border-radius:4px;border-color:var(--line);padding-inline:12px}
+body .eco-search:focus-within,body .eco-search-row__inner:focus-within{
+  border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 12%,transparent)}
+body .eco-suggest{border-radius:6px;border-color:var(--line);background:var(--bg);color:var(--ink)}
+body .eco-search-row>.eco-suggest{left:var(--eco-gutter);right:var(--eco-gutter)}
+
+/* ================= 4. Buttons + form controls =================
+   modern.css tail re-raised every button to 44px, breaking the
+   40 mobile / 44 desktop rule; re-assert the token height. */
+body .eco-btn,body .eco-order-now,body .button,body button.button,
+body input.button,body .woocommerce-Button,body .woocommerce-button,
+body button[type="submit"],body input[type="submit"],body .submit,
+body .wp-block-button__link,body .wp-element-button,
+body .wc-block-components-button:not(.wc-block-components-quantity-selector__button){
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  box-sizing:border-box;min-height:var(--eco-btn-h);height:auto;
+  padding:8px var(--eco-btn-px);font-size:14px;font-weight:600;
+  letter-spacing:-.005em;line-height:1.25;border-radius:4px;text-align:center;
+  background:var(--ink);color:var(--bg);border:1px solid transparent;cursor:pointer}
+body .eco-btn--accent{background:var(--accent);color:#fff}
+body .eco-btn--outline{background:transparent;color:var(--ink);border-color:var(--line)}
+body .eco-btn--outline-light{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+body .eco-btn--black{background:var(--ink);color:var(--bg)}
+body .eco-shop__apply{background:var(--accent);color:#fff;border-color:transparent}
+body .eco-btn--block{display:flex;width:100%}
+@media(hover:hover){
+  body .eco-btn--outline:hover{border-color:var(--ink);background:var(--surface)}}
+@media(hover:none){
+  body .eco-btn:hover,body .button:hover,body .single_add_to_cart_button:hover,
+  body .eco-order-now:hover{transform:none;box-shadow:none;filter:none}}
+body .eco-btn[disabled],body .button[disabled],body .button.disabled,
+body button[disabled]{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+body .eco-hero__ctas .eco-btn{min-height:44px;padding:8px 20px}
+body .eco-chip,body .eco-filter-chip{min-height:40px;border-radius:4px}
+body input[type="text"],body input[type="email"],body input[type="tel"],
+body input[type="password"],body input[type="number"],body input[type="search"],
+body input[type="url"],body input[type="date"],body select,body textarea{
+  box-sizing:border-box;min-height:var(--eco-btn-h);padding:0 12px;
+  font-size:16px;line-height:1.35;color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:4px;max-width:100%}
+body textarea{min-height:0;padding:10px 12px;line-height:1.5;resize:vertical}
+body input:focus,body select:focus,body textarea:focus{
+  border-color:var(--ink);outline:none;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 12%,transparent)}
+body input[aria-invalid="true"],body select[aria-invalid="true"],
+body textarea[aria-invalid="true"]{border-color:var(--eco-error)}
+body select:not([multiple]):not([size]):not(.select2-hidden-accessible){
+  -webkit-appearance:none;appearance:none;padding-inline-end:32px;
+  background-image:var(--eco-chev);background-repeat:no-repeat;
+  background-position:right 10px center;background-size:16px 16px}
+[dir="rtl"] body select:not([multiple]):not([size]){background-position:left 10px center}
+body input[type="checkbox"],body input[type="radio"]{
+  width:18px;height:18px;min-height:0;padding:0;flex:none;accent-color:var(--accent)}
+body label{font-size:13px;font-weight:600}
+body .required{color:var(--accent)}
+body .optional{color:var(--muted);font-weight:400}
+body :focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent);border-radius:4px}
+
+/* ================= 5. Cards, icons, price, stars ================= */
+body .eco-card__media,body .eco-cat,body .eco-cat-card__media,
+body .eco-post-card__media,body .eco-pdp-gallery{border-radius:4px;background:var(--surface)}
+body .eco-card__body{padding-inline:0}
+body .eco-card__title{font-size:13px;font-weight:500;line-height:1.4;letter-spacing:-.005em;margin:8px 0 1px}
+@media(min-width:768px){body .eco-card__title{font-size:14px}}
+body .eco-card__meta{font-size:12px;color:var(--muted);margin:1px 0 0}
+body .eco-card__price{font-size:13px;font-weight:600;line-height:1.4;margin-top:auto;padding-top:2px}
+@media(min-width:768px){body .eco-card__price{font-size:14px}}
+body .price,body .woocommerce-Price-amount{font-variant-numeric:tabular-nums lining-nums}
+body .price del,body .eco-card__price del{color:var(--muted);font-weight:400;margin-inline-end:4px}
+body .price ins,body .eco-card__price ins{text-decoration:none;font-weight:inherit}
+body .eco-card__off,body .eco-price-off{color:var(--eco-accent-text);font-size:12px;font-weight:600;margin-inline-start:5px}
+body .eco-badge{top:8px;inset-inline-start:8px;background:var(--accent);color:#fff;
+  font-size:11px;font-weight:700;letter-spacing:.01em;border-radius:4px;padding:2px 6px;line-height:1.5}
+body .eco-badge--out{background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--eco-accent-text)}
+body .eco-card__badges{top:8px;inset-inline-start:8px}
+/* 40px hit area, 30x29 visual: inset 3 puts the visual at 8px,
+   level with the badge on the opposite corner, at every width
+   (was 2px mobile / 4px desktop = 7px / 9px visual). */
+body .eco-card .eco-heart,body .eco-card .eco-pebble,
+body .eco-card__media>a.eco-pebble,body .eco-rec-card .eco-pebble{
+  width:40px;height:40px;inset-inline-end:2px;opacity:1;transform:none}
+body .eco-card .eco-heart{top:2px}
+body .eco-card .eco-pebble,body .eco-card__media>a.eco-pebble,
+body .eco-rec-card .eco-pebble{bottom:2px;top:auto}
+body .eco-card .eco-qv-btn{width:40px;height:40px;top:44px;right:2px;left:auto;bottom:auto;opacity:1;transform:none}
+@media(min-width:640px){
+body .eco-card .eco-heart,body .eco-card .eco-pebble,
+body .eco-card__media>a.eco-pebble,body .eco-rec-card .eco-pebble{inset-inline-end:4px}
+body .eco-card .eco-heart{top:4px}
+body .eco-card .eco-pebble,body .eco-card__media>a.eco-pebble,
+body .eco-rec-card .eco-pebble{bottom:4px}
+body .eco-card .eco-qv-btn{top:46px;right:4px}}
+body .eco-rec--drawer .eco-heart{width:32px;height:32px;top:4px;inset-inline-end:4px}
+body .eco-card .eco-heart.is-tap,body .eco-card .eco-pebble.is-tap{transform:scale(.88)}
+body .eco-card .eco-heart.is-on{color:var(--accent)}
+body .eco-stars,body .eco-pdp-stars{color:var(--accent);letter-spacing:0}
+body .eco-card__rating{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+/* Woo star-rating anywhere (shortcodes/widgets leak past .eco-woo):
+   same Lucide mask geometry modern.css uses inside .eco-woo. */
+body .woocommerce .star-rating,body .star-rating{
+  position:relative;float:none;width:63px;height:11px;line-height:11px;
+  font-size:0;color:var(--accent);margin:0}
+body .woocommerce .star-rating::before,body .star-rating::before{
+  content:"";position:absolute;inset:0;background:currentColor;opacity:.3;
+  -webkit-mask:var(--eco-star-mask) left center/11px 11px repeat-x;
+  mask:var(--eco-star-mask) left center/11px 11px repeat-x}
+body .woocommerce .star-rating span,body .star-rating span{
+  position:absolute;inset:0 auto 0 0;overflow:hidden;padding:0;float:none}
+body .woocommerce .star-rating span::before,body .star-rating span::before{
+  content:"";position:absolute;inset:0;width:63px;background:currentColor;
+  -webkit-mask:var(--eco-star-mask) left center/11px 11px repeat-x;
+  mask:var(--eco-star-mask) left center/11px 11px repeat-x}
+body .woocommerce p.stars a{color:var(--accent)}
+
+/* ================= 6. Home surfaces ================= */
+body .eco-hero{border-radius:4px}
+body .eco-hero__copy{padding:36px var(--eco-gutter) 52px}
+@media(min-width:1024px){body .eco-hero__copy{padding-block:48px 56px}}
+body .eco-hero h1.eco-hero__title,body .eco-hero p.eco-hero__title{
+  font-size:clamp(28px,5.5vw,48px);line-height:1.08;letter-spacing:-.025em;font-weight:700}
+body .eco-trust li{border-radius:4px;border-color:var(--line);background:var(--surface);padding:10px 14px}
+body .eco-cat span{inset-inline-start:12px;inset-inline-end:44px;bottom:10px}
+body .eco-cat .eco-cat__arrow{inset-inline-end:10px;bottom:10px}
+body .eco-promo,body .eco-home-empty,body .eco-review{border-radius:4px}
+body .eco-review{padding:16px}
+body .eco-rail-btns button{width:40px;height:40px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+body .eco-chip-rail__btn{border-radius:4px;border:1px solid var(--line);background:var(--bg)}
+
+/* ================= 7. Archive / shop ================= */
+body .eco-crumbs,body .woocommerce .woocommerce-breadcrumb{
+  font-size:12px;line-height:1.35;color:var(--muted);margin:0 0 8px}
+body .eco-crumbs a,body .woocommerce .woocommerce-breadcrumb a{color:var(--muted)}
+body .eco-crumbs a:hover,body .woocommerce .woocommerce-breadcrumb a:hover{color:var(--ink)}
+body .eco-shop__title h1,body .eco-shop__head--search h1{font-size:18px;font-weight:700;letter-spacing:-.02em}
+@media(min-width:768px){body .eco-shop__title h1,body .eco-shop__head--search h1{font-size:22px}}
+body .eco-shop__toolbar{gap:8px;margin:2px 0 12px}
+body .eco-shop__filters-btn,body .eco-shop__sort select,body .eco-shop__sort-btn,
+body select.eco-sort,body .eco-shop__per-page-row select,
+body .eco-shop__price input,body .eco-shop__search-in,body .eco-shop__facet-search{
+  height:40px;min-height:40px;border-radius:4px;border-color:var(--line);
+  background:var(--bg);color:var(--ink);font-size:13px}
+@media(min-width:640px){
+  body .eco-shop__filters-btn,body .eco-shop__sort select,
+  body .eco-shop__sort-btn,body select.eco-sort{font-size:14px}}
+body .eco-shop__view{border-radius:4px;border-color:var(--line)}
+body .eco-shop__view button{width:40px;height:40px}
+body .eco-shop__attr span,body .eco-shop__bands a{border-radius:4px;border-color:var(--line);min-height:36px}
+body .eco-filter-chip{min-height:32px;border-radius:999px;border-color:var(--line);background:var(--surface)}
+/* Archive grid: side gap = middle gap = 6px mobile (16 gutter -10 bleed) */
+body .eco-shop-grid{gap:16px 6px;margin-inline:-10px}
+@media(min-width:768px){body .eco-shop-grid{gap:24px 16px;margin-inline:0}}
+body .eco-empty{border-radius:4px;border-color:var(--line);padding:40px var(--eco-gutter)}
+body .eco-search-big{height:44px;border-radius:4px;border-color:var(--line);padding-inline-start:12px}
+body .eco-search-big input[type="search"]{border:0;box-shadow:none;min-height:0;height:42px}
+body .eco-search-big__btn{min-height:40px;height:40px}
+body .eco-shop__facet-search input,body .eco-shop__search-in input{
+  min-height:0;height:38px;border:0;background:transparent;box-shadow:none;padding:0}
+@media(max-width:1023.98px){
+  body .eco-chip-rail{margin-inline:calc(-1 * var(--eco-gutter));
+    padding-inline:var(--eco-gutter)}
+  body .eco-acct-nav ul{margin-inline:calc(-1 * var(--eco-gutter));
+    padding-inline:var(--eco-gutter);scroll-padding-inline:var(--eco-gutter)}
+  body .eco-pdp-thumbs{margin-inline:calc(-1 * var(--eco-gutter));
+    padding-inline:var(--eco-gutter);scroll-padding-inline:var(--eco-gutter)}}
+body .eco-post-card,body .eco-contact-card,body .eco-article__nav-link,
+body .eco-author{border-radius:4px;border-color:var(--line)}
+body .eco-article__hero img,body .eco-prose img{border-radius:4px}
+
+/* ================= 8. PDP =================
+   Wrapper is .eco-container, so sides already read the gutter;
+   what drifted was the sticky bar (12px), gallery furniture
+   (10px badges/count vs 8px card badges) and summary rhythm. */
+body .eco-pdp__grid{gap:16px}
+@media(min-width:1024px){body .eco-pdp__grid{gap:40px}}
+@media(min-width:1280px){body .eco-pdp__grid{gap:48px}}
+body.woocommerce .eco-pdp__grid.product>.summary.entry-summary,
+body.woocommerce .eco-pdp__grid.product>.eco-pdp-gallery-wrap{
+  width:100%;float:none;clear:none;margin:0;min-width:0;max-width:none}
+body .eco-pdp-gallery .eco-card__badges{top:8px;inset-inline-start:8px}
+body .eco-pdp-gallery__count{inset-inline-start:8px;bottom:8px;border-radius:4px}
+body .eco-pdp-gallery__nav{width:40px;height:40px;border-radius:4px}
+body .eco-pdp-gallery__nav--prev{inset-inline-start:8px}
+body .eco-pdp-gallery__nav--next{inset-inline-end:8px}
+body .eco-pdp-thumbs{gap:8px;margin-top:8px}
+body .eco-pdp-thumb{width:48px;height:64px;border-radius:4px}
+body .eco-pdp .product_title{font-size:22px;line-height:1.2;letter-spacing:-.02em;font-weight:700;margin:0 0 8px}
+@media(min-width:1024px){body .eco-pdp .product_title{font-size:28px}}
+body .eco-pdp .summary p.price{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:0 0 12px;color:var(--ink)}
+@media(min-width:1024px){body .eco-pdp .summary p.price{font-size:30px}}
+body .eco-pdp .summary p.price del{font-size:16px;color:var(--muted);font-weight:400}
+body .eco-pdp-stars{margin:0 0 10px;font-size:13px;color:var(--muted)}
+body .eco-pdp .woocommerce-product-details__short-description{color:var(--muted);font-size:14px;line-height:1.55;margin:0 0 14px}
+body .eco-stock{font-size:13px;font-weight:600;margin:0 0 14px}
+body .eco-pdp form.cart{gap:8px;margin:0 0 16px;align-items:stretch}
+body .eco-pdp .single_add_to_cart_button,body .eco-pdp .eco-order-now{
+  min-height:var(--eco-btn-h);padding:8px 10px;font-size:14px;border-radius:4px}
+body .eco-pdp .single_add_to_cart_button{
+  background:var(--bg);color:var(--ink);border:1px solid var(--ink)}
+@media(hover:hover){
+  body .eco-pdp .single_add_to_cart_button:hover{background:var(--ink);color:var(--bg)}}
+body .eco-pdp .eco-order-now{background:var(--ink);color:var(--bg);border:1px solid var(--ink)}
+body .eco-pdp-wish{width:var(--eco-btn-h);height:var(--eco-btn-h);border-radius:4px;border-color:var(--line);background:var(--bg);color:var(--ink)}
+body .eco-size-pill,body .eco-sheet__opts button{
+  min-height:44px;min-width:44px;padding:8px 12px;border-radius:4px;
+  border-color:var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:500}
+body .eco-size-pill.is-on,body .eco-sheet__opts button.is-on{
+  background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+body .eco-pdp form.cart table.variations{margin:0 0 4px}
+body .eco-pdp form.cart table.variations th{padding:0 0 8px;font-size:13px;font-weight:600}
+body .eco-pdp form.cart table.variations td{padding:0}
+body .eco-pdp .reset_variations{font-size:12px;color:var(--muted);margin-top:8px}
+body .eco-pdp-trust{margin:0 0 4px;border-block:1px solid var(--line)}
+body .eco-pdp-trust span{padding:10px 0;font-size:13px;font-weight:500}
+body .eco-accordions summary{min-height:44px;padding:8px 0;font-size:14px;font-weight:600;align-items:center}
+body .eco-accordions details>div{padding:0 0 14px;font-size:14px;line-height:1.6;color:var(--muted)}
+body .eco-pdp-reviews{margin-top:32px}
+@media(min-width:1024px){body .eco-pdp-reviews{margin-top:40px}}
+body .eco-pdp-review{border-radius:4px;background:var(--surface);padding:16px}
+body .eco-pdp-review-form{border-radius:4px;border-color:var(--line);padding:16px;margin-top:16px}
+body .eco-pdp-sticky{padding:8px 0;background:color-mix(in srgb,var(--bg) 96%,transparent);
+  border-top:1px solid var(--line)}
+body .eco-pdp-sticky__row{max-width:var(--eco-max);margin-inline:auto;padding-inline:var(--eco-gutter);gap:8px}
+body .eco-pdp-sticky .eco-btn{min-height:40px}
+@media(min-width:1024px){body .eco-pdp-sticky .eco-btn{min-height:44px}}
+
+/* ================= 9. Drawers, sheet, quick view, bottom nav ================= */
+body .eco-scrim,body .eco-drawer__scrim,body .eco-sheet__scrim,body .eco-shop__scrim{
+  background:rgba(0,0,0,.5)}
+body .eco-drawer-menu,body .eco-shop__sidebar{width:min(320px,88vw);background:var(--bg);color:var(--ink)}
+body .eco-drawer-menu__head,body .eco-shop__sidebar-head{
+  min-height:52px;padding:6px 8px 6px var(--eco-gutter);border-bottom:1px solid var(--line)}
+body .eco-drawer-menu__title{font-size:16px;font-weight:700;letter-spacing:-.01em}
+body .eco-drawer-menu__nav{padding:8px}
+body .eco-drawer-menu__nav>a,body .eco-drawer-menu__extra a,
+body .eco-drawer-cat summary{min-height:44px;padding:4px 8px;font-size:15px;font-weight:500;border-radius:4px}
+body .eco-drawer-cat a{min-height:40px;padding:4px 8px 4px 28px;font-size:14px;color:var(--muted)}
+body .eco-drawer-menu__label{margin:14px 8px 4px;color:var(--muted)}
+body .eco-drawer-menu__foot{padding:12px var(--eco-gutter) calc(12px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line)}
+body .eco-theme-toggle{border-radius:4px;border-color:var(--line);padding:2px}
+body .eco-theme-toggle button{min-height:36px;border-radius:4px}
+body .eco-drawer__panel{width:min(400px,94vw);background:var(--bg);color:var(--ink)}
+body .eco-drawer__head{padding:8px 8px 8px var(--eco-gutter);border-bottom:1px solid var(--line)}
+body .eco-bag-scroll{padding:4px var(--eco-gutter) 12px}
+body .eco-bag-foot{padding:12px var(--eco-gutter) calc(12px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);background:var(--bg)}
+body .eco-bag-row{gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+body .eco-qty-pill,body .eco-cart-qty,body .eco-pdp form.cart .quantity{
+  border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+body .eco-sheet__panel{border-radius:6px 6px 0 0;background:var(--bg);color:var(--ink);
+  padding:16px var(--eco-gutter) calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:640px){body .eco-sheet__panel{border-radius:6px}}
+body .eco-qv__panel{border-radius:6px 6px 0 0;background:var(--bg);color:var(--ink)}
+@media(min-width:640px){body .eco-qv__panel{border-radius:6px}}
+body .eco-qv__scroll{padding:14px var(--eco-gutter) 10px}
+body .eco-qv__footer{padding:10px var(--eco-gutter) calc(10px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);background:var(--bg)}
+body .eco-toast{border-radius:6px;background:var(--ink);color:var(--bg)}
+body .eco-bottom-nav{background:color-mix(in srgb,var(--bg) 96%,transparent);
+  border-top:1px solid var(--line);
+  padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+body .eco-bottom-nav a,body .eco-bottom-nav button{font-size:10px;font-weight:500;color:var(--muted)}
+body .eco-bottom-nav .is-active{color:var(--ink);font-weight:600}
+
+/* ================= 10. Footer ================= */
+body .eco-footer{background:var(--surface);border-top:1px solid var(--line);margin-top:32px}
+@media(min-width:1024px){body .eco-footer{margin-top:48px}}
+body .eco-footer__grid{gap:12px 20px;padding-block:20px 16px;font-size:13px}
+@media(min-width:1024px){body .eco-footer__grid{gap:0 32px;padding-block:32px;font-size:14px}}
+body .eco-footer h3{color:var(--ink);margin:0 0 8px}
+body .eco-footer__desc{color:var(--muted);line-height:1.55;margin:8px 0 0}
+body .eco-footer__col a{min-height:40px;font-size:13px;color:var(--muted)}
+@media(min-width:1024px){body .eco-footer__col a{min-height:36px;font-size:14px}}
+body .eco-footer__col a:hover{color:var(--ink)}
+body .eco-footer__brand .eco-social a{width:40px;height:40px;border-radius:4px;
+  border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+body .eco-footer__address-box{border-radius:4px;border-color:var(--line);background:var(--bg);padding:12px 14px;width:100%;max-width:none;box-sizing:border-box}
+body .eco-footer__policy-empty{display:none}
+body .eco-footer__bottom{padding-block:12px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--muted);gap:4px 16px}
+
+/* ================= 11. Cart / checkout / account ================= */
+body .eco-cart-row{padding:14px 0;border-bottom:1px solid var(--line)}
+body .eco-cart__summary .cart_totals,body .eco-checkout__review,
+body .eco-woo #order_review.eco-checkout__review{
+  background:var(--surface);border:0;border-radius:4px;padding:16px}
+@media(min-width:1024px){
+  body .eco-cart__summary .cart_totals,body .eco-checkout__review{padding:20px}}
+body .eco-checkout__details .col-1,body .eco-checkout__details .col-2{
+  border:0;border-radius:0;padding:0}
+body .eco-checkout .form-row input,body .eco-checkout .form-row select,
+body .eco-checkout .form-row textarea{border-radius:4px;min-height:var(--eco-btn-h)}
+body .eco-checkout .form-row textarea{min-height:56px}
+body .eco-co-topsummary{border-radius:4px;border-color:var(--line);background:var(--surface)}
+body .eco-co-heading h3,body .eco-checkout__review-title{font-size:15px;font-weight:700}
+body .eco-checkout-sticky{padding:8px var(--eco-gutter);
+  background:color-mix(in srgb,var(--bg) 96%,transparent);border-top:1px solid var(--line)}
+body .eco-checkout-sticky .eco-btn{min-height:40px}
+body .eco-acct-cards{gap:8px}
+@media(min-width:640px){body .eco-acct-cards{gap:10px}}
+body .eco-acct-card,body .eco-order-row,body .eco-view-order__hero,
+body .eco-acct-form--card,body .eco-acct-form__fieldset,body .eco-auth,
+body .eco-thanks__hero,body .eco-thanks__card,body .eco-wishlist__stale,
+body .eco-help-links a,body .eco-track__error{
+  border-radius:4px;border-color:var(--line)}
+body .eco-acct-card{min-height:56px;padding:10px 14px;font-size:15px;font-weight:500}
+body .eco-acct-nav a{min-height:40px;border-radius:999px;border-color:var(--line)}
+@media(min-width:1024px){body .eco-acct-nav a{min-height:44px;border-radius:4px;border-color:transparent}}
+body .eco-auth__tabs{border-radius:4px;border-color:var(--line);padding:3px}
+body .eco-auth__tabs button{min-height:40px;border-radius:4px}
+body .eco-appearance button,body .eco-contact-quick a,body .eco-track input,
+body .eco-contact-form input,body .eco-contact-form textarea{border-radius:4px}
+body .eco-thanks__number,body .eco-thanks__status{border-radius:4px}
+body img.eco-thanks__thumb{border-radius:4px}
+body .eco-pref-row{padding:12px 0;min-height:52px}
+
+/* ================= 12. WooCommerce default-style leak =================
+   functions.php never dequeues Woo styles, and several Woo
+   selectors outrank the theme's (.woocommerce a.button.alt,
+   nav.woocommerce-pagination ul li a, span.onsale, div.product
+   div.summary). These carry body.woocommerce weight to win
+   regardless of enqueue order. */
+body.woocommerce .button,body.woocommerce button.button,
+body.woocommerce input.button,body.woocommerce a.button{
+  background:var(--ink);color:var(--bg);border:1px solid transparent;
+  border-radius:4px;min-height:var(--eco-btn-h);padding:8px var(--eco-btn-px);
+  font-size:14px;font-weight:600;line-height:1.25}
+body.woocommerce .button.alt,body.woocommerce button.button.alt,
+body.woocommerce input.button.alt,body.woocommerce a.button.alt,
+body.woocommerce #place_order,body #place_order{
+  background:var(--ink);color:var(--bg);border-color:transparent}
+@media(hover:hover){
+  body.woocommerce .button:hover,body.woocommerce .button.alt:hover{
+    background:var(--ink);color:var(--bg);opacity:.88}}
+body.woocommerce .button:disabled,body.woocommerce .button.disabled,
+body.woocommerce button.button:disabled{opacity:.5;padding:8px var(--eco-btn-px)}
+body.woocommerce .eco-pdp .single_add_to_cart_button{
+  background:var(--bg);color:var(--ink);border:1px solid var(--ink)}
+body.woocommerce ul.products li.product .button{display:none}
+body.woocommerce div.product p.price,body.woocommerce div.product span.price,
+body.woocommerce ul.products li.product .price{color:var(--ink)}
+body.woocommerce div.product p.price del,
+body.woocommerce ul.products li.product .price del{color:var(--muted)}
+body.woocommerce span.onsale{
+  position:absolute;top:8px;left:8px;right:auto;margin:0;z-index:2;
+  min-height:0;min-width:0;padding:2px 6px;border-radius:4px;
+  background:var(--accent);color:#fff;font-size:11px;font-weight:700;line-height:1.5}
+body.woocommerce .woocommerce-result-count{float:none;margin:0;color:var(--muted);font-size:13px}
+body.woocommerce .woocommerce-ordering{float:none;margin:0}
+body.woocommerce .woocommerce-ordering select{height:40px;min-height:40px;font-size:13px}
+body.woocommerce ul.products{margin:0;padding:0;list-style:none}
+body.woocommerce ul.products::before,body.woocommerce ul.products::after{display:none}
+body.woocommerce ul.products li.product{float:none;margin:0;min-width:0;position:relative}
+body.woocommerce ul.products li.product a img{border-radius:4px;margin:0;background:var(--surface)}
+body.woocommerce ul.products li.product .woocommerce-loop-product__title{
+  font-size:13px;font-weight:500;line-height:1.4;padding:8px 0 1px;color:var(--ink)}
+@media(min-width:768px){
+  body.woocommerce ul.products li.product .woocommerce-loop-product__title{font-size:14px}}
+body.woocommerce div.product div.images,body.woocommerce div.product div.summary{
+  float:none;width:auto;margin:0}
+body.woocommerce div.product form.cart{margin:0 0 16px}
+body.woocommerce div.product form.cart .button{float:none}
+body.woocommerce div.product form.cart .quantity{float:none;margin:0}
+body.woocommerce .quantity .qty{
+  width:44px;height:var(--eco-btn-h);min-height:0;padding:0;text-align:center;
+  border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);
+  font-size:14px;font-weight:600}
+body.woocommerce div.product form.cart table.variations{margin:0 0 4px;border:0}
+body.woocommerce div.product form.cart table.variations th,
+body.woocommerce div.product form.cart table.variations td{
+  border:0;padding:0 0 8px;line-height:1.4;background:none}
+body.woocommerce div.product form.cart table.variations select{
+  height:var(--eco-btn-h);min-height:var(--eco-btn-h);margin:0}
+body.woocommerce div.product .woocommerce-product-gallery__trigger{
+  top:8px;right:8px;width:40px;height:40px;border-radius:999px;
+  background:color-mix(in srgb,var(--bg) 92%,transparent);
+  border:1px solid var(--line);color:var(--ink)}
+body.woocommerce div.product div.images .flex-control-thumbs{margin-top:8px}
+body.woocommerce div.product div.images .flex-control-thumbs li{width:64px;float:none}
+body.woocommerce div.product div.images .flex-control-thumbs img{border-radius:4px}
+body.woocommerce .product_meta{font-size:13px;color:var(--muted);margin-top:14px}
+body.woocommerce .product_meta a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+/* Tabs (PDP keeps its accordions; this covers shortcode/plugin tabs) */
+body.woocommerce div.product .woocommerce-tabs ul.tabs{
+  display:flex;gap:4px;list-style:none;margin:0 0 16px;padding:0;
+  border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+body.woocommerce div.product .woocommerce-tabs ul.tabs::before{display:none}
+body.woocommerce div.product .woocommerce-tabs ul.tabs li{
+  border:0;background:none;margin:0;padding:0;border-radius:0;flex:none}
+body.woocommerce div.product .woocommerce-tabs ul.tabs li::before,
+body.woocommerce div.product .woocommerce-tabs ul.tabs li::after{display:none}
+body.woocommerce div.product .woocommerce-tabs ul.tabs li a{
+  display:flex;align-items:center;min-height:40px;padding:8px 12px;
+  font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+body.woocommerce div.product .woocommerce-tabs ul.tabs li.active{background:none}
+body.woocommerce div.product .woocommerce-tabs ul.tabs li.active a{
+  color:var(--ink);box-shadow:inset 0 -2px var(--accent)}
+body.woocommerce div.product .woocommerce-tabs .panel{margin:0 0 16px;padding:0}
+body.woocommerce div.product .woocommerce-tabs .panel h2{font-size:18px;margin:0 0 10px}
+/* Notices: kill Woo green/blue/red top border + icon font */
+body .woocommerce-message,body .woocommerce-info,body .woocommerce-error,
+body .woocommerce-notice{
+  position:relative;list-style:none;clear:both;margin:0 0 16px;
+  padding:12px 14px 12px 42px;border:1px solid var(--line);border-top:1px solid var(--line);
+  border-radius:4px;background:var(--surface);color:var(--ink);
+  font-size:14px;line-height:1.45}
+body .woocommerce-error{border-color:color-mix(in srgb,var(--eco-error) 45%,var(--line))}
+body .woocommerce-message::before,body .woocommerce-info::before,
+body .woocommerce-error::before{
+  left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;
+  font-family:inherit;color:var(--eco-success)}
+body .woocommerce-info::before{color:var(--muted)}
+body .woocommerce-error::before{color:var(--eco-error)}
+body .woocommerce-error li{list-style:none;margin:0;padding:0}
+body .woocommerce-message .button,body .woocommerce-info .button,
+body .woocommerce-error .button{
+  float:none;min-height:40px;padding:8px 12px;font-size:13px;margin-inline-start:8px}
+body .woocommerce-form-coupon-toggle .woocommerce-info,
+body .woocommerce-form-login-toggle .woocommerce-info{margin-bottom:12px}
+body.woocommerce form.checkout_coupon,body.woocommerce form.woocommerce-form-login,
+body.woocommerce form.woocommerce-form-register{
+  border:1px solid var(--line);border-radius:4px;padding:16px;margin:0 0 16px;background:var(--bg)}
+/* Tables */
+body.woocommerce table.shop_table{
+  width:100%;margin:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;
+  border-collapse:separate;border-spacing:0;background:transparent;color:var(--ink)}
+body.woocommerce table.shop_table th,body.woocommerce table.shop_table td{
+  padding:12px;border:0;border-top:1px solid var(--line);
+  text-align:left;vertical-align:middle;background:none;line-height:1.45}
+body.woocommerce table.shop_table thead th{
+  border-top:0;background:var(--surface);font-size:12px;font-weight:700;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+body.woocommerce table.shop_table tfoot th{color:var(--muted);font-weight:600}
+body.woocommerce table.shop_table td.product-name a{color:var(--ink);font-weight:600}
+body.woocommerce table.eco-review-table{border:0;overflow:visible}
+body.woocommerce table.eco-review-table th,body.woocommerce table.eco-review-table td{padding:8px 0}
+body.woocommerce table.cart img{width:56px;aspect-ratio:3/4;object-fit:cover;border-radius:4px}
+body.woocommerce a.remove{
+  display:grid;place-items:center;width:28px;height:28px;line-height:1;
+  border-radius:999px;color:var(--muted)!important;font-size:18px;font-weight:400}
+body.woocommerce a.remove:hover{background:var(--accent);color:#fff!important}
+body.woocommerce .cart-collaterals,body.woocommerce .cart_totals,
+body.woocommerce .col2-set .col-1,body.woocommerce .col2-set .col-2{
+  float:none;width:auto}
+body.woocommerce .cart_totals h2{font-size:16px;margin:0 0 12px}
+body.woocommerce .wc-proceed-to-checkout{padding:14px 0 0}
+body.woocommerce .wc-proceed-to-checkout a.checkout-button{
+  display:flex;width:100%;min-height:var(--eco-btn-h);font-size:14px;padding:8px var(--eco-btn-px)}
+/* Forms */
+body.woocommerce form .form-row{margin:0 0 12px;padding:0}
+body.woocommerce form .form-row label{line-height:1.4;margin:0 0 5px;font-size:13px;font-weight:600}
+body.woocommerce form .form-row input.input-text,
+body.woocommerce form .form-row textarea,body.woocommerce form .form-row select{
+  min-height:var(--eco-btn-h);padding:0 12px;font-size:16px;line-height:1.35;
+  border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+body.woocommerce form .form-row textarea{min-height:56px;padding:10px 12px;line-height:1.5}
+body.woocommerce form .form-row-first,body.woocommerce form .form-row-last{width:calc(50% - 6px)}
+@media(max-width:639.98px){
+  body.woocommerce form .form-row-first,body.woocommerce form .form-row-last{
+    float:none;width:100%}}
+body.woocommerce .woocommerce-password-strength{
+  background:var(--surface);border-radius:4px;padding:6px 10px;font-size:13px;margin-top:6px}
+body.woocommerce .woocommerce-password-hint{font-size:13px;color:var(--muted)}
+body .show-password-input{top:50%;transform:translateY(-50%);inset-inline-end:12px;color:var(--muted)}
+/* Checkout payment / shipping */
+body.woocommerce-checkout #payment,body #add_payment_method #payment{
+  background:transparent;border-radius:0;color:var(--ink)}
+body.woocommerce-checkout #payment ul.payment_methods{
+  list-style:none;margin:0;padding:0;display:grid;gap:8px;border:0}
+body.woocommerce-checkout #payment ul.payment_methods li{
+  border:1px solid var(--line);border-radius:4px;padding:12px;background:var(--bg);
+  line-height:1.45;font-weight:500}
+body.woocommerce-checkout #payment div.payment_box{
+  background:var(--surface);color:var(--muted);border-radius:4px;
+  padding:12px;margin:10px 0 2px;font-size:14px;line-height:1.55}
+body.woocommerce-checkout #payment div.payment_box::before{display:none}
+body.woocommerce-checkout #payment .form-row.place-order{padding:14px 0 0;margin:0;background:none}
+body.woocommerce #place_order{min-height:48px;padding:10px 16px;font-size:15px}
+@media(min-width:640px){body.woocommerce #place_order{font-size:16px}}
+body.woocommerce ul#shipping_method{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+body.woocommerce ul#shipping_method li{margin:0;padding:0;text-indent:0;line-height:1.45}
+body.woocommerce .woocommerce-terms-and-conditions-wrapper{font-size:13px;color:var(--muted)}
+body.woocommerce .woocommerce-privacy-policy-text{font-size:13px;color:var(--muted);line-height:1.55}
+/* Pagination: Woo selector outranked every theme rule before this */
+body.woocommerce nav.woocommerce-pagination ul,
+body .woocommerce-pagination ul{
+  display:flex;flex-wrap:wrap;gap:6px;justify-content:center;
+  list-style:none;margin:24px 0 6px;padding:0;border:0}
+body.woocommerce nav.woocommerce-pagination ul li{border:0;margin:0;float:none}
+body.woocommerce nav.woocommerce-pagination ul li a,
+body.woocommerce nav.woocommerce-pagination ul li span{
+  display:inline-grid;place-items:center;box-sizing:border-box;
+  min-width:40px;min-height:40px;padding:0 12px;border:1px solid var(--line);
+  border-radius:4px;background:var(--bg);color:var(--ink);
+  font-size:14px;font-weight:500;line-height:1.25}
+@media(min-width:768px){
+  body.woocommerce nav.woocommerce-pagination ul li a,
+  body.woocommerce nav.woocommerce-pagination ul li span{min-width:44px;min-height:44px}}
+body.woocommerce nav.woocommerce-pagination ul li a:hover{
+  border-color:var(--ink);background:var(--bg);color:var(--ink)}
+body.woocommerce nav.woocommerce-pagination ul li span.current{
+  background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+body.woocommerce nav.woocommerce-pagination ul li span.dots{border:0;background:none}
+/* Account / addresses / orders */
+body.woocommerce-account .woocommerce-MyAccount-navigation,
+body.woocommerce-account .woocommerce-MyAccount-content{float:none;width:auto;min-width:0}
+body.woocommerce .woocommerce-Addresses .woocommerce-Address{
+  float:none;width:auto;border:1px solid var(--line);border-radius:4px;
+  padding:14px;background:var(--bg)}
+body.woocommerce .woocommerce-customer-details address{
+  border:1px solid var(--line);border-radius:4px;padding:14px;
+  font-style:normal;line-height:1.6;color:var(--ink)}
+body.woocommerce ul.order_details{list-style:none;margin:0 0 16px;padding:0;
+  display:flex;flex-wrap:wrap;gap:8px 24px}
+body.woocommerce ul.order_details li{
+  border:0;margin:0;padding:0;font-size:12px;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--muted)}
+body.woocommerce ul.order_details li strong{
+  font-size:14px;text-transform:none;letter-spacing:0;color:var(--ink);margin-top:2px}
+/* Reviews */
+body.woocommerce #reviews #comments ol.commentlist{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+body.woocommerce #reviews #comments ol.commentlist li img.avatar{
+  width:40px;height:40px;padding:2px;border:1px solid var(--line);
+  border-radius:999px;background:var(--surface);float:none;position:absolute}
+body.woocommerce #reviews #comments ol.commentlist li .comment-text{
+  margin:0 0 0 56px;border:1px solid var(--line);border-radius:4px;padding:12px 14px}
+body.woocommerce #reviews #comments ol.commentlist li .meta{font-size:13px;color:var(--muted)}
+body.woocommerce #review_form #respond{border:1px solid var(--line);border-radius:4px;padding:16px}
+body.woocommerce #review_form #respond textarea{border-radius:4px}
+/* Widgets / mini cart / store notice */
+body.woocommerce ul.product_list_widget{list-style:none;margin:0;padding:0}
+body.woocommerce ul.product_list_widget li{
+  padding:10px 0;border-bottom:1px solid var(--line);list-style:none;line-height:1.4}
+body.woocommerce ul.product_list_widget li img{
+  float:right;width:44px;aspect-ratio:3/4;object-fit:cover;border-radius:4px;margin-inline-start:12px}
+body.woocommerce .widget_shopping_cart .total{border-top:1px solid var(--line);padding-top:12px}
+body.woocommerce .widget_shopping_cart .buttons{display:grid;gap:8px;margin-top:14px}
+body p.demo_store,body .woocommerce-store-notice{
+  background:#0a0a0b;color:#fafafa;font-size:13px;font-weight:600;
+  padding:10px var(--eco-gutter);text-align:center}
+body p.demo_store a,body .woocommerce-store-notice a{color:inherit;text-decoration:underline}
+/* Select2 */
+body .select2-container--default .select2-selection--single{
+  min-height:var(--eco-btn-h);border:1px solid var(--line);border-radius:4px;
+  background:var(--bg);color:var(--ink);display:flex;align-items:center}
+body .select2-container--default .select2-selection--single .select2-selection__rendered{
+  color:var(--ink);line-height:1.35;padding-inline:12px 32px}
+body .select2-container--default .select2-selection--single .select2-selection__arrow{
+  width:32px;height:100%;top:0;inset-inline-end:0}
+body .select2-dropdown{border:1px solid var(--line);border-radius:4px;background:var(--bg);
+  color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.16);overflow:hidden}
+body .select2-container--default .select2-results__option{padding:9px 12px;font-size:14px}
+body .select2-container--default .select2-results__option--highlighted[aria-selected]{
+  background:var(--surface);color:var(--ink)}
+body .select2-search--dropdown .select2-search__field{
+  min-height:40px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+/* Woo blocks */
+body .wc-block-components-button:not(.wc-block-components-quantity-selector__button){
+  background:var(--ink);color:var(--bg);border-radius:4px;min-height:var(--eco-btn-h);
+  padding:8px var(--eco-btn-px);font-size:14px;font-weight:600}
+body .wc-block-components-checkout-place-order-button{min-height:48px;font-size:15px}
+body .wc-block-components-text-input input,
+body .wc-block-components-combobox .components-combobox-control__input,
+body .wc-block-components-select .wc-block-components-select__select{
+  min-height:var(--eco-btn-h);border:1px solid var(--line);border-radius:4px;
+  background:var(--bg);color:var(--ink);font-size:16px}
+body .wc-block-components-notice-banner{
+  border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink)}
+body .wc-block-components-quantity-selector{height:40px;border:1px solid var(--line);border-radius:4px}
+body .wc-block-components-sidebar .wc-block-components-panel,
+body .wc-block-checkout__sidebar{background:var(--surface);border-radius:4px;color:var(--ink)}
+body .wc-block-components-radio-control__option{
+  border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+body .wc-block-components-totals-item{color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* ================= 13. Dark/light consistency ================= */
+html[data-theme="dark"] body .eco-nav__sale,
+html[data-theme="dark"] body .eco-stock--out,
+html[data-theme="dark"] body .eco-footer__sale,
+html[data-theme="dark"] body .eco-prose a,
+html[data-theme="dark"] body .eco-404__code,
+html[data-theme="dark"] body .eco-acct-card--danger{color:var(--eco-accent-text)}
+html[data-theme="dark"] body .eco-order-now,
+html[data-theme="dark"] body .eco-btn--black{background:var(--ink);color:var(--bg)}
+body .eco-shop__apply{background:var(--accent);color:#fff;border-color:transparent}
+body .eco-btn--block{display:flex;width:100%}
+html[data-theme="dark"] body .eco-card .eco-pebble span{color:#262626}
+html[data-theme="dark"] body .eco-card .eco-pebble.is-added span{color:#09090b}
+html[data-theme="dark"] body .eco-card .eco-pebble.is-added .eco-pebble__shape{fill:#fafafa}
+html[data-theme="dark"] body .eco-status--completed,
+html[data-theme="dark"] body .eco-status--processing{color:#4ade80}
+html[data-theme="dark"] body .eco-status--pending,
+html[data-theme="dark"] body .eco-status--on-hold{color:#fbbf24}
+body .eco-status--pending,body .eco-status--on-hold{color:var(--eco-warn)}
+body .eco-status--completed,body .eco-status--processing{color:#15803d}
+
+/* ================= 14. Small screens / motion / print ================= */
+@media(max-width:767.98px){
+  body .eco-header__row{gap:4px}
+  body .eco-shop__sort select{max-width:52vw}
+  body.woocommerce table.shop_table td{padding:7px 12px}
+  body .woocommerce-message,body .woocommerce-info,body .woocommerce-error{
+    padding-inline-end:12px}
+  body .woocommerce-message .button,body .woocommerce-info .button,
+  body .woocommerce-error .button{margin:8px 0 0}
+}
+@media(prefers-reduced-motion:reduce){
+  body *,body *::before,body *::after{
+    animation-duration:.01ms!important;transition-duration:.01ms!important;
+    scroll-behavior:auto!important}}
+@media print{
+  body .eco-header,body .eco-footer,body .eco-bottom-nav,body .eco-announce,
+  body .eco-drawer,body .eco-drawer-menu,body .eco-checkout-sticky,
+  body .eco-pdp-sticky{display:none!important}
+  body{padding-bottom:0}}
+
+/* ================= 15. Footer mobile (Boss, 2026-12-14) =================
+   Root causes of the cut side / blank bottom on mobile:
+   (a) modern.css tail set the footer grid to `1fr 1fr` — bare 1fr is
+       minmax(auto,1fr), so a column cannot shrink below its longest
+       unbreakable word (address, email, policy/category label). The
+       grid overflowed its container and overflow-x:clip sliced one
+       side, gutter included, even though §2 restored padding-inline.
+       Fix: repeat(2,minmax(0,1fr)) + min-width:0 on every child +
+       overflow-wrap on links/contact rows.
+   (b) Blank bottom stacked up from the full-width Policies column
+       (rendered even with zero policy pages), the empty middle span
+       in the bottom bar, and body bottom padding that must equal
+       exactly the fixed bottom-nav height + safe-area (<768px, where
+       the nav shows) and 0 above it (nav hidden >=768px). All three
+       are pinned here; nothing else may add space below the footer.
+   Layout: brand column centred (logo+name, description, socials,
+   address box, trust lines); Shop | Help run as two columns;
+   Policies full width underneath, heading centred, its links
+   inside in two columns row-wise (1 left, 2 right, 3 left,
+   4 right; odd count gets a small muted "The end" in the empty cell);
+   bottom bar = 3 centred lines (copyright / Pay with / Built
+   with EcoMate). Desktop (>=1024px) is untouched — every rule
+   below is inside the mobile query. */
+@media(max-width:1023.98px){
+  body .eco-footer{margin-bottom:0;max-width:100%}
+  body .eco-container.eco-footer__grid,
+  body .eco-container.eco-footer__bottom{
+    width:100%;max-width:var(--eco-max);margin-inline:auto;
+    padding-inline:var(--eco-gutter);box-sizing:border-box}
+  body .eco-footer__grid{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:20px;padding-block:24px 20px;align-items:start}
+  body .eco-footer__grid>*{min-width:0}
+  /* First column: centred stack */
+  body .eco-footer__brand{
+    grid-column:1/-1;display:flex;flex-direction:column;
+    align-items:center;text-align:center;
+    border-bottom:1px solid var(--line);padding-bottom:20px}
+  body .eco-footer__brand .eco-brand{
+    justify-content:center;max-width:100%;margin-inline:auto}
+  body .eco-footer__brand .eco-brand img{max-width:min(180px,70vw)}
+  body .eco-footer__desc{margin-inline:auto;text-align:center}
+  body .eco-footer__brand .eco-social{
+    justify-content:center;flex-wrap:wrap;margin-inline:auto}
+  body .eco-footer__address-box{
+    width:100%;max-width:none;box-sizing:border-box;margin-inline:auto;text-align:center}
+  body .eco-footer__address-box .eco-footer__contact li,
+  body .eco-footer__address-box .eco-footer__contact a{
+    justify-content:center;text-align:center;min-width:0}
+  /* parity-final .is-wide{grid-column:span 2} inside modern's
+     1-column contact grid created an implicit second track sized
+     by content, distorting/overflowing the address box. One
+     centred column, no phantom track. */
+  body .eco-footer__address-box .eco-footer__contact{
+    grid-template-columns:minmax(0,1fr)}
+  body .eco-footer__contact .is-wide{grid-column:auto}
+  body .eco-footer__contact span{min-width:0;overflow-wrap:anywhere}
+  body .eco-footer__brand .eco-footer__trust{
+    width:100%;max-width:26rem;margin-inline:auto}
+  body .eco-footer__trust li{justify-content:center;text-align:center}
+  /* Remaining columns: two-column running style */
+  body .eco-footer__col{min-width:0}
+  body .eco-footer__col ul{display:grid;gap:0;min-width:0}
+  body .eco-footer__col li{min-width:0}
+  body .eco-footer__col a{
+    max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+  body .eco-footer__col a:hover{transform:none}
+  /* Shop | Help: the two running columns under the brand */
+  body .eco-footer__col--shop,body .eco-footer__col--help{grid-column:auto}
+  /* Policies: full width, heading centred, links inside in two
+     columns row-wise (1 left, 2 right, 3 left, 4 right) */
+  body .eco-footer__col:last-child{
+    grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px}
+  body .eco-footer__col--policies h3{justify-content:center;text-align:center}
+  body .eco-footer__col:last-child ul{
+    grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row;gap:0 20px}
+  body .eco-footer__col:last-child a{padding-block:4px}
+  /* Odd policy count: small muted "The end" fills the empty cell */
+  body .eco-footer__policy-empty{
+    display:flex;align-items:center;min-height:40px;padding-block:4px;
+    font-size:11px;letter-spacing:.04em;line-height:1.35;color:var(--muted)}
+  /* No policy pages = no empty Policies band */
+  body .eco-footer__col:last-child:not(:has(li)){display:none}
+  /* Bottom bar: 3 centred lines (copyright / Pay with / Built
+     with EcoMate), compact stack, no empty-span gap */
+  body .eco-footer__bottom{
+    grid-template-columns:minmax(0,1fr);grid-auto-flow:row;
+    justify-items:center;text-align:center;gap:2px;padding-block:14px}
+  body .eco-footer__bottom>*{min-width:0;overflow-wrap:anywhere}
+  body .eco-footer__copy,body .eco-footer__pay,body .eco-footer__built{
+    display:block;justify-self:center;text-align:center}
+  body .eco-footer__bottom>:empty{display:none}
+}
+/* Blank bottom = bottom-nav + safe-area only. The nav shows below
+   768px (parity-final hides it >=768px); pin body padding to its
+   exact height there and to 0 where the nav is hidden, in this
+   last-enqueued layer so no earlier shorthand can drift it. */
+@media(max-width:767.98px){
+  body{padding-bottom:calc(var(--bottom-h) + env(safe-area-inset-bottom))}
+  body .eco-bottom-nav{height:calc(var(--bottom-h) + env(safe-area-inset-bottom))}
+}
+@media(min-width:768px) and (max-width:1023.98px){
+  body{padding-bottom:0}
+}
+
+/* ===== Geometry pin (live verify 2026-12-14, keep LAST) =====
+   1) Sidebar width: the drawer rule above (min(320px,88vw)) also hit
+      desktop, where the grid column is 240/260px — the 320px sidebar
+      overflowed into the product grid (price bands under cards) and
+      its sticky box overlapped grid/footer. Desktop: width auto =
+      column width, min-width:0, no horizontal overflow; sticky stays
+      inside the layout row (align-self:start) so it stops above the
+      footer. Bands wrap inside the column. */
+@media(min-width:1024px){
+  body .eco-shop__layout{align-items:start}
+  body .eco-shop__sidebar{width:auto;min-width:0;max-width:100%;
+    align-self:start;overflow-x:hidden}
+  body .eco-shop__filter-form,body .eco-shop__group{min-width:0;max-width:100%}
+  body .eco-shop__bands{flex-wrap:wrap;max-width:100%}
+  body .eco-shop__bands a{max-width:100%;white-space:normal}
+}
+/* 2) PDP sticky bar at 320px: meta + two nowrap buttons overflowed.
+   Meta shrinks with ellipsis, buttons share remaining width equally,
+   icons drop on very small screens, labels never cut mid-button. */
+body .eco-pdp-sticky{box-sizing:border-box;max-width:100vw;overflow:hidden}
+body .eco-pdp-sticky__row{width:100%;box-sizing:border-box;min-width:0}
+body .eco-pdp-sticky__meta{flex:1 1 0;min-width:0}
+body .eco-pdp-sticky__name,body .eco-pdp-sticky__price{
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .eco-pdp-sticky .eco-btn{flex:1 1 0;min-width:0;box-sizing:border-box;
+  padding-inline:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:479.98px){
+  body .eco-pdp-sticky__row{gap:6px;padding-inline:10px}
+  body .eco-pdp-sticky .eco-btn{font-size:12.5px;gap:4px}
+  body .eco-pdp-sticky .eco-btn .eco-ic{display:none}
+}
+
+/* v1.15.5 plus pebble guarantee: cream bent-square always renders.
+   Root: Woo-loop/upsell/JS pebbles had no shape SVG while modern.css
+   set span background:none expecting it -> bare plus, white on hover.
+   Shape SVG now in every pebble; ::before is the same cream bent
+   square as heart/eye so background can never vanish again. */
+body .eco-card .eco-pebble span,body .eco-rec-card .eco-pebble span,body .eco-rec--drawer .eco-pebble span{position:relative}
+body .eco-card .eco-pebble span::before,body .eco-rec-card .eco-pebble span::before,body .eco-rec--drawer .eco-pebble span::before{content:"";position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;box-sizing:border-box;background:#fff7ea;border:1px solid rgba(0,0,0,.10);border-radius:9px;transform:rotate(-5deg) skewX(-11deg);box-shadow:0 1px 3px rgba(0,0,0,.16);transition:background .18s ease}
+html[data-theme="dark"] body .eco-card .eco-pebble span::before{border-color:rgba(255,255,255,.15)}
+body .eco-card .eco-pebble span>svg.eco-pebble__bg{position:absolute;inset:0;width:30px;height:29px;z-index:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.16))}
+body .eco-card .eco-pebble span .eco-ic{position:relative;z-index:2;width:10px;height:10px}
+body .eco-card .eco-pebble:hover span{color:#fff}
+body .eco-card .eco-pebble:hover span::before{background:var(--accent)}
+body .eco-card .eco-pebble:hover .eco-pebble__shape{fill:var(--accent)}
+body .eco-card .eco-pebble.is-added span{color:#fff}
+body .eco-card .eco-pebble.is-added span::before{background:#111113}
+html[data-theme="dark"] body .eco-card .eco-pebble.is-added span{color:#09090b}
+html[data-theme="dark"] body .eco-card .eco-pebble.is-added span::before{background:#fafafa}
+
+/* ================= 16. Checkout Next parity (Boss, 2026-12-14) =================
+   District = core Woo state in classic AND block. Design mirrors the
+   Next checkout: one gutter, compact section cards, summary rail,
+   40/44 controls, Place order 48, dark/light from the same tokens.
+   Block internals ship light-only defaults (white floating labels,
+   grey panels) — every surface below is re-tokenised. */
+body.woocommerce-checkout .eco-woo,body.woocommerce-checkout .entry-content{color:var(--ink)}
+body .wc-block-checkout{max-width:72rem;margin-inline:auto;padding-inline:0;color:var(--ink)}
+body .wc-block-checkout__main{min-width:0}
+body .wc-block-checkout__sidebar{min-width:0;background:var(--surface);
+  border:1px solid var(--line);border-radius:4px;padding:16px}
+@media(min-width:1024px){
+  body .wc-block-checkout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:start}
+  body .wc-block-checkout__sidebar{position:sticky;top:calc(var(--header-h,52px) + 16px);padding:20px}}
+@media(max-width:1023.98px){
+  body .wc-block-checkout__sidebar{margin-top:16px}
+  body .wc-block-components-sidebar-layout{flex-direction:column}}
+body .wc-block-components-checkout-step{margin:0 0 20px;padding:0;border:0}
+body .wc-block-components-checkout-step__heading{margin:0 0 12px}
+body .wc-block-components-checkout-step__title{font-size:15px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+body .wc-block-components-checkout-step__description{color:var(--muted);font-size:13px}
+body .wc-block-components-address-form{gap:12px}
+body .wc-block-components-text-input,body .wc-block-components-combobox,
+body .wc-block-components-select{margin:0}
+body .wc-block-components-text-input label,
+body .wc-block-components-combobox label,
+body .wc-block-components-select label{
+  color:var(--muted);font-size:13px;background:transparent}
+body .wc-block-components-text-input input,
+body .wc-block-components-combobox .components-combobox-control__input,
+body .wc-block-components-select .wc-block-components-select__select{
+  min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;
+  background:var(--bg);color:var(--ink);box-shadow:none}
+body .wc-block-components-text-input input:focus,
+body .wc-block-components-combobox .components-combobox-control__input:focus,
+body .wc-block-components-select .wc-block-components-select__select:focus{
+  border-color:var(--ink);outline:2px solid color-mix(in srgb,var(--ink) 18%,transparent);outline-offset:0}
+body .wc-block-components-combobox .components-form-token-field__suggestions-list,
+body .wc-block-components-combobox .components-combobox-control__suggestions{
+  background:var(--bg);border:1px solid var(--line);border-radius:4px;color:var(--ink);
+  box-shadow:0 12px 32px rgba(0,0,0,.16);max-height:264px;overflow:auto}
+body .components-form-token-field__suggestion{color:var(--ink);padding:9px 12px;font-size:14px}
+body .components-form-token-field__suggestion.is-selected{background:var(--surface);color:var(--ink)}
+body .wc-block-components-validation-error{color:var(--eco-error);font-size:13px}
+body .wc-block-components-checkbox label{color:var(--ink);font-size:14px}
+body .wc-block-components-checkbox .wc-block-components-checkbox__input{
+  border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+body .wc-block-components-radio-control{display:grid;gap:8px}
+body .wc-block-components-radio-control__option{
+  margin:0;padding:12px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+body .wc-block-components-radio-control__option-checked{border-color:var(--ink)}
+body .wc-block-components-radio-control__label{color:var(--ink);font-weight:600;font-size:14px}
+body .wc-block-components-radio-control__description{color:var(--muted);font-size:13px}
+body .wc-block-components-order-summary-item{padding:10px 0;border-bottom:1px solid var(--line)}
+body .wc-block-components-order-summary-item__image img{border-radius:4px;background:var(--bg)}
+body .wc-block-components-order-summary-item__quantity{
+  background:var(--ink);color:var(--bg);border:0;box-shadow:none}
+body .wc-block-components-totals-wrapper{border-top:1px solid var(--line);padding:12px 0}
+body .wc-block-components-totals-item{padding:3px 0;font-size:14px}
+body .wc-block-components-totals-footer-item{font-size:16px;font-weight:700}
+body .wc-block-components-totals-coupon__button{min-height:40px}
+body .wc-block-checkout__actions{padding:16px 0 8px}
+body .wc-block-components-checkout-place-order-button{
+  width:100%;min-height:48px;border-radius:4px;font-size:15px;font-weight:700;
+  background:var(--ink);color:var(--bg)}
+body .wc-block-checkout__terms{color:var(--muted);font-size:13px}
+body .wc-block-components-notice-banner.is-error{border-color:color-mix(in srgb,var(--eco-error) 45%,var(--line))}
+body .wc-block-components-notice-banner.is-success{border-color:color-mix(in srgb,var(--eco-success) 45%,var(--line))}
+/* Classic checkout, same surface */
+body .eco-checkout{display:grid;gap:24px;align-items:start}
+@media(min-width:1024px){body .eco-checkout{grid-template-columns:minmax(0,1fr) 380px;gap:32px}
+  body .eco-checkout__review{position:sticky;top:calc(var(--header-h,52px) + 16px)}}
+body .eco-checkout__details,body .eco-checkout__review{min-width:0}
+body .eco-checkout__review{background:var(--surface);border:1px solid var(--line);
+  border-radius:4px;padding:16px}
+body .eco-checkout .form-row input,body .eco-checkout .form-row select,
+body .eco-checkout .form-row textarea{
+  min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;
+  background:var(--bg);color:var(--ink);font-size:16px}
+body .eco-checkout .form-row input:focus,body .eco-checkout .form-row select:focus,
+body .eco-checkout .form-row textarea:focus{
+  border-color:var(--ink);outline:2px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+body .eco-checkout-sticky{
+  position:fixed;left:0;right:0;bottom:calc(var(--bottom-h,56px) + env(safe-area-inset-bottom));
+  z-index:55;display:flex;align-items:center;gap:12px;padding:8px var(--eco-gutter);
+  background:var(--bg);border-top:1px solid var(--line);
+  transform:translateY(120%);transition:transform .2s ease}
+body .eco-checkout-sticky.is-on{transform:none}
+body .eco-checkout-sticky .eco-btn{flex:1;min-height:44px}
+@media(min-width:1024px){body .eco-checkout-sticky{display:none}}
+
+/* v1.16.1 checkout/card fixes */
+/* Floating label needs Woo's top padding or label overlaps value */
+body .wc-block-components-text-input input,
+body .wc-block-components-combobox .components-combobox-control__input{
+  padding:22px 12px 6px!important;min-height:52px}
+body .wc-block-components-text-input label,
+body .wc-block-components-combobox label{
+  padding-inline:12px;color:var(--muted)!important;background:transparent!important}
+body .wc-block-components-text-input.is-active label,
+body .wc-block-components-combobox.is-active label{color:var(--muted)!important}
+/* Dark: block inputs must not stay white / labels invisible */
+html[data-theme="dark"] body .wc-block-components-text-input input,
+html[data-theme="dark"] body .wc-block-components-combobox .components-combobox-control__input,
+html[data-theme="dark"] body .wc-block-components-select .wc-block-components-select__select,
+html[data-theme="dark"] body .wc-block-components-textarea textarea{
+  background:#1c1c1f!important;color:#fafafa!important;border-color:#3f3f46!important;
+  -webkit-text-fill-color:#fafafa}
+html[data-theme="dark"] body .wc-block-components-text-input label,
+html[data-theme="dark"] body .wc-block-components-combobox label,
+html[data-theme="dark"] body .wc-block-components-select label{color:#c4c4cc!important}
+html[data-theme="dark"] body .wc-block-components-text-input input::placeholder{color:#8e8e96!important}
+/* Summary qty badge: explicit contrast both modes */
+body .wc-block-components-order-summary-item__quantity{
+  background:#111113!important;color:#fff!important;border:1px solid #111113!important}
+html[data-theme="dark"] body .wc-block-components-order-summary-item__quantity{
+  background:#fafafa!important;color:#09090b!important;border-color:#fafafa!important}
+/* Card plus always tappable above media/link (incl. rec/drawer cards,
+   whose pebble the earlier rule missed) */
+body .eco-card__media>a:not(.eco-pebble){z-index:1}
+body .eco-card .eco-pebble,body .eco-card .eco-heart,body .eco-card .eco-qv-btn,
+body .eco-rec-card .eco-pebble,body .eco-rec--drawer .eco-pebble,
+body .eco-rec-card .eco-heart,body .eco-card__media>a.eco-pebble{
+  z-index:5!important;pointer-events:auto!important}
+
+/* ================= Classic-primary checkout (district fix) =================
+   Checkout renders [woocommerce_checkout] via template_include
+   (inc/checkout.php; Customizer opt-out restores the saved block).
+   District = Woo state select (64), thana = searchable selectWoo.
+   Rules below keep those selects, the country select and the
+   summary qty badge readable and overlap-free in both themes. */
+/* District/thana/country rows never squeeze their select shell */
+body .eco-checkout .eco-co-district,body .eco-checkout .eco-co-thana,
+body .eco-checkout .eco-co-country{min-width:0}
+body .eco-checkout .select2-container{
+  display:block;width:100%!important;max-width:100%;box-sizing:border-box}
+body .eco-checkout .select2-container--default .select2-selection--single{
+  min-height:44px;background:var(--bg);color:var(--ink)}
+body .eco-checkout .select2-container--default .select2-selection__rendered{
+  color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  padding-inline:12px 32px;line-height:42px}
+body .eco-checkout .select2-container--disabled .select2-selection--single{
+  opacity:.55;color:var(--muted)}
+/* Searchable dropdown (district/thana/country): body-level, capped
+   to the viewport, search field full width — no overlap/clipping */
+body .select2-dropdown{
+  z-index:100000;max-width:calc(100vw - 16px);box-sizing:border-box;
+  background:var(--bg);color:var(--ink);border-color:var(--line)}
+body .select2-search--dropdown{padding:8px}
+body .select2-search--dropdown .select2-search__field{
+  width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink)}
+body .select2-results__options{max-height:264px;overflow-y:auto}
+body .select2-container--default .select2-results__option{color:var(--ink)}
+body .select2-container--default .select2-results__option[aria-selected="true"]{
+  background:var(--surface);color:var(--ink)}
+/* Country select readable in dark: native select + its option list
+   (classic and block), not just the closed control */
+body .eco-checkout .eco-co-country select,
+body .wc-block-components-select .wc-block-components-select__select{
+  background-color:var(--bg);color:var(--ink);color-scheme:light}
+html[data-theme="dark"] body .eco-checkout .eco-co-country select,
+html[data-theme="dark"] body .wc-block-components-select .wc-block-components-select__select{
+  background-color:#1c1c1f!important;color:#fafafa!important;color-scheme:dark;
+  -webkit-text-fill-color:#fafafa}
+html[data-theme="dark"] body .eco-checkout select option,
+html[data-theme="dark"] body .wc-block-components-select__select option{
+  background-color:#1c1c1f;color:#fafafa}
+/* Block (opt-out) country/district select: floating label gets the
+   same top padding as text/combobox, so label never overlaps value */
+body .wc-block-components-select .wc-block-components-select__select{
+  padding:22px 32px 6px 12px!important;min-height:52px}
+body .wc-block-components-select label{
+  padding-inline:12px;background:transparent!important}
+/* Summary qty badge, classic: in-flow pill in a flex row
+   (thumb | name | badge) — cannot overlap thumb, name or total */
+body .eco-review-table td.product-name{padding-inline-end:12px}
+body .eco-review-item{display:flex;align-items:center;gap:10px;min-width:0}
+body .eco-review-item .eco-review-thumb{flex:none;margin:0}
+body .eco-review-name{min-width:0;overflow-wrap:anywhere;line-height:1.4}
+body .eco-review-qty{
+  flex:none;margin-inline-start:auto;display:inline-flex;align-items:center;
+  justify-content:center;min-width:28px;height:22px;padding:0 7px;
+  border-radius:999px;background:var(--ink);color:var(--bg);
+  font-size:12px;font-weight:700;line-height:1;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+body .eco-review-table .variation{margin:4px 0 0}
+/* Summary qty badge, block (opt-out): pinned inside the thumb
+   corner instead of translated over the item text / clipped */
+body .wc-block-components-order-summary-item__image{
+  position:relative;overflow:visible}
+body .wc-block-components-order-summary-item__quantity{
+  position:absolute;top:4px;inset-inline-end:4px;transform:none;z-index:2;
+  min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;line-height:1;white-space:nowrap}
+
+/* ================= v1.16.3 homepage unify + serif headings =================
+   Canonical = Next homepage geometry (Boss screenshot drift fix):
+   hero full-bleed on mobile (no gutter inset card), 440px, serif
+   headline 32px, subtitle 15px, dots+pause bottom-right; buttons
+   44px / radius 6 / rose + outline / gap 10; trust 1 centred compact
+   pill, 2-4 hairline grid; section head title left 20px/700, plain
+   View all right (no arrow box, no pink bar); category card 4:5
+   radius 6 gap 10 gutter 16, gradient-or-image + bottom-left
+   name/count, never a blank grey card. Headings Playfair Display
+   (Shopify serif-heading style), body/UI Inter. Dark tokens stay
+   #0a0a0b bg / #fafafa ink (section 1). This layer loads last. */
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+body h1,body h2,body .eco-hero__title,body .eco-section__head h2,
+body .eco-brand__name,body .eco-promo h2,body .eco-home-empty h2{
+  font-family:"Playfair Display",Georgia,"Times New Roman",serif;
+  letter-spacing:-.01em}
+/* Hero: edge-to-edge mobile, container inset from 640 (Next -mx-4 / sm:mx-0) */
+body .eco-hero-wrap{width:100%;max-width:none;margin-inline:auto;padding:0}
+@media(min-width:640px){body .eco-hero-wrap{max-width:var(--eco-max);
+  padding:16px var(--eco-gutter) 0}}
+body .eco-hero{border-radius:0;overflow:hidden;position:relative}
+@media(min-width:640px){body .eco-hero{border-radius:6px}}
+body .eco-hero__slide{min-height:440px;align-items:flex-end}
+@media(min-width:768px){body .eco-hero__slide{min-height:400px;align-items:center}}
+@media(min-width:1024px){body .eco-hero__slide{min-height:min(54svh,496px)}}
+body .eco-hero__copy{width:100%;max-width:42rem;padding:32px 20px 56px}
+@media(min-width:768px){body .eco-hero__copy{padding:40px 32px 56px}}
+@media(min-width:1024px){body .eco-hero__copy{padding:40px 48px 56px}}
+body .eco-hero h1.eco-hero__title,body .eco-hero p.eco-hero__title{
+  font-size:32px;line-height:1.12;font-weight:700;letter-spacing:-.01em;
+  margin:0;max-width:16ch;color:#fff;text-wrap:balance;overflow-wrap:break-word}
+@media(min-width:768px){body .eco-hero h1.eco-hero__title,
+  body .eco-hero p.eco-hero__title{font-size:clamp(36px,4vw,48px)}}
+body .eco-hero__copy>p{font-size:15px;line-height:1.55;margin:10px 0 0;
+  max-width:28rem;color:rgba(255,255,255,.9);overflow-wrap:break-word}
+body .eco-hero__ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+body .eco-hero__ctas .eco-btn{height:44px;min-height:44px;padding:0 20px;
+  border-radius:6px;font-size:14px;font-weight:600;line-height:1}
+body .eco-hero__ctas .eco-btn--accent{background:var(--accent,#e11d48);color:#fff}
+body .eco-hero__ctas .eco-btn--outline-light{background:transparent;color:#fff;
+  border:1px solid rgba(255,255,255,.55)}
+@media(hover:hover){body .eco-hero__ctas .eco-btn--outline-light:hover{
+  background:rgba(255,255,255,.1)}}
+body .eco-hero__dots{position:absolute;right:12px;bottom:8px;z-index:2;
+  display:flex;align-items:center}
+/* Promo strip bleeds with the hero on mobile (Next -mx-4) */
+@media(max-width:639.98px){body.home .eco-promo-strip{
+  margin:0 calc(-1 * var(--eco-gutter));border-radius:0}}
+/* Trust: config-gated count drives the shape (front-page.php) */
+body .eco-trust-wrap{padding-top:16px}
+body .eco-trust{gap:0;font-size:14px}
+body .eco-trust .eco-ic{width:18px;height:18px;flex:none;color:var(--muted)}
+body .eco-trust li{transform:none;box-shadow:none}
+body .eco-trust li:hover{transform:none;box-shadow:none}
+body .eco-trust__text{min-width:0}
+body .eco-trust__text strong{font-size:14px;font-weight:600;line-height:1.35;
+  overflow-wrap:break-word;white-space:normal}
+body .eco-trust__sub{font-size:13px;line-height:1.35;color:var(--muted);
+  overflow-wrap:break-word;white-space:normal}
+/* 1 item: compact centred pill, icon + title + sub on one line */
+body .eco-trust--1{width:fit-content;max-width:100%;margin-inline:auto}
+body .eco-trust--1 li{display:flex;flex-direction:row;align-items:center;
+  justify-content:center;gap:8px;border:1px solid var(--line);
+  background:var(--surface);border-radius:999px;padding:10px 20px;text-align:center}
+body .eco-trust--1 .eco-trust__text{display:inline}
+body .eco-trust--1 .eco-trust__sub{display:inline;margin-inline-start:6px}
+/* 2-4 items: hairline grid, no cards/pills */
+body .eco-trust--2,body .eco-trust--3,body .eco-trust--4{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  border-block:1px solid var(--line)}
+body .eco-trust--2 li,body .eco-trust--3 li,body .eco-trust--4 li{
+  display:flex;flex-direction:row;align-items:flex-start;justify-content:flex-start;
+  gap:10px;border:0;border-radius:0;background:transparent;
+  padding:14px 12px;text-align:left;min-width:0}
+body .eco-trust--2 li:nth-child(even),body .eco-trust--3 li:nth-child(even),
+body .eco-trust--4 li:nth-child(even){border-inline-start:1px solid var(--line)}
+body .eco-trust--3 li:nth-child(n+3),body .eco-trust--4 li:nth-child(n+3){
+  border-top:1px solid var(--line)}
+body .eco-trust--3 li:last-child{grid-column:span 2}
+body .eco-trust--2 .eco-trust__text strong,body .eco-trust--3 .eco-trust__text strong,
+body .eco-trust--4 .eco-trust__text strong{display:block}
+body .eco-trust--2 .eco-trust__sub,body .eco-trust--3 .eco-trust__sub,
+body .eco-trust--4 .eco-trust__sub{display:block;margin-top:2px}
+@media(min-width:768px){
+  body .eco-trust--2{max-width:48rem;margin-inline:auto}
+  body .eco-trust--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body .eco-trust--4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  body .eco-trust--3 li:last-child{grid-column:auto}
+  body .eco-trust--3 li:nth-child(n+3),body .eco-trust--4 li:nth-child(n+3){
+    border-top:0}
+  body .eco-trust--2 li,body .eco-trust--3 li,body .eco-trust--4 li{
+    justify-content:center;padding:14px 16px}
+  body .eco-trust--2 li+li,body .eco-trust--3 li+li,body .eco-trust--4 li+li{
+    border-inline-start:1px solid var(--line)}
+}
+/* Section heads: title left, plain View all right, nothing else */
+body .eco-section__head{display:flex;align-items:center;
+  justify-content:space-between;gap:12px;margin-bottom:12px}
+body .eco-section__head h2{flex:1 1 auto;min-width:0;margin:0;
+  font-size:20px;font-weight:700;line-height:1.2;overflow-wrap:break-word}
+body .eco-section__head h2::before,body .eco-section__head h2::after{content:none}
+body .eco-section__view-all{flex:none;display:inline-flex;align-items:center;
+  min-height:44px;font-size:14px;font-weight:600;text-decoration:underline;
+  text-underline-offset:3px;white-space:nowrap;color:var(--ink)}
+@media(hover:hover){body .eco-section__view-all:hover{color:var(--accent)}}
+/* Category rail/cards: 4:5, radius 6, gap 10, gutter 16, label always */
+body .eco-cat-rail{display:flex;gap:10px;overflow-x:auto;
+  scroll-snap-type:x proximity;scrollbar-width:none;
+  margin-inline:calc(-1 * var(--eco-gutter));
+  padding-inline:var(--eco-gutter);scroll-padding-inline:var(--eco-gutter);
+  padding-bottom:4px}
+body .eco-cat-rail::-webkit-scrollbar{display:none}
+body .eco-cat-rail--few{display:grid;gap:10px;overflow:visible;
+  margin-inline:0;padding-inline:0}
+body .eco-cat{position:relative;flex:0 0 31%;scroll-snap-align:start;
+  aspect-ratio:4/5;border-radius:6px;overflow:hidden;color:#fff;
+  background:linear-gradient(150deg,#33507e,#101d2e)}
+body .eco-cat--0{background:linear-gradient(150deg,#33507e,#101d2e)}
+body .eco-cat--1{background:linear-gradient(150deg,#8a6d3b,#3d2f16)}
+body .eco-cat--2{background:linear-gradient(150deg,#8e3350,#3d1220)}
+body .eco-cat--3{background:linear-gradient(150deg,#2f6e4f,#123324)}
+@media(min-width:768px){body .eco-cat{flex-basis:23.5%}}
+@media(min-width:1280px){body .eco-cat{flex-basis:15.8%}}
+body .eco-cat-rail--few .eco-cat{flex:none;width:100%}
+body .eco-cat img{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center}
+body .eco-cat::after{content:"";position:absolute;inset:0;z-index:1;
+  pointer-events:none;
+  background:linear-gradient(to top,rgba(0,0,0,.7),rgba(0,0,0,.1) 55%,transparent)}
+body .eco-cat__label{position:absolute;left:0;right:0;bottom:0;z-index:2;
+  display:block;padding:10px 12px;color:#fff;line-height:1.3}
+body .eco-cat__label strong{display:block;font-size:14px;font-weight:700;
+  line-height:1.25;overflow-wrap:break-word;white-space:normal}
+body .eco-cat__label small{display:block;margin-top:1px;font-size:12px;
+  color:rgba(255,255,255,.85);font-variant-numeric:tabular-nums;white-space:normal}
+body .eco-cat__arrow{display:none}
+@media(min-width:640px){body .eco-cat__label{padding:12px}
+  body .eco-cat__label strong{font-size:16px}}
+/* Dark checkout fields: Address textarea (and every classic field)
+   must never stay white — explicit dark surface + autofill repaint.
+   Root: browser autofill paints its own white/yellow background over
+   var(--bg); the inset shadow is the only override that wins. */
+html[data-theme="dark"] body .eco-checkout .form-row textarea,
+html[data-theme="dark"] body .eco-checkout .form-row input,
+html[data-theme="dark"] body .eco-checkout .form-row select,
+html[data-theme="dark"] body.woocommerce form .form-row textarea,
+html[data-theme="dark"] body.woocommerce form .form-row input.input-text,
+html[data-theme="dark"] body.woocommerce form .form-row select{
+  background:#1c1c1f!important;color:#fafafa!important;
+  border-color:#3f3f46!important;-webkit-text-fill-color:#fafafa;
+  caret-color:#fafafa;color-scheme:dark}
+html[data-theme="dark"] body .eco-checkout .form-row textarea::placeholder,
+html[data-theme="dark"] body .eco-checkout .form-row input::placeholder{
+  color:#8e8e96!important;-webkit-text-fill-color:#8e8e96}
+body input:-webkit-autofill,body textarea:-webkit-autofill,
+body select:-webkit-autofill{
+  -webkit-box-shadow:0 0 0 1000px var(--bg) inset;
+  -webkit-text-fill-color:var(--ink);caret-color:var(--ink);
+  transition:background-color 9999s ease-in-out 0s}
+html[data-theme="dark"] body input:-webkit-autofill,
+html[data-theme="dark"] body textarea:-webkit-autofill,
+html[data-theme="dark"] body select:-webkit-autofill{
+  -webkit-box-shadow:0 0 0 1000px #1c1c1f inset;
+  -webkit-text-fill-color:#fafafa;caret-color:#fafafa}
+html[data-theme="dark"] body .eco-checkout .select2-container--default
+  .select2-selection--single{background:#1c1c1f!important;color:#fafafa!important;
+  border-color:#3f3f46!important}
+html[data-theme="dark"] body .eco-checkout .select2-selection__rendered{
+  color:#fafafa!important}
+
+/* ===== v1.16.4 hero full-bleed + checkout deep polish ===== */
+/* Hero truly edge-to-edge every width (was container-boxed >=640) */
+body .eco-hero-wrap{width:100vw;max-width:100vw;margin-inline:calc(50% - 50vw);padding:0!important}
+body .eco-hero{border-radius:0!important}
+body.home .eco-main{overflow-x:clip}
+/* Checkout: Next geometry — 15/700 headings, 13 labels, 44 inputs,
+   10px field rhythm, summary rail, payment cards, coupon one row */
+body .eco-checkout{gap:20px}
+body .eco-checkout .form-row{margin:0 0 10px;padding:0}
+body .eco-checkout .form-row label{font-size:13px;font-weight:600;margin:0 0 4px;line-height:1.35}
+body .eco-checkout .form-row input,body .eco-checkout .form-row select,
+body .eco-checkout .form-row textarea{min-height:44px;padding:10px 12px;font-size:16px;width:100%;box-sizing:border-box}
+@media(min-width:768px){body .eco-checkout .form-row input,body .eco-checkout .form-row select{font-size:15px}}
+body .eco-checkout .form-row textarea{min-height:64px;resize:vertical}
+body .eco-checkout ::placeholder{color:var(--muted);opacity:.75}
+html[data-theme="dark"] body .eco-checkout ::placeholder{color:#8e8e96!important;opacity:1}
+body .eco-co-heading{margin:20px 0 8px}
+body .eco-co-heading:first-child{margin-top:0}
+body .eco-co-heading h3,body .eco-checkout__review-title{font-size:15px;font-weight:700;letter-spacing:-.01em;margin:0}
+body .eco-checkout__review{padding:16px}
+body .eco-checkout__review table{width:100%;border-collapse:collapse;font-size:14px}
+body .eco-checkout__review th,body .eco-checkout__review td{padding:6px 0;text-align:left;vertical-align:top}
+body .eco-checkout__review td:last-child,body .eco-checkout__review th:last-child{text-align:right;font-variant-numeric:tabular-nums}
+body .eco-checkout__review .order-total th,body .eco-checkout__review .order-total td{border-top:1px solid var(--line);padding-top:10px;font-size:16px;font-weight:700}
+body .eco-checkout #payment ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+body .eco-checkout #payment li.wc_payment_method{border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;cursor:pointer}
+body .eco-checkout #payment li.wc_payment_method.is-on{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 1px var(--accent)}
+body .eco-checkout #payment li input[type=radio]{width:20px;height:20px;flex:none;accent-color:var(--accent);margin:0}
+body .eco-checkout #payment li label{font-size:14px;font-weight:600;flex:1;min-width:0;cursor:pointer}
+body .eco-checkout #payment .payment_box{flex:1 1 100%;font-size:13px;color:var(--muted);padding:2px 0 2px 30px}
+body .eco-checkout #place_order{width:100%;min-height:48px;border-radius:4px;font-size:15px;font-weight:700;background:var(--ink,#111113);color:var(--bg,#fff);border:0;cursor:pointer;margin-top:12px}
+html[data-theme="dark"] body .eco-checkout #place_order{background:#fafafa;color:#09090b}
+body .eco-checkout form.woocommerce-form-coupon{display:flex;gap:8px;margin-top:12px}
+body .eco-checkout form.woocommerce-form-coupon .form-row{flex:1;margin:0}
+body .eco-checkout form.woocommerce-form-coupon button{min-height:44px;padding:0 16px;border-radius:4px;flex:none}
+body .eco-co-error{color:#dc2626;font-size:13px;font-weight:500;margin-top:4px;display:block}
+body .eco-checkout .woocommerce-invalid input,body .eco-checkout .woocommerce-invalid select,
+body .eco-checkout input[aria-invalid=true]{border-color:#dc2626!important;box-shadow:0 0 0 2px rgba(220,38,38,.25)}
+body .eco-checkout .woocommerce-error,body .eco-checkout .woocommerce-message{border-radius:4px;padding:10px 14px;font-size:14px;margin:0 0 12px;list-style:none}
+body .eco-checkout-sticky{bottom:calc(var(--bottom-h,56px) + env(safe-area-inset-bottom));z-index:60}
+body.eco-kb-open .eco-checkout-sticky{transform:translateY(140%)!important}
+body .eco-checkout{padding-bottom:76px}
+@media(min-width:1024px){body .eco-checkout{padding-bottom:0}}
+/* Plus/heart/eye always above any media overlay */
+body .eco-card__media>a:not(.eco-pebble){pointer-events:auto}
+body .eco-card .eco-pebble,body .eco-card .eco-heart,body .eco-card .eco-qv-btn{position:absolute;z-index:9!important;pointer-events:auto!important}
+/* Category compact (Boss: WP mobile card too big vs Shopify/Next) */
+body .eco-cat{flex-basis:23.5%}
+@media(min-width:640px){body .eco-cat{flex-basis:18.5%}}
+@media(min-width:1024px){body .eco-cat{flex-basis:15.8%}}
+body .eco-cat-rail--few{grid-template-columns:repeat(3,minmax(0,1fr));max-width:560px}
+body .eco-cat__label{padding:8px 10px}
+body .eco-cat__label strong{font-size:13px}
+@media(min-width:640px){body .eco-cat__label strong{font-size:15px}}
+
+/* ===== v1.16.6 auth (login/signup) mobile polish — Next parity ===== */
+body .eco-auth{max-width:420px;margin:8px auto 0;padding:20px 18px;background:var(--bg)}
+@media(min-width:640px){body .eco-auth{margin-top:24px;padding:24px}}
+body .eco-auth__tabs{margin-bottom:16px;background:var(--surface)}
+body .eco-auth__tabs button{min-height:44px;font-size:14.5px;transition:background .18s,color .18s}
+body .eco-auth__tabs button.is-on{background:var(--ink);color:var(--bg)}
+body .eco-auth .eco-acct-title{font-family:var(--font-heading,inherit);font-size:22px;font-weight:700;margin:0 0 4px;letter-spacing:-.01em}
+body .eco-auth__sub{color:var(--muted);font-size:13.5px;margin:0 0 16px;line-height:1.45}
+body .eco-auth .eco-acct-form .form-row{margin:0 0 12px}
+body .eco-auth .eco-acct-form label{font-size:13px;font-weight:600;margin-bottom:6px}
+body .eco-auth .eco-acct-form input[type="text"],body .eco-auth .eco-acct-form input[type="email"],body .eco-auth .eco-acct-form input[type="password"]{min-height:48px;padding:12px 40px 12px 12px;font-size:16px;border-radius:4px;background:var(--bg);color:var(--ink);border:1px solid var(--line);transition:border-color .15s,box-shadow .15s}
+@media(min-width:640px){body .eco-auth .eco-acct-form input[type="text"],body .eco-auth .eco-acct-form input[type="email"],body .eco-auth .eco-acct-form input[type="password"]{font-size:15px}}
+body .eco-auth .eco-acct-form input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+body .eco-auth .eco-acct-form input::placeholder{color:var(--muted);opacity:.75}
+body .eco-auth .password-input{position:relative;display:block}
+body .eco-auth .show-password-input{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;color:var(--muted);cursor:pointer;background:none;border:0}
+body .eco-auth__row{flex-wrap:nowrap;margin:2px 0 14px!important}
+body .eco-auth__row label{font-size:13.5px;white-space:nowrap;min-height:40px}
+body .eco-auth__lost{font-size:13.5px;white-space:nowrap;text-underline-offset:3px;padding:10px 0}
+body .eco-auth .eco-btn--block{width:100%;min-height:48px;font-size:15px;border-radius:4px}
+body .eco-auth__switch{text-align:center;font-size:13.5px;color:var(--muted);margin:14px 0 0}
+body .eco-auth__switch button{background:none;border:0;color:var(--ink);font-weight:650;font-size:13.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:6px 2px}
+body .eco-auth__note{font-size:13px;line-height:1.5;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+body .eco-auth .woocommerce-privacy-policy-text{font-size:12.5px;color:var(--muted);line-height:1.5;margin:0 0 12px}
+body .eco-auth .woocommerce-password-strength{font-size:12.5px;border-radius:4px;padding:6px 10px;margin-top:6px}
+body .eco-auth__social{display:grid;gap:8px;margin-top:16px}
+body .eco-auth__social:empty{display:none}
+body .eco-auth__divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:16px 0 0}
+body .eco-auth__divider::before,body .eco-auth__divider::after{content:"";flex:1;border-top:1px solid var(--line)}
+/* notices aligned to card width on auth page */
+body.woocommerce-account .woocommerce-notices-wrapper{max-width:420px;margin-inline:auto}
+body.woocommerce-account .woocommerce-error,body.woocommerce-account .woocommerce-message,body.woocommerce-account .woocommerce-info{border-radius:4px;font-size:13.5px;padding:11px 14px;margin:0 0 12px}
+html[data-theme="dark"] body .eco-auth .eco-acct-form input{background:var(--surface)}
+html[data-theme="dark"] body .eco-auth input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px var(--surface) inset;-webkit-text-fill-color:var(--ink)}
+@media(max-width:359px){body .eco-auth{padding:16px 14px}body .eco-auth__row label,body .eco-auth__lost{font-size:12.5px}}
+
+/* ===== v1.16.7 live-findings fix layer ===== */
+/* 1) Archive plus: pebble/heart/eye always topmost + tappable;
+   inner span/svg never becomes the tap target. */
+body .eco-card .eco-pebble,body .eco-card .eco-heart,body .eco-card .eco-qv-btn{
+  position:absolute;z-index:12!important;pointer-events:auto!important}
+body .eco-card .eco-pebble>span,body .eco-card .eco-pebble svg,
+body .eco-card .eco-heart svg,body .eco-card .eco-qv-btn svg{pointer-events:none}
+body .eco-card__media>a:not(.eco-pebble){position:relative;z-index:1}
+body .eco-card__img--alt{pointer-events:none}
+/* 2) Checkout fields mobile: single column, Name/Thana (and all) full width.
+   Root: field-wrapper grid was 1fr 1fr at every width; form-row-first/last
+   (name/phone, district/thana) each took one half column. */
+@media(max-width:767.98px){
+  body .eco-checkout .woocommerce-billing-fields__field-wrapper,
+  body .eco-checkout .woocommerce-shipping-fields__field-wrapper{
+    grid-template-columns:minmax(0,1fr)}
+  body .eco-checkout .form-row-first,body .eco-checkout .form-row-last,
+  body .eco-checkout .eco-co-name,body .eco-checkout .eco-co-thana{
+    grid-column:1/-1;float:none;width:100%;max-width:100%}
+}
+/* 3) Payment method text never clips: label wraps, gateway icons shrink. */
+body .eco-checkout #payment li.wc_payment_method{min-width:0;overflow:hidden}
+body .eco-checkout #payment li.wc_payment_method>label{
+  flex:1 1 auto;min-width:0;flex-wrap:wrap;white-space:normal;
+  overflow-wrap:anywhere;line-height:1.4}
+body .eco-checkout #payment li.wc_payment_method>label img{
+  max-width:64px;max-height:24px;width:auto;height:auto;flex:none;object-fit:contain}
+body .eco-checkout #payment .payment_box{overflow-wrap:anywhere;min-width:0}
+/* 4) Sticky place-order above bottom nav; hidden only via .eco-kb-open/is-on. */
+body .eco-checkout-sticky{bottom:calc(var(--bottom-h,44px) + env(safe-area-inset-bottom));
+  z-index:65;pointer-events:none}
+body .eco-checkout-sticky.is-on{pointer-events:auto}
+body.eco-kb-open .eco-checkout-sticky{transform:translateY(160%)!important;pointer-events:none!important}
+@media(max-width:1023.98px){body .eco-checkout{padding-bottom:calc(84px + var(--bottom-h,44px))}}
+/* 5) Desktop summary blank root: outer .eco-checkout was a 2-col grid whose
+   only child is the form, so the form sat in col 1 and col 2 stayed blank;
+   inner form grid also pushed review to row 2 under the full details column.
+   Outer = block; review spans both rows beside details+payment. */
+@media(min-width:1024px){
+  body .eco-checkout{display:block}
+  body .eco-checkout__form{grid-template-columns:minmax(0,1fr) 380px}
+  body .eco-checkout__review{grid-column:2;grid-row:1/span 3;align-self:start;
+    position:sticky;top:calc(var(--header-h,52px) + 16px);margin-top:44px;
+    visibility:visible;opacity:1}
+  body .eco-checkout__review-title{grid-column:2;grid-row:1;align-self:start}
+}
+/* 6) Hero heading invisible mobile: copy above bg/scrim, stronger scrim,
+   text shadow, entrance animation can never leave it at opacity 0. */
+body .eco-hero__bg{position:absolute;inset:0;z-index:0}
+body .eco-hero__scrim{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(to top,rgba(0,0,0,.86),rgba(0,0,0,.48) 55%,rgba(0,0,0,.18)),
+             linear-gradient(to right,rgba(0,0,0,.55),rgba(0,0,0,.1) 65%,transparent)}
+body .eco-hero__copy{position:relative;z-index:2}
+body .eco-hero h1.eco-hero__title,body .eco-hero p.eco-hero__title{
+  color:#fff!important;opacity:1;text-shadow:0 1px 12px rgba(0,0,0,.55)}
+body .eco-hero__copy>p{color:rgba(255,255,255,.94)!important;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+@media(max-width:767.98px){
+  body .eco-hero__copy>*{animation:none!important;opacity:1!important;transform:none!important}
+}
+/* 7) Bottom-nav clearance: nav shows <768px; body/main always clear it. */
+@media(max-width:767.98px){
+  body{padding-bottom:calc(var(--bottom-h,44px) + env(safe-area-inset-bottom) + 12px)}
+  body .eco-main{padding-bottom:12px}
+}
+@media(min-width:768px){body{padding-bottom:0}}
+/* 8) Single category card capped small even alone in grid (home + categories). */
+body .eco-cat-rail--few.eco-cat-rail--1{grid-template-columns:minmax(0,176px);max-width:176px}
+body .eco-cat-rail--few.eco-cat-rail--2{grid-template-columns:repeat(2,minmax(0,176px));max-width:362px}
+body .eco-cats-grid--1{grid-template-columns:minmax(0,176px);max-width:176px}
+body .eco-cats-grid--1 .eco-cat-card__media{aspect-ratio:4/5}
+body .eco-cats-grid--2{grid-template-columns:repeat(2,minmax(0,176px));max-width:362px}
+/* 9) No transparent overlay may eat text-entry taps (checkout/login/search):
+   hidden overlays pointer-events none; inputs sit above decorative layers. */
+body .eco-scrim[hidden],body .eco-drawer[hidden],body .eco-drawer-menu[hidden],
+body .eco-sheet[hidden],body .eco-suggest[hidden],body .eco-toast[hidden],
+body .eco-shop__scrim[hidden],body .eco-zoom[hidden]{
+  display:none!important;pointer-events:none!important}
+body .eco-toast{pointer-events:none}
+body .eco-toast button{pointer-events:auto}
+body .eco-checkout .form-row input,body .eco-checkout .form-row select,
+body .eco-checkout .form-row textarea,body .eco-auth input,
+body .eco-search input,body .eco-search-row input{
+  position:relative;z-index:1;pointer-events:auto}
+body .eco-suggest{z-index:80}
+body .eco-auth .show-password-input{z-index:2}
+
+/* ===== v1.16.8 checkout screenshot fixes ===== */
+/* Minimal checkout chrome: no footer, no bottom nav, slim header
+   (brand + theme/bag only). Order-received keeps the full chrome. */
+body.eco-checkout-minimal .eco-footer,
+body.eco-checkout-minimal .eco-bottom-nav,
+body.eco-checkout-minimal .eco-announce,
+body.eco-checkout-minimal .eco-nav,
+body.eco-checkout-minimal .eco-search,
+body.eco-checkout-minimal .eco-search-row,
+body.eco-checkout-minimal .eco-drawer-menu,
+body.eco-checkout-minimal [data-eco-menu],
+body.eco-checkout-minimal [data-eco-search],
+body.eco-checkout-minimal .eco-header__m-wish,
+body.eco-checkout-minimal .eco-header__m-acct{display:none!important}
+body.eco-checkout-minimal{padding-bottom:0!important}
+body.eco-checkout-minimal .eco-main{padding-bottom:0}
+body.eco-checkout-minimal .eco-checkout-page{padding-block:16px 24px}
+body.eco-checkout-minimal .eco-checkout-page>h1{font-size:24px;margin:0 0 12px}
+@media(min-width:1024px){body.eco-checkout-minimal .eco-checkout-page{padding-block:24px 40px}}
+/* Coupon/login toggle: compact, icon never overlaps the text. */
+body.eco-checkout-minimal .woocommerce-form-coupon-toggle .woocommerce-info,
+body.eco-checkout-minimal .woocommerce-form-login-toggle .woocommerce-info{
+  min-height:40px;padding:9px 12px 9px 38px;margin:0 0 10px;
+  font-size:13.5px;line-height:1.4;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+body.eco-checkout-minimal .woocommerce-form-coupon-toggle .woocommerce-info::before,
+body.eco-checkout-minimal .woocommerce-form-login-toggle .woocommerce-info::before{left:12px}
+body.eco-checkout-minimal form.checkout_coupon,
+body.eco-checkout-minimal form.woocommerce-form-login{padding:12px;margin:0 0 12px}
+/* Headings tight; no empty-section gaps. */
+body .eco-checkout .eco-co-heading{min-height:0;margin:14px 0 2px}
+body .eco-checkout .eco-co-heading:first-child{margin-top:0}
+/* Address/note: compact, no resize handle. */
+body .eco-checkout .form-row textarea{height:52px;min-height:52px;resize:none}
+/* Payment card compact: radio + label on one row, description
+   directly under the label — never a tall empty box. */
+body .eco-checkout #payment li.wc_payment_method{
+  display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:10px;row-gap:2px;
+  align-items:center;padding:12px;min-height:0}
+body .eco-checkout #payment li.wc_payment_method>input[type=radio]{
+  grid-column:1;grid-row:1;width:20px;height:20px;margin:0;opacity:1;position:static}
+body .eco-checkout #payment li.wc_payment_method>label{grid-column:2;grid-row:1;min-height:0}
+body .eco-checkout #payment .payment_box{
+  grid-column:2;grid-row:2;flex:none;padding:0;margin:0;background:none;font-size:13px;line-height:1.45}
+body .eco-checkout #payment .payment_box p{margin:0}
+/* Sticky CTA sits at the very bottom now (no bottom nav under it);
+   JS shows it only while the main Place order is out of view. */
+body .eco-checkout-sticky{bottom:env(safe-area-inset-bottom)}
+@media(max-width:1023.98px){
+  body .eco-checkout{padding-bottom:84px}
+  /* Summary once on mobile: compact expandable at the top; the
+     repeated bottom summary (title + table) is hidden, coupon
+     moves into the top summary via checkout.js. */
+  body .eco-checkout__review-title{display:none}
+  body .eco-checkout__review{background:none;border:0;padding:0;margin:0}
+  body .eco-checkout__review>table.eco-review-table{display:none}
+  body .eco-co-topsummary__body form.woocommerce-form-coupon{margin-top:10px}
+  body .eco-checkout__form{gap:12px}
+}

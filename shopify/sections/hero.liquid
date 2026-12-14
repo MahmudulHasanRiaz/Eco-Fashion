@@ -1,0 +1,25 @@
+<section class="container hero-wrap hero-wrap--{{ section.settings.alignment | default: 'left' }}"><div class="hero-carousel" data-hero data-autoplay="{{ section.settings.autoplay }}" data-autoplay-speed="{{ section.settings.autoplay_speed | default: 5 }}" style="--hero-h:{{ section.settings.height | default: 496 }}px">
+<div class="hero-track" data-hero-track>
+{%- if section.blocks.size > 0 -%}
+{% for block in section.blocks %}<div class="hero{% unless block.settings.image %} hero--demo{% endunless %}" {{ block.shopify_attributes }}>
+{% if block.settings.image %}{% if forloop.first %}{{ block.settings.image | image_url: width: 1500 | image_tag: widths: '480,768,1100,1500', sizes: '100vw', loading: 'eager', fetchpriority: 'high', alt: block.settings.heading }}{% else %}{{ block.settings.image | image_url: width: 1500 | image_tag: widths: '480,768,1100,1500', sizes: '100vw', loading: 'lazy', alt: block.settings.heading }}{% endif %}{% endif %}
+{% if block.settings.image %}<div class="hero__scrim"></div>{% else %}<div class="hero__art" aria-hidden="true"></div>{% endif %}
+<div class="hero__content">{% if forloop.first %}<h1>{{ block.settings.heading | default: section.settings.heading }}</h1>{% else %}<h2 class="hero__title">{{ block.settings.heading | default: section.settings.heading }}</h2>{% endif %}
+<p>{{ block.settings.subheading | default: section.settings.subheading }}</p>
+<div class="hero__ctas"><a class="btn btn--accent" href="{{ block.settings.button_link | default: routes.all_products_collection_url }}">{{ block.settings.button_label | default: 'Shop now' }}</a>{% if section.settings.second_button_label != blank %}<a class="btn btn--outline-light" href="{{ section.settings.second_button_link | default: routes.collections_url }}">{{ section.settings.second_button_label }}</a>{% endif %}</div>
+</div></div>{% endfor %}
+{%- else -%}
+<div class="hero hero--demo">
+<div class="hero__art" aria-hidden="true"></div>
+<div class="hero__content"><h1>{{ section.settings.heading | default: 'Wear it your way' }}</h1>
+<p>{{ section.settings.subheading }}</p>
+<div class="hero__ctas"><a class="btn btn--accent" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ section.settings.button_label | default: 'Shop now' }}</a>{% if section.settings.second_button_label != blank %}<a class="btn btn--outline-light" href="{{ section.settings.second_button_link | default: routes.collections_url }}">{{ section.settings.second_button_label }}</a>{% endif %}</div>
+</div></div>
+{%- endif -%}
+</div>
+<div class="hero-controls">
+<div class="hero-dots" role="group" aria-label="Hero slides"></div>
+<button class="hero-pause" type="button" data-hero-pause aria-label="Pause slideshow" aria-pressed="false">{% render 'icon', name: 'pause', size: 16, class: 'icon-pause' %}{% render 'icon', name: 'play', size: 16, class: 'icon-play' %}</button>
+</div>
+</div></section>
+{% schema %}{"name": "Hero", "settings": [{"type": "text", "id": "heading", "label": "Heading (max ~30 characters)", "default": "Wear it your way"}, {"type": "text", "id": "subheading", "label": "Subheading (max ~60 characters)", "default": "New season styles for women, men and kids — cash on delivery all over Bangladesh."}, {"type": "text", "id": "button_label", "label": "Button label", "default": "Shop now"}, {"type": "url", "id": "button_link", "label": "Button link"}, {"type": "text", "id": "second_button_label", "label": "Second button", "default": "Browse"}, {"type": "url", "id": "second_button_link", "label": "Second button link"}, {"type": "checkbox", "id": "autoplay", "label": "Autoplay slides", "default": true}, {"type": "range", "id": "autoplay_speed", "label": "Autoplay seconds", "min": 3, "max": 10, "step": 1, "unit": "s", "default": 5}, {"type": "range", "id": "height", "label": "Max height", "min": 320, "max": 640, "step": 16, "unit": "px", "default": 496}, {"type": "select", "id": "alignment", "label": "Content alignment", "options": [{"value": "left", "label": "Left"}, {"value": "center", "label": "Center"}], "default": "left"}], "blocks": [{"type": "slide", "name": "Slide", "settings": [{"type": "image_picker", "id": "image", "label": "Image (1600×900 recommended)"}, {"type": "text", "id": "heading", "label": "Heading"}, {"type": "text", "id": "subheading", "label": "Subheading"}, {"type": "text", "id": "button_label", "label": "Button label", "default": "Shop now"}, {"type": "url", "id": "button_link", "label": "Button link"}]}], "presets": [{"name": "Hero"}]}{% endschema %}

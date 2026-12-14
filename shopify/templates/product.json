@@ -1,0 +1,57 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {
+        "delivery_returns": "<p>Delivery charge and time are shown at checkout. Cash on delivery available. Contact us within 7 days for exchange help.</p>",
+        "size_guide": "<p>Choose your usual size. Between sizes? Size up for a relaxed fit, or message us and we will help you pick.</p>"
+      }
+    },
+    "upsell": {
+      "type": "product-upsell",
+      "settings": {
+        "show_section": true,
+        "heading": "Complete your look",
+        "product_source": "complementary",
+        "use_fallback": true,
+        "products_to_show": 4,
+        "display_layout": "responsive",
+        "desktop_columns": 4,
+        "card_style": "standard",
+        "show_wishlist": true,
+        "show_add_button": true
+      }
+    },
+    "related": {
+      "type": "related-products",
+      "settings": {
+        "show_section": true,
+        "heading": "You may also like",
+        "product_source": "related",
+        "use_fallback": true,
+        "products_to_show": 8,
+        "display_layout": "responsive",
+        "desktop_columns": 4,
+        "card_style": "standard",
+        "show_wishlist": true,
+        "show_add_button": true,
+        "show_view_all": true
+      }
+    },
+    "reviews": {
+      "type": "reviews",
+      "settings": {
+        "heading": "Customer reviews",
+        "show_empty_state": true,
+        "show_write_review": true,
+        "write_review_label": "Write a review"
+      }
+    }
+  },
+  "order": [
+    "main",
+    "upsell",
+    "related",
+    "reviews"
+  ]
+}

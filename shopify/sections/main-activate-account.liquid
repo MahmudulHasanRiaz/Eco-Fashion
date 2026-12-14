@@ -1,0 +1,8 @@
+<section class="container section"><div class="auth-card">
+<p class="pdp__eyebrow">{{ shop.name }}</p><h1>Activate account</h1>
+{% form 'activate_customer_password' %}{{ form.errors | default_errors }}<div class="field"><label>Password<input type="password" name="customer[password]" autocomplete="new-password" required></label></div><div class="field"><label>Confirm password<input type="password" name="customer[password_confirmation]" autocomplete="new-password" required></label></div>
+<button class="btn btn--accent" type="submit" style="width:100%">Activate account</button>{% endform %}
+</div></section>
+
+{% content_for 'blocks' %}
+{% schema %}{"name": "Activate account", "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "Activate account"}, {"type": "text", "id": "subheading", "label": "Subheading (optional)"}], "blocks": [{"type": "@theme"}, {"type": "@app"}]}{% endschema %}

@@ -1,0 +1,6 @@
+{%- assign wa = settings.phone | remove: ' ' | remove: '-' | remove: '(' | remove: ')' | remove: '+' | remove: '.' -%}
+{%- if wa.size >= 10 -%}
+{%- assign wa_first = wa | slice: 0, 1 -%}{%- assign wa_prefix = wa | slice: 0, 3 -%}
+{%- if wa_first == '0' -%}{%- assign wa = wa | prepend: '88' -%}{%- elsif wa.size == 10 and wa_prefix != '880' -%}{%- assign wa = wa | prepend: '880' -%}{%- endif -%}
+https://wa.me/{{ wa }}{%- if text != blank -%}?text={{ text | url_encode }}{%- endif -%}
+{%- endif -%}
