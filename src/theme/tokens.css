@@ -80,7 +80,8 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --product-image-ratio: 3 / 4;
   /* Faces loaded via next/font (app/layout.tsx); admin font setting picks
-     one curated stack via data-font — never free text. */
+     one curated stack via data-font — never free text. Default is
+     Playfair Display serif headings + Inter body (theme/fonts.ts). */
   --font-sans: var(--font-inter), ui-sans-system, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font-sans);
 }

@@ -96,8 +96,8 @@ export function HeroCarousel({ slides, storeName, content = DEFAULT_HERO_CONTENT
             )}
             <div className={`relative z-10 w-full max-w-2xl px-4 py-8 text-white sm:px-8 md:px-12 md:py-10 ${effective.length > 1 ? "pb-16 md:pb-14" : ""}`}>
               {i === 0
-                ? <h1 className={`${heroTitleClass(slide.title)} text-balance break-words font-sans font-bold drop-shadow-sm`}>{slide.title}</h1>
-                : <p className={`${heroTitleClass(slide.title)} text-balance break-words font-sans font-bold drop-shadow-sm`}>{slide.title}</p>}
+                ? <h1 className={`${heroTitleClass(slide.title)} text-balance break-words font-display font-bold drop-shadow-sm`}>{slide.title}</h1>
+                : <p className={`${heroTitleClass(slide.title)} text-balance break-words font-display font-bold drop-shadow-sm`}>{slide.title}</p>}
               {slide.body ? (
                 <p className="mt-3 max-w-md break-words text-[15px] leading-relaxed text-white/90">{slide.body}</p>
               ) : null}

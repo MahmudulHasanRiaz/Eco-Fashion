@@ -24,7 +24,7 @@ function SectionHeading({ title, href, viewAllLabel }: { title: string; href?: s
   if (!title && !(href && viewAllLabel)) return null;
   return (
     <div className={sectionHeadingCls}>
-      {title ? <h2 className="min-w-0 break-words font-sans text-xl font-bold leading-tight">{title}</h2> : <span />}
+      {title ? <h2 className="min-w-0 break-words font-display text-xl font-bold leading-tight">{title}</h2> : <span />}
       {href && viewAllLabel ? <Link href={href} className="flex min-h-11 shrink-0 items-center text-sm font-semibold underline hover:text-brand">{viewAllLabel}</Link> : null}
     </div>
   );
@@ -228,7 +228,7 @@ export default async function HomePage() {
             </>
           ) : null}
           <div className={`relative ${heroImageSrc(sec.image) ? "text-white" : ""}`}>
-            <h2 className="text-balance break-words font-sans text-xl font-bold leading-tight sm:text-2xl">{sec.title}</h2>
+            <h2 className="text-balance break-words font-display text-xl font-bold leading-tight sm:text-2xl">{sec.title}</h2>
             {sec.body && <p className={`mx-auto mt-2 max-w-md break-words ${heroImageSrc(sec.image) ? "text-white/90" : "text-muted-foreground"}`}>{sec.body}</p>}
             {c.homeExploreLabel ? (
               <Link href={publicLink(sec.link, isAdmin, /\beid\b/i.test(sec.title) ? "/shop?tag=eid" : "/shop")} className={buttonClasses(heroImageSrc(sec.image) ? "accent" : "primary", "mt-5")}>{c.homeExploreLabel}</Link>
@@ -253,7 +253,7 @@ export default async function HomePage() {
 
       {testimonials.length > 0 && (
         <section className="mt-10 md:mt-14">
-          {c.homeTestimonialsTitle ? <h2 className="font-sans text-xl font-bold leading-tight">{c.homeTestimonialsTitle}</h2> : null}
+          {c.homeTestimonialsTitle ? <h2 className="font-display text-xl font-bold leading-tight">{c.homeTestimonialsTitle}</h2> : null}
           <TestimonialCarousel items={testimonials} />
         </section>
       )}

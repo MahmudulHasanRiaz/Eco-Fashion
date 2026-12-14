@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { FONT_OPTIONS, normalizeFont } from "@/theme/fonts";
+import { DEFAULT_FONT_ID, FONT_OPTIONS, normalizeFont } from "@/theme/fonts";
 import { adminButtonClasses, buttonClasses, inputCls } from "@/components/ui/classes";
 
 describe("curated fonts", () => {
@@ -8,9 +8,19 @@ describe("curated fonts", () => {
     expect(normalizeFont("Inter, system-ui, sans-serif")).toBe("inter");
     expect(normalizeFont("Playfair Display")).toBe("playfair");
     expect(normalizeFont("manrope")).toBe("manrope");
-    expect(normalizeFont("Comic Sans MS")).toBe("inter");
-    expect(normalizeFont(undefined)).toBe("inter");
+    expect(normalizeFont("Comic Sans MS")).toBe("playfair"); // unknown = no choice = serif default
+    expect(normalizeFont(undefined)).toBe("playfair");
+    expect(normalizeFont("")).toBe("playfair");
+    expect(normalizeFont("inter")).toBe("inter"); // explicit admin choice wins
     expect(normalizeFont("system")).toBe("system");
+  });
+  it("default is Playfair serif headings + Inter body", () => {
+    expect(DEFAULT_FONT_ID).toBe("playfair");
+    const tokens = readFileSync("src/theme/tokens.css", "utf8");
+    expect(tokens).toContain(':root[data-font="playfair"] { --font-display: var(--font-playfair), Georgia, serif; }');
+    expect(tokens).toContain("--font-sans: var(--font-inter)");
+    const load = readFileSync("src/server/settings/load.ts", "utf8");
+    expect(load).toContain("font: DEFAULT_FONT_ID");
   });
   it("every option id has a token stack", () => {
     const tokens = readFileSync("src/theme/tokens.css", "utf8");

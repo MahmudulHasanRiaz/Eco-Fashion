@@ -28,8 +28,12 @@ describe("homepage unify canonical spec", () => {
     expect(home).toContain("grid grid-cols-2");
     expect(home).toContain("config.trust.delivery ?");
   });
-  it("section heading 20px 700 left, View all underline right, no arrow box", () => {
-    expect(home).toContain("font-sans text-xl font-bold");
+  it("section heading 20px 700 serif-display left, View all underline right, no arrow box", () => {
+    // Boss 2026-12-14: Shopify serif heading is the reference, not Inter.
+    expect(home).toContain("font-display text-xl font-bold");
+    expect(home).not.toContain("font-sans");
+    expect(hero).toContain("font-display font-bold");
+    expect(hero).not.toContain("font-sans");
     expect(home).toContain("underline hover:text-brand");
   });
   it("category card 4:5 r6, name 16/700 count 13, 3-card peek rail gap10 gutter16", () => {

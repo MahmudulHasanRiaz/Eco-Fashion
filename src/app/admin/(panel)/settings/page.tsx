@@ -105,7 +105,7 @@ export default async function SettingsPage({ searchParams }: {
             <GuardedForm action={saveThemeSettings} encType="multipart/form-data" saveLabel="Save theme" className="grid gap-3">
               <ThemeFields storeName={config.storeName} brandColor={config.theme.brandColor}
                 accentColor={config.theme.accentColor} mode={config.theme.mode} ratio={config.theme.productImageRatio} currencySymbol={config.currency.symbol}>
-                <Field label="Font" hint="Curated fonts, loaded automatically. Editorial options use a serif for headings.">
+                <Field label="Font" hint="Curated fonts, loaded automatically. Default: Playfair Display serif headings + Inter body.">
                   <SearchableSelect name="font" options={[...FONT_OPTIONS]} defaultValue={config.theme.font} placeholder="Select font" />
                 </Field>
                 <LogoModeFields storeName={config.storeName} brand={config.theme} />

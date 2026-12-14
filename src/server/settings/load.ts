@@ -4,7 +4,7 @@ import { getDb, isDbConfigured } from "@/server/db";
 import { settings as settingsTable } from "@/server/db/schema";
 import { DEFAULT_SETTINGS } from "./defaults";
 import { DEFAULT_SHIPPING, resolveStoredShippingConfig, validateCurrency, type ShippingConfig } from "@/commerce/shipping";
-import { normalizeFont, type FontId } from "@/theme/fonts";
+import { DEFAULT_FONT_ID, normalizeFont, type FontId } from "@/theme/fonts";
 import { normalizeBrandLogo, type BrandLogoSettings } from "@/theme/logo";
 import { DEFAULT_SITE_CONTENT, mergeSiteContent, type SiteContent } from "@/features/content/site-content";
 import { DEFAULT_CHECKOUT_FIELD_ORDER, normalizeCheckoutFieldOrder, type CheckoutFieldKey } from "@/features/checkout/field-order";
@@ -33,7 +33,7 @@ export interface StoreConfig {
 const FALLBACK: StoreConfig = {
   storeName: DEFAULT_SETTINGS.storeName, storeEmail: "", storePhone: "", storeAddress: "",
   currency: { ...DEFAULT_SETTINGS.currency },
-  theme: { ...DEFAULT_SETTINGS.theme, font: "inter", logo: "", logoDark: "", favicon: "", faviconDark: "", logoMode: "name" },
+  theme: { ...DEFAULT_SETTINGS.theme, font: DEFAULT_FONT_ID, logo: "", logoDark: "", favicon: "", faviconDark: "", logoMode: "name" },
   shipping: DEFAULT_SHIPPING, codEnabled: true, ecomateConnected: false,
   seo: { title: "", description: "" },
   social: { facebook: "", instagram: "", tiktok: "", youtube: "", whatsapp: "" }, openingHours: "",

@@ -12,8 +12,9 @@ possible by changing this layer + components/ without touching commerce/ or brid
   (app/layout.tsx), never `--brand`/`--accent`, so dark derivations still apply.
   Defaults (Boss 2026-12-11): neutral black/white brand base, fresher vibrant rose accent `#e11d48`. Accent = sale/
   wishlist only; errors use danger, success uses success.
-- Fonts: curated set loaded via next/font (Inter default; Manrope, DM Sans,
-  Fraunces/Playfair editorial headings, System). Admin setting stores one id
+- Fonts: curated set loaded via next/font (default Playfair Display serif
+  headings + Inter body — Shopify serif reference, Boss 2026-12-14; Inter,
+  Manrope, DM Sans, Fraunces, System also available). Admin setting stores one id
   from `theme/fonts.ts` — never free text. `data-font` on <html> picks the stack.
 - Theme mode: store setting (system/light/dark) is the default, resolved
   pre-paint; the discreet toggle (header/footer/admin) overrides per visitor
