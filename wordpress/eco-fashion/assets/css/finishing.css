@@ -1422,10 +1422,13 @@ body .eco-hero__copy>p{color:rgba(255,255,255,.94)!important;text-shadow:0 1px 8
 @media(max-width:767.98px){
   body .eco-hero__copy>*{animation:none!important;opacity:1!important;transform:none!important}
 }
-/* 7) Bottom-nav clearance: nav shows <768px; body/main always clear it. */
+/* 7) Bottom-nav clearance: nav shows <768px; body clears exactly
+   the fixed nav height + safe-area — no extra pixels, or a blank
+   strip returns below the footer at scroll end (Boss 2026-12-14). */
 @media(max-width:767.98px){
-  body{padding-bottom:calc(var(--bottom-h,44px) + env(safe-area-inset-bottom) + 12px)}
-  body .eco-main{padding-bottom:12px}
+  body{padding-bottom:calc(var(--bottom-h,44px) + env(safe-area-inset-bottom))}
+  body .eco-main{padding-bottom:0}
+  body .eco-footer{margin-bottom:0}
 }
 @media(min-width:768px){body{padding-bottom:0}}
 /* 8) Single category card capped small even alone in grid (home + categories). */
