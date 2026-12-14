@@ -1844,7 +1844,20 @@ body .eco-legal .eco-prose a{color:var(--ink);font-weight:600;
 /* ===== v1.17.1 Boss: Terms mode + checkout gap polish ===== */
 /* Woo terms area suppressed in PHP; ours: one small line (default),
    or a normal 18px checkbox when merchant enables it. */
-body .eco-checkout .woocommerce-terms-and-conditions-wrapper{display:none!important}
+/* Native Woo terms row (required mode): normal 18px checkbox,
+   label beside it — never the oversized red box from before */
+body .eco-checkout .woocommerce-terms-and-conditions-wrapper{margin:8px 0 0}
+body .eco-checkout .woocommerce-terms-and-conditions-wrapper .form-row{margin:0}
+body .eco-checkout label.woocommerce-form__label-for-checkbox{
+  display:flex;align-items:flex-start;gap:8px;cursor:pointer;
+  font-size:13px;line-height:1.45;color:var(--muted)}
+body .eco-checkout label.woocommerce-form__label-for-checkbox input[type=checkbox]{
+  width:18px!important;height:18px!important;min-width:18px;
+  margin:1px 0 0;padding:0;accent-color:var(--ink);
+  position:static!important;opacity:1!important}
+body .eco-checkout .woocommerce-terms-and-conditions-checkbox-text a{
+  color:var(--ink);font-weight:600;text-decoration:underline;
+  text-underline-offset:2px}
 body .eco-co-terms{margin:8px 0 0;text-align:center;font-size:12px;
   line-height:1.45;color:var(--muted)}
 body .eco-co-terms a{color:var(--ink);font-weight:600;
