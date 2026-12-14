@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
-  activeFilterChips, clearAllHref, effectivePriceRange, loadMoreState,
-  loadedPages, priceBandLabel, PRICE_BANDS, shapeVariantFacets, sortLabel,
+  activeFilterChips, AUTO_LOAD_PAGES, clearAllHref, effectivePriceRange,
+  loadMoreState, loadedPages, nextAutoBudget, parseStoredAutoBudget,
+  priceBandLabel, PRICE_BANDS, shapeVariantFacets, shouldAutoLoad,
+  skeletonCount, sortLabel,
 } from "@/features/shop/filter-params";
 import { sizeRangeLabel, sortSizes } from "@/features/catalog/size-order";
 import { formatMoney } from "@/lib/money";
@@ -99,5 +101,40 @@ describe("card size range", () => {
     expect(sizeRangeLabel(sortSizes(["XL", "S", "M"]))).toBe("S–XL");
     expect(sizeRangeLabel([])).toBeNull();
     expect(sizeRangeLabel(undefined)).toBeNull();
+  });
+});
+
+describe("hybrid archive pagination", () => {
+  it("two auto pages, then the button gates; a tap re-arms auto", () => {
+    expect(AUTO_LOAD_PAGES).toBe(2);
+    let budget = AUTO_LOAD_PAGES;
+    budget = nextAutoBudget(budget, "auto");
+    expect(budget).toBe(1);
+    budget = nextAutoBudget(budget, "auto");
+    expect(budget).toBe(0);
+    expect(nextAutoBudget(budget, "auto")).toBe(0);
+    expect(nextAutoBudget(budget, "manual")).toBe(AUTO_LOAD_PAGES);
+  });
+  it("auto-load needs budget, more items, no flight, no data saver", () => {
+    const ok = { hasMore: true, budget: 1, pending: false, saveData: false };
+    expect(shouldAutoLoad(ok)).toBe(true);
+    expect(shouldAutoLoad({ ...ok, budget: 0 })).toBe(false);
+    expect(shouldAutoLoad({ ...ok, hasMore: false })).toBe(false);
+    expect(shouldAutoLoad({ ...ok, pending: true })).toBe(false);
+    expect(shouldAutoLoad({ ...ok, saveData: true })).toBe(false);
+  });
+  it("saved budget restores only at its exact page (back restore)", () => {
+    const saved = JSON.stringify({ pagesLoaded: 3, budget: 0 });
+    expect(parseStoredAutoBudget(saved, 3)).toBe(0);
+    expect(parseStoredAutoBudget(saved, 1)).toBe(AUTO_LOAD_PAGES);
+    expect(parseStoredAutoBudget(null, 3)).toBe(AUTO_LOAD_PAGES);
+    expect(parseStoredAutoBudget("junk", 3)).toBe(AUTO_LOAD_PAGES);
+    expect(parseStoredAutoBudget(JSON.stringify({ pagesLoaded: 3, budget: 99 }), 3))
+      .toBe(AUTO_LOAD_PAGES);
+  });
+  it("skeleton count is the real remainder, capped", () => {
+    expect(skeletonCount(50, 48)).toBe(2);
+    expect(skeletonCount(500, 24)).toBe(8);
+    expect(skeletonCount(24, 24)).toBe(0);
   });
 });

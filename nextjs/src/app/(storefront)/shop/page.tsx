@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { sql } from "drizzle-orm";
 import { LayoutGrid, List, X } from "lucide-react";
 import { ArchiveFilters } from "@/components/storefront/ArchiveFilters";
+import { ArchivePagination } from "@/components/storefront/ArchivePagination";
 import { AutoSubmitSelect, ChipScroller, ShopFilters } from "@/components/storefront/ShopFilters";
 import {
   breadcrumbCls, breadcrumbLinkCls, chipCls, containerWide,
@@ -402,17 +403,15 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
               </div>
             )}
             {result.total > 0 && (
-              <div className="mt-8 flex flex-col items-center gap-2">
-                <p className="text-sm tabular-nums text-muted-foreground" role="status">
-                  Showing {showing} of {result.total} {result.total === 1 ? "product" : "products"}
-                </p>
-                {hasMore && (
-                  <Link href={hrefWith({ page: String(nextPage) })} scroll={false}
-                    className={buttonClasses("outline", "w-full max-w-sm rounded-md")}>
-                    Load more products
-                  </Link>
-                )}
-              </div>
+              /* Hybrid pagination: 2 auto pages, then Load more.
+                 Keyed by the filter set (page excluded) so changing
+                 filters/sort/view resets the auto budget while page
+                 increments keep it. */
+              <ArchivePagination key={hrefWith({ page: null })}
+                total={result.total} showing={showing} hasMore={hasMore}
+                nextHref={hasMore ? hrefWith({ page: String(nextPage) }) : null}
+                pagesLoaded={pagesLoaded} view={view}
+                storageKey={hrefWith({ page: null })} />
             )}
           </section>
         </div>

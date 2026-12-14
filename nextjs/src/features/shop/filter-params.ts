@@ -184,6 +184,40 @@ export function loadMoreState(total: number, pagesLoaded: number, perPage = LOAD
   return { showing, hasMore: showing < total, nextPage: pagesLoaded + 1 };
 }
 
+/** Hybrid pagination: this many pages auto-load on scroll, then a
+ *  Load more button gates the rest (footer stays reachable, no endless
+ *  scroll trap). A manual click re-arms the full auto budget, so the
+ *  rhythm is auto, auto, tap, auto, auto, tap… */
+export const AUTO_LOAD_PAGES = 2;
+export function nextAutoBudget(budget: number, trigger: "auto" | "manual"): number {
+  return trigger === "manual" ? AUTO_LOAD_PAGES : Math.max(0, budget - 1);
+}
+/** Auto-load only with budget left, more to show, nothing in flight,
+ *  and no Data Saver — on save-data the button is the only trigger. */
+export function shouldAutoLoad(s: {
+  hasMore: boolean; budget: number; pending: boolean; saveData: boolean;
+}): boolean {
+  return s.hasMore && s.budget > 0 && !s.pending && !s.saveData;
+}
+/** Budget saved for a filter set restores only at the exact page it was
+ *  saved on (Back from a product); anything stale/malformed starts
+ *  with a fresh budget. */
+export function parseStoredAutoBudget(raw: string | null, pagesLoaded: number): number {
+  try {
+    const v = JSON.parse(raw ?? "") as { pagesLoaded?: unknown; budget?: unknown };
+    if (v.pagesLoaded === pagesLoaded
+      && typeof v.budget === "number" && Number.isFinite(v.budget)) {
+      return Math.min(AUTO_LOAD_PAGES, Math.max(0, Math.floor(v.budget)));
+    }
+  } catch { /* fall through */ }
+  return AUTO_LOAD_PAGES;
+}
+/** Skeleton cards shown while the next page loads: the real remaining
+ *  count, capped so a huge remainder doesn't paint a wall of pulses. */
+export function skeletonCount(total: number, showing: number): number {
+  return Math.min(8, Math.max(0, total - showing));
+}
+
 /** Numbered pagination window with ellipses: [1, "…", 4, 5, 6, "…", 12].
  *  Kept for surfaces that still page by number. */
 export function paginationWindow(page: number, pages: number): (number | "…")[] {
