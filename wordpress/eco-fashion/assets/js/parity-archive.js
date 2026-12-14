@@ -256,3 +256,54 @@
     });
   });
 })();
+
+/* v1.17.9 dual price range slider: two thumbs over the real catalog
+   bounds, synced both ways with the Min/Max number inputs. Full-range
+   submits empty so no phantom price filter/active chip appears. */
+(function () {
+  'use strict';
+  var wrap = document.querySelector('[data-eco-price-range]');
+  if (!wrap) return;
+  var form = wrap.closest('form');
+  var lo = Number(wrap.getAttribute('data-lo')) || 0;
+  var hi = Number(wrap.getAttribute('data-hi')) || 0;
+  var rMin = wrap.querySelector('[data-eco-range-min]');
+  var rMax = wrap.querySelector('[data-eco-range-max]');
+  var fill = wrap.querySelector('[data-eco-range-fill]');
+  var nMin = form ? form.querySelector('[data-eco-price-min]') : null;
+  var nMax = form ? form.querySelector('[data-eco-price-max]') : null;
+  if (!rMin || !rMax || hi <= lo) return;
+  function paint() {
+    var a = Number(rMin.value), b = Number(rMax.value);
+    if (fill) {
+      fill.style.left = ((a - lo) / (hi - lo) * 100) + '%';
+      fill.style.right = ((hi - b) / (hi - lo) * 100) + '%';
+    }
+    /* Keep the nearer thumb grabbable when both meet. */
+    rMin.style.zIndex = a > lo + (hi - lo) / 2 ? 3 : 2;
+    rMax.style.zIndex = 2;
+  }
+  function fromRange() {
+    var a = Number(rMin.value), b = Number(rMax.value);
+    if (a > b) { if (document.activeElement === rMin) { b = a; rMax.value = b; } else { a = b; rMin.value = a; } }
+    if (nMin) nMin.value = a > lo ? a : '';
+    if (nMax) nMax.value = b < hi ? b : '';
+    paint();
+  }
+  function fromNumber() {
+    var a = nMin && nMin.value !== '' ? Math.max(lo, Math.min(hi, Number(nMin.value))) : lo;
+    var b = nMax && nMax.value !== '' ? Math.max(lo, Math.min(hi, Number(nMax.value))) : hi;
+    if (a > b) { var t = a; a = b; b = t; }
+    rMin.value = a; rMax.value = b;
+    paint();
+  }
+  rMin.addEventListener('input', fromRange);
+  rMax.addEventListener('input', fromRange);
+  if (nMin) nMin.addEventListener('input', fromNumber);
+  if (nMax) nMax.addEventListener('input', fromNumber);
+  if (form) form.addEventListener('submit', function () {
+    if (nMin && (nMin.value === '' || Number(nMin.value) <= lo)) nMin.value = '';
+    if (nMax && (nMax.value === '' || Number(nMax.value) >= hi)) nMax.value = '';
+  });
+  paint();
+})();

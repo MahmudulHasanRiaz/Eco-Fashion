@@ -2000,3 +2000,40 @@ body .eco-auth .woocommerce-privacy-policy-text a{color:var(--ink);text-decorati
    + masked eye stacked. Clear the glyph; one masked eye remains. */
 body .show-password-input::after{content:""!important;font-family:inherit!important}
 body .eco-auth .show-password-input{width:34px;height:34px;right:4px}
+
+/* v1.17.9 filter polish (Boss): +/- category tree, dual price
+   slider, tag chips, compact spacing, gold star, clear toggle */
+body .eco-shop__group{padding:2px 0 10px}
+body .eco-shop__group>summary{min-height:36px}
+body .eco-shop-tree__link{min-height:34px;padding:3px 8px}
+body .eco-shop-tree--d1,body .eco-shop-tree--d2,body .eco-shop-tree--d3{margin-left:13px;padding-left:10px;border-left:1px solid var(--line)}
+body .eco-shop-tree__toggle{flex:none;width:28px;height:28px;display:grid;place-items:center;color:var(--muted);border-radius:4px}
+body .eco-shop-tree__branch>summary:hover .eco-shop-tree__toggle{color:var(--ink);background:var(--surface)}
+body .eco-shop-tree__minus{display:none}
+body .eco-shop-tree__branch[open]>summary .eco-shop-tree__plus{display:none}
+body .eco-shop-tree__branch[open]>summary .eco-shop-tree__minus{display:block}
+body .eco-price-range{position:relative;height:28px;margin:2px 2px 6px}
+body .eco-price-range__track{position:absolute;left:0;right:0;top:50%;height:4px;transform:translateY(-50%);border-radius:999px;background:color-mix(in srgb,var(--muted) 30%,transparent)}
+body .eco-price-range__fill{position:absolute;top:0;bottom:0;border-radius:999px;background:var(--ink)}
+body .eco-price-range__input{position:absolute;inset:0;width:100%;height:28px;margin:0;-webkit-appearance:none;appearance:none;background:none;pointer-events:none}
+body .eco-price-range__input::-webkit-slider-runnable-track{background:none}
+body .eco-price-range__input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;pointer-events:auto;width:20px;height:20px;border-radius:999px;background:var(--bg);border:2px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:grab}
+body .eco-price-range__input::-moz-range-track{background:none}
+body .eco-price-range__input::-moz-range-thumb{pointer-events:auto;width:16px;height:16px;border-radius:999px;background:var(--bg);border:2px solid var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:grab}
+body .eco-price-range__input:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+body .eco-shop__price input{height:38px}
+body .eco-shop__rating .eco-ic{color:#f59e0b;fill:#f59e0b}
+body .eco-shop__tag-chips{display:flex;flex-wrap:wrap;gap:6px}
+body .eco-tag-chip{position:relative;cursor:pointer}
+body .eco-tag-chip input{position:absolute;opacity:0;width:1px;height:1px}
+body .eco-tag-chip>span{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 11px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--bg);transition:background .13s,color .13s,border-color .13s}
+body .eco-tag-chip>span small{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+body .eco-tag-chip:hover>span{border-color:var(--ink)}
+body .eco-tag-chip input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+body .eco-tag-chip input:checked+span small{color:inherit;opacity:.75}
+body .eco-tag-chip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+body .eco-switch-row{min-height:38px}
+body .eco-switch{background:color-mix(in srgb,var(--muted) 35%,transparent);border:1px solid color-mix(in srgb,var(--muted) 55%,transparent)}
+body .eco-switch-row input:checked+.eco-switch{background:var(--ink);border-color:var(--ink)}
+body .eco-shop__filter-actions .eco-btn{min-height:40px;height:40px;padding:0 14px}
+body .eco-shop__filters-btn .eco-shop__filters-count,body .eco-shop__sidebar-head .eco-shop__filters-count{background:var(--accent);color:#fff}
