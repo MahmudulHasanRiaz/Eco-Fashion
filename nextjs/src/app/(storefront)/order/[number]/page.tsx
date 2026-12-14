@@ -21,6 +21,7 @@ import { CopyOrderNumber } from "@/features/checkout/CopyOrderNumber";
 import { getSession } from "@/server/auth/session";
 import { normalizePhone } from "@/lib/phone";
 import { cardCls, containerTransactional } from "@/components/storefront/recipes";
+import { CheckoutSteps } from "@/components/storefront/CheckoutSteps";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ number: string }> }) {
   const { number } = await params;
@@ -98,6 +99,9 @@ export default async function OrderPage({
         purchaseOwner={order.purchaseOwner}
       />
       <section className="rounded-lg border border-border bg-surface p-4 text-center sm:p-5">
+        {/* Journey steps in the title block; hidden for cancelled/returned/
+            refunded orders where "Thank you" would mislead. */}
+        {!badTerminal ? <CheckoutSteps current={3} className="mx-auto mb-3.5" /> : null}
         <span
           aria-hidden
           className={`mx-auto grid h-10 w-10 place-items-center rounded-full ${

@@ -8,6 +8,7 @@ import { loadStoreConfig } from "@/server/settings/load";
 import { getDb, isDbConfigured } from "@/server/db";
 import { getSession } from "@/server/auth/session";
 import { containerWide } from "@/components/storefront/recipes";
+import { CheckoutSteps } from "@/components/storefront/CheckoutSteps";
 export const dynamic = "force-dynamic";
 export const metadata = { robots: { index: false, follow: false }, title: "Checkout", alternates: { canonical: "/checkout" } };
 
@@ -74,9 +75,11 @@ export default async function CheckoutPage() {
           -nav offset so the sticky total sits flush. */}
       <style>{`:root{--bottom-nav-h:0px}body>footer,footer,nav[aria-label="Main"]{display:none!important}`}</style>
       <div className="w-full">
-      <h1 className="text-xl font-bold leading-tight sm:text-[1.375rem]">Checkout</h1>
+      {/* Steps take the title's place (Boss 2026-12-14); h1 stays for a11y/SEO. */}
+      <h1 className="sr-only">Checkout</h1>
+      <CheckoutSteps current={2} />
       {subtitle ? (
-        <p className="mb-3 mt-0.5 text-[13px] text-muted-foreground">{subtitle}</p>
+        <p className="mb-3 mt-1.5 text-[13px] text-muted-foreground">{subtitle}</p>
       ) : (
         <div className="mb-3" />
       )}
