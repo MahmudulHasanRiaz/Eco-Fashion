@@ -156,18 +156,26 @@
          fields flow Mobile → Name → Full address → District+Thana.
          Delivery (i) info, when configured, sits by the shipping
          slot instead of a heading. */
-      /* Shipping-method cards land right after the address fields. */
-      var slot = document.createElement('div');
-      slot.className = 'eco-co-shipping-slot';
-      slot.setAttribute('data-eco-co-shipping-slot', '');
-      var geoRow = rowOf('billing_thana') || rowOf('billing_district') || rowOf('billing_state') || rowOf('billing_address_1');
-      var emailRow = rowOf('billing_email');
-      if (geoRow && geoRow.parentNode === wrap) {
-        wrap.insertBefore(slot, geoRow.nextSibling);
-      } else if (emailRow) {
-        wrap.insertBefore(slot, emailRow);
-      } else {
-        wrap.appendChild(slot);
+      /* v1.16.18 Boss: delivery-method options are the LAST form
+         section — after all address/contact fields, immediately
+         before Payment — never up among the fields. The template
+         renders the slot there; self-heal if it is missing or an
+         older cached template left it inside the field grid. */
+      var paySlot = form.querySelector('[data-eco-co-payment-slot]');
+      var slots = form.querySelectorAll('[data-eco-co-shipping-slot]');
+      var slot = slots[0] || null;
+      slots.forEach(function (extra, i) {
+        if (i > 0 && !extra.querySelector('ul#shipping_method')) extra.remove();
+      });
+      if (!slot) {
+        slot = document.createElement('div');
+        slot.className = 'eco-co-shipping-slot';
+        slot.setAttribute('data-eco-co-shipping-slot', '');
+      }
+      if (paySlot && slot.nextElementSibling !== paySlot) {
+        paySlot.parentNode.insertBefore(slot, paySlot);
+      } else if (!paySlot && slot.parentNode === wrap) {
+        wrap.parentNode.insertBefore(slot, wrap.nextSibling);
       }
       var shipTitle = form.querySelector('#ship-to-different-address');
       if (shipTitle) shipTitle.classList.add('eco-co-ship-toggle');
@@ -468,12 +476,12 @@
         var shipTitles = shipSlot.querySelectorAll('.eco-co-shipping-title');
         var shipTitle = shipTitles[0] || null;
         shipTitles.forEach(function (t, i) { if (i > 0) t.remove(); });
-        if (methodCount > 1 && !shipTitle) {
+        if (methodCount >= 1 && !shipTitle) {
           shipTitle = document.createElement('div');
           shipTitle.className = 'eco-co-shipping-title';
           shipTitle.innerHTML = '<span>Delivery method</span>' + deliveryInfoHtml();
           shipSlot.insertBefore(shipTitle, shippingList);
-        } else if (methodCount <= 1 && shipTitle) shipTitle.remove();
+        } else if (methodCount < 1 && shipTitle) shipTitle.remove();
         shipSlot.classList.toggle('has-methods', methodCount > 0);
         var row = form.querySelector('#order_review tr.shipping td');
         if (row) {

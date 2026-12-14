@@ -61,8 +61,16 @@ $eco_units = ( function_exists( 'WC' ) && WC()->cart ) ? WC()->cart->get_cart_co
 
 	<?php endif; ?>
 
+	<?php /* Delivery-method slot (v1.16.18 Boss): shipping options are
+	         the LAST form section — after every address/contact field,
+	         immediately before Payment, never up among the fields.
+	         checkout.js moves Woo's ul#shipping_method here (idempotent
+	         across update_checkout fragments). No-JS keeps the methods
+	         in the review table as Woo renders them. */ ?>
+	<div class="eco-co-shipping-slot" data-eco-co-shipping-slot></div>
+
 	<?php /* Payment slot: checkout.js moves Woo's #payment here so the
-	         Next order Contact → Delivery → Payment → Place order holds
+	         order Fields → Delivery method → Payment → Place order holds
 	         on mobile and desktop. No-JS keeps payment in the review. */ ?>
 	<div class="eco-co-payment-slot" data-eco-co-payment-slot></div>
 

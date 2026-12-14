@@ -1796,3 +1796,17 @@ body .eco-checkout__review-title{scroll-margin-bottom:92px;scroll-margin-top:64p
   body .eco-checkout-sticky{padding:6px 16px}
   body .eco-checkout-sticky .eco-btn{min-height:42px}
 }
+
+/* ===== v1.16.18 Boss: delivery method = last form section =====
+   Shipping options sit after every address/contact field and
+   immediately before Payment (template slot + JS self-heal), not
+   up among the fields. Desktop: left column rows details →
+   delivery → payment, summary rail spanning beside them. */
+body .eco-checkout .eco-co-shipping-slot{grid-column:1/-1;min-width:0}
+body .eco-checkout .eco-co-shipping-slot:not(.has-methods){display:none}
+body .eco-checkout .eco-co-shipping-title{
+  font-size:15px;font-weight:700;margin:6px 0 8px;min-height:0}
+@media(min-width:1024px){
+  body .eco-checkout .eco-co-shipping-slot{grid-column:1;grid-row:2}
+  body .eco-checkout .eco-co-payment-slot{grid-column:1;grid-row:3}
+}
