@@ -86,6 +86,7 @@ function eco_fashion_settings_schema() {
 		array( 'eco_checkout_top_summary', 'eco_fashion_checkout', __( 'Summary: compact expandable at top', 'eco-fashion' ), 'checkbox', true ),
 		array( 'eco_checkout_bottom_summary', 'eco_fashion_checkout', __( 'Summary: full summary below Place order (coupon inside)', 'eco-fashion' ), 'checkbox', true ),
 		array( 'eco_checkout_payment_desc', 'eco_fashion_checkout', __( 'Payment: show gateway description under method name', 'eco-fashion' ), 'checkbox', false ),
+		array( 'eco_checkout_terms_mode', 'eco_fashion_checkout', __( 'Terms & Policy at checkout (classic checkout)', 'eco-fashion' ), 'select', 'text' ),
 	);
 	// Recommendation fields: defaults come from inc/upsell.php so the
 	// Customizer and the render can never disagree. Grouped by
@@ -121,6 +122,12 @@ function eco_fashion_settings_schema() {
 		'eco_checkout_render_mode' => array(
 			'classic' => __( 'Classic checkout — district/thana guaranteed, ignores page block (default)', 'eco-fashion' ),
 			'page'    => __( 'Page content as saved — Checkout block / shortcode (opt-out)', 'eco-fashion' ),
+		),
+		'eco_checkout_terms_mode' => array(
+			'text'              => __( 'Text only — one short line with Terms & Policy links, no checkbox (default)', 'eco-fashion' ),
+			'checkbox_optional' => __( 'Checkbox — optional', 'eco-fashion' ),
+			'checkbox_required' => __( 'Checkbox — required to place order', 'eco-fashion' ),
+			'off'               => __( 'Off — show nothing', 'eco-fashion' ),
 		),
 		'eco_checkout_country_mode' => array(
 			'auto'       => __( 'Auto — hide & lock when only one country is allowed', 'eco-fashion' ),

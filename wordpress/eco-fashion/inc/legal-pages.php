@@ -34,6 +34,59 @@ function eco_fashion_checkout_agree_text() {
 }
 add_filter( 'woocommerce_checkout_privacy_policy_text', 'eco_fashion_checkout_agree_text' );
 
+/**
+ * Terms presentation mode (Boss, v1.17.1). Default is TEXT ONLY:
+ * one short line, Terms + Policy linked, NO checkbox. Merchant may
+ * switch to an optional/required checkbox, or turn it fully off.
+ * Woo's own terms area is always suppressed (it rendered the long
+ * privacy text + an oversized checkbox once the terms page was
+ * set); we render and validate our own, so every mode behaves
+ * exactly as configured. Classic checkout.
+ */
+function eco_fashion_checkout_terms_mode() {
+	$mode = get_theme_mod( 'eco_checkout_terms_mode', 'text' );
+	return in_array( $mode, array( 'text', 'checkbox_optional', 'checkbox_required', 'off' ), true ) ? $mode : 'text';
+}
+add_filter( 'woocommerce_checkout_show_terms', '__return_false' );
+
+/** Render the configured Terms line/checkbox under Place order. */
+function eco_fashion_render_checkout_terms() {
+	$mode = eco_fashion_checkout_terms_mode();
+	if ( 'off' === $mode ) {
+		return;
+	}
+	if ( 'text' === $mode ) {
+		echo '<p class="eco-co-terms eco-co-terms--text">' . wp_kses_post( eco_fashion_checkout_agree_text() ) . '</p>';
+		return;
+	}
+	$required = 'checkbox_required' === $mode;
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Woo checkout nonce verified by Woo.
+	$checked = ! empty( $_POST['eco_terms'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+	echo '<p class="eco-co-terms eco-co-terms--checkbox"><label class="eco-co-terms__label">'
+		. '<input type="checkbox" name="eco_terms" value="1" class="eco-co-terms__input"'
+		. ( $checked ? ' checked' : '' ) . ( $required ? ' required' : '' ) . ' />'
+		. '<span>' . wp_kses_post( sprintf(
+			/* translators: 1: Terms link, 2: Policy link. */
+			__( 'I have read and agree to the %1$s and %2$s.', 'eco-fashion' ),
+			'<a href="' . esc_url( eco_fashion_legal_url( 'terms-and-conditions' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Terms', 'eco-fashion' ) . '</a>',
+			'<a href="' . esc_url( eco_fashion_legal_url( 'privacy-policy' ) ) . '" target="_blank" rel="noopener">' . esc_html__( 'Policy', 'eco-fashion' ) . '</a>'
+		) ) . ( $required ? '' : ' <span class="eco-co-terms__optional">(' . esc_html__( 'optional', 'eco-fashion' ) . ')</span>' )
+		. '</span></label></p>';
+}
+add_action( 'woocommerce_review_order_after_submit', 'eco_fashion_render_checkout_terms' );
+
+/** Required-checkbox mode: server-side validation, never optional. */
+function eco_fashion_validate_checkout_terms() {
+	if ( 'checkbox_required' !== eco_fashion_checkout_terms_mode() ) {
+		return;
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Woo checkout nonce verified by Woo.
+	if ( empty( $_POST['eco_terms'] ) ) {
+		wc_add_notice( __( 'Please read and accept the Terms and Policy to place your order.', 'eco-fashion' ), 'error' );
+	}
+}
+add_action( 'woocommerce_checkout_process', 'eco_fashion_validate_checkout_terms' );
+
 /** Default Terms content (editable; merchant replaces with their own). */
 function eco_fashion_terms_default_content() {
 	$store = get_bloginfo( 'name' );

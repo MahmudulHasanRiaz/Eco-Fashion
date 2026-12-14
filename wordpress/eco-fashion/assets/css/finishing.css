@@ -1840,3 +1840,31 @@ body .eco-legal .eco-prose a{color:var(--ink);font-weight:600;
   body .eco-legal .eco-prose{font-size:15px;line-height:1.7}
   body .eco-legal .eco-prose h2{font-size:17.5px;margin-top:24px}
 }
+
+/* ===== v1.17.1 Boss: Terms mode + checkout gap polish ===== */
+/* Woo terms area suppressed in PHP; ours: one small line (default),
+   or a normal 18px checkbox when merchant enables it. */
+body .eco-checkout .woocommerce-terms-and-conditions-wrapper{display:none!important}
+body .eco-co-terms{margin:8px 0 0;text-align:center;font-size:12px;
+  line-height:1.45;color:var(--muted)}
+body .eco-co-terms a{color:var(--ink);font-weight:600;
+  text-decoration:underline;text-underline-offset:2px}
+body .eco-co-terms--checkbox{text-align:left;font-size:13px}
+body .eco-co-terms__label{display:flex;align-items:flex-start;gap:8px;
+  cursor:pointer;margin:0}
+body .eco-co-terms__input{width:18px!important;height:18px!important;
+  min-width:18px;margin:1px 0 0;padding:0;accent-color:var(--ink);
+  position:static!important;opacity:1!important}
+body .eco-co-terms__optional{color:var(--muted);font-weight:500}
+/* Delivery cards thinner */
+body .eco-checkout ul#shipping_method{gap:5px}
+body .eco-checkout ul#shipping_method li{padding:7px 12px;min-height:42px}
+body .eco-checkout ul#shipping_method label{font-size:13.5px}
+/* Order-note gap tight: toggle sits closer to fields above and the
+   Delivery heading below no longer floats far away */
+body .eco-co-note-toggle{margin:0}
+body .eco-co-note-toggle>summary{min-height:32px}
+body .eco-checkout .eco-co-shipping-title{margin:2px 0 7px}
+/* Summary coupon gap: no dead space above the toggle */
+body .eco-co-coupon{margin-top:4px;padding-top:2px}
+body .eco-co-coupon__toggle{min-height:30px;padding:0}

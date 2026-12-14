@@ -430,6 +430,13 @@
     }
 
     function paintCards() {
+      /* v1.17.1 Boss: no colon after delivery names ("Inside Dhaka:"
+         -> "Inside Dhaka"); Woo appends it before the amount. */
+      form.querySelectorAll('ul#shipping_method li label').forEach(function (label) {
+        label.childNodes.forEach(function (node) {
+          if (node.nodeType === 3) node.textContent = node.textContent.replace(/:\s*$/, ' ');
+        });
+      });
       form.querySelectorAll('#payment li.wc_payment_method, ul#shipping_method li').forEach(function (li) {
         var input = li.querySelector('input[type="radio"]');
         li.classList.toggle('is-on', !!(input && input.checked));
