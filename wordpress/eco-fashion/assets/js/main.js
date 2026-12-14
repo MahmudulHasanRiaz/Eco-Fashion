@@ -118,7 +118,66 @@
     });
     document.querySelectorAll('.eco-bag-row').forEach(function (row) { delete row.dataset.ecoBusy; });
   });
-  function openMenu() { if (menu) menu.hidden = false; if (scrim) scrim.hidden = false; lock(true); document.querySelectorAll('[data-eco-menu]').forEach(function (b) { b.setAttribute('aria-expanded', 'true'); }); var c = menu && menu.querySelector('[data-eco-menu-close]'); if (c) c.focus(); }
+  /* v1.18.7 perceived speed: a drawer/bottom-nav tap must react in
+     the same frame — pending state on the link, drawer closes
+     immediately (it used to stay frozen open until unload, which
+     read as a hang), page fades under the progress bar. Prefetch
+     starts on pointerdown (before click) and, on drawer open, for
+     the visible destinations at idle. Save-Data/2g: no prefetch. */
+  var ecoConn = navigator.connection || {};
+  var ecoSaveData = !!ecoConn.saveData || /(^|-)2g$/.test(ecoConn.effectiveType || '');
+  var ecoPrefetched = {};
+  var ecoSkipNav = /\/(cart|checkout|my-account|wp-admin|wp-login)\b|\b(add-to-cart|logout|remove_item)\b/;
+  function ecoNavUrl(a) {
+    if (!a || !a.href || a.target === '_blank' || a.hasAttribute('download')) return null;
+    if (a.hasAttribute('data-eco-cart') || a.hasAttribute('data-eco-no-speculate')) return null;
+    var u; try { u = new URL(a.href, location.href); } catch (e) { return null; }
+    if (u.origin !== location.origin || ecoSkipNav.test(u.pathname + u.search)) return null;
+    if (u.pathname === location.pathname && u.search === location.search && u.hash) return null;
+    return u;
+  }
+  function ecoPrefetch(u) {
+    if (ecoSaveData || !u || ecoPrefetched[u.href]) return;
+    ecoPrefetched[u.href] = 1;
+    var l = document.createElement('link');
+    l.rel = 'prefetch'; l.href = u.href; l.as = 'document';
+    document.head.appendChild(l);
+  }
+  function ecoPrefetchDrawer() {
+    if (ecoSaveData || !menu) return;
+    var links = menu.querySelectorAll('.eco-drawer-menu__nav a[href]');
+    var queue = [];
+    links.forEach(function (a) { var u = ecoNavUrl(a); if (u && !ecoPrefetched[u.href]) queue.push(u); });
+    queue = queue.slice(0, 10);
+    var step = function () {
+      var u = queue.shift(); if (!u) return;
+      ecoPrefetch(u); setTimeout(step, 140);
+    };
+    if (window.requestIdleCallback) requestIdleCallback(step, { timeout: 600 });
+    else setTimeout(step, 60);
+  }
+  document.addEventListener('pointerdown', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (a) ecoPrefetch(ecoNavUrl(a));
+  }, { passive: true, capture: true });
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('.eco-drawer-menu a[href],.eco-bottom-nav a[href]');
+    if (!a) return;
+    var u = ecoNavUrl(a);
+    if (!u) return;
+    a.classList.add('is-nav-pending');
+    a.setAttribute('aria-busy', 'true');
+    document.documentElement.classList.add('is-nav-leaving');
+    closeMenu();
+  }, true);
+  window.addEventListener('pageshow', function () {
+    document.documentElement.classList.remove('is-nav-leaving');
+    document.querySelectorAll('.is-nav-pending').forEach(function (a) {
+      a.classList.remove('is-nav-pending'); a.removeAttribute('aria-busy');
+    });
+  });
+  function openMenu() { if (menu) menu.hidden = false; if (scrim) scrim.hidden = false; lock(true); document.querySelectorAll('[data-eco-menu]').forEach(function (b) { b.setAttribute('aria-expanded', 'true'); }); var c = menu && menu.querySelector('[data-eco-menu-close]'); if (c) c.focus(); ecoPrefetchDrawer(); }
   function closeMenu() { var wasOpen = menu && !menu.hidden && menu.contains(document.activeElement); if (menu) menu.hidden = true; if (scrim) scrim.hidden = true; if (!drawer || drawer.hidden) lock(false); document.querySelectorAll('[data-eco-menu]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); }); if (wasOpen) { var b = document.querySelector('[data-eco-menu]'); if (b) b.focus(); } }
   // On the cart page the list/totals behind the drawer go stale when
   // the bag changes in the drawer (incl. cross-sell adds): reload
@@ -447,7 +506,8 @@ document.addEventListener('click',function(e){
     var a = e.target.closest && e.target.closest('a[href]');
     if (!ok(a)) return;
     bar.classList.remove('is-done');
-    requestAnimationFrame(function () { bar.classList.add('is-on'); });
+    void bar.offsetWidth;
+    bar.classList.add('is-on');
     clearTimeout(hideTimer);
     hideTimer = setTimeout(hideBar, 5000); /* fail-safe: never stuck */
   });

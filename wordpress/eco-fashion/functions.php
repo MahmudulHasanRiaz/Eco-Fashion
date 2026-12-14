@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ECO_FASHION_VERSION', '1.18.6' );
+define( 'ECO_FASHION_VERSION', '1.18.7' );
 
 
 /** Asset cache-bust version: theme version + file mtime.
@@ -519,15 +519,33 @@ remove_action( 'wp_head', 'wp_shortlink_wp_head' );
  * Cart/checkout/account/admin/auth/action URLs are never speculated;
  * main.js adds a prefetch fallback for browsers without support.
  */
+add_filter( 'wp_resource_hints', function ( $urls, $relation ) {
+	if ( 'preconnect' === $relation ) {
+		$urls[] = array( 'href' => 'https://fonts.googleapis.com' );
+		$urls[] = array( 'href' => 'https://fonts.gstatic.com', 'crossorigin' => 'anonymous' );
+	}
+	return $urls;
+}, 10, 2 );
+
 add_action( 'wp_head', function () {
 	if ( is_admin() ) { return; }
 	$eco_exclude = array(
 		array( 'href_matches' => '/*' ),
 		array( 'not' => array( 'selector_matches' => 'a[href*="/cart"],a[href*="/checkout"],a[href*="/my-account"],a[href*="/wp-admin"],a[href*="/wp-login"],a[href*="add-to-cart"],a[href*="logout"],a[href*="remove_item"],a[target="_blank"],a[download],[data-eco-cart],[data-eco-no-speculate]' ) ),
 	);
+	/* Drawer + bottom-nav destinations are the tap targets Boss
+	   felt freeze: prefetch them eagerly (cheap HTML only), keep
+	   prerender moderate so shared hosting is not flooded. */
+	$eco_nav_where = array( 'and' => array(
+		array( 'selector_matches' => '.eco-drawer-menu__nav a[href],.eco-bottom-nav a[href]' ),
+		array( 'not' => array( 'selector_matches' => 'a[href*="/cart"],a[href*="/checkout"],a[href*="/my-account"],a[href*="/wp-admin"],a[target="_blank"],a[download]' ) ),
+	) );
 	$eco_rules = array(
 		'prerender' => array( array( 'source' => 'document', 'where' => array( 'and' => $eco_exclude ), 'eagerness' => 'moderate' ) ),
-		'prefetch'  => array( array( 'source' => 'document', 'where' => array( 'and' => $eco_exclude ), 'eagerness' => 'moderate' ) ),
+		'prefetch'  => array(
+			array( 'source' => 'document', 'where' => $eco_nav_where, 'eagerness' => 'eager' ),
+			array( 'source' => 'document', 'where' => array( 'and' => $eco_exclude ), 'eagerness' => 'moderate' ),
+		),
 	);
 	echo '<script type="speculationrules">' . wp_json_encode( $eco_rules ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-encoded rules.
 	/* LCP: preload the configured hero image on the front page. */

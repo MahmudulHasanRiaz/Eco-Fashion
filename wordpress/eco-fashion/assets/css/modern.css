@@ -1613,3 +1613,10 @@ button.is-busy{cursor:progress}
   .eco-card.is-tap,.eco-cat.is-tap,.eco-btn.is-tap,button.is-tap{transform:none}
   .eco-nav-progress{transition:none}
 }
+
+/* v1.18.7 nav tap: pending link + page fade while next page loads. */
+.eco-drawer-menu__nav a.is-nav-pending,.eco-drawer-menu__extra a.is-nav-pending,
+.eco-bottom-nav a.is-nav-pending{opacity:.55;background:var(--surface)}
+.eco-main{transition:opacity .18s ease}
+html.is-nav-leaving .eco-main{opacity:.45}
+@media(prefers-reduced-motion:reduce){.eco-main{transition:none}html.is-nav-leaving .eco-main{opacity:1}}

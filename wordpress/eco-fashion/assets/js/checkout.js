@@ -9,6 +9,9 @@
    behaviour is replaced — Woo hooks, nonces and gateways stay. */
 (function () {
   'use strict';
+  if (document.body && document.body.classList.contains('woocommerce-order-received')) {
+    try { localStorage.removeItem('eco-checkout-draft-v1'); } catch (e) {}
+  }
   var cfg = window.ecoCheckout || {};
   var thanas = cfg.thanas || {};
   var labels = cfg.labels || {};
@@ -278,6 +281,98 @@
       var city = document.getElementById(group + '_city');
       if (thana && city && thana.value) city.value = thana.value;
     }
+
+    /* ---- Draft persist (v1.18.7): typed values survive reload,
+       including a deliberate clear. Root of the fail: no persist
+       existed at all — only address survived via browser form
+       restoration, Mobile/Name/District reverted to the server
+       value. Draft (explicit '' included) wins over server on
+       restore; cleared on order-received; 7-day expiry. ---- */
+    var DRAFT_KEY = 'eco-checkout-draft-v1';
+    var DRAFT_FIELDS = [];
+    ['billing', 'shipping'].forEach(function (g) {
+      ['phone', 'first_name', 'last_name', 'address_1', 'address_2',
+       'state', 'thana', 'city', 'postcode', 'email', 'company']
+        .forEach(function (f) { DRAFT_FIELDS.push(g + '_' + f); });
+    });
+    DRAFT_FIELDS.push('order_comments');
+    function draftRead() {
+      try {
+        var d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+        if (!d || !d.values || Date.now() - (d.t || 0) > 7 * 864e5) return null;
+        return d.values;
+      } catch (e) { return null; }
+    }
+    var draftTimer = null;
+    function draftSave() {
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(function () {
+        try {
+          var values = {};
+          DRAFT_FIELDS.forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) values[id] = el.value;
+          });
+          localStorage.setItem(DRAFT_KEY,
+            JSON.stringify({ t: Date.now(), values: values }));
+        } catch (e) { /* private mode: checkout still works */ }
+      }, 120);
+    }
+    function draftSaveNow() {
+      clearTimeout(draftTimer);
+      try {
+        var values = {};
+        DRAFT_FIELDS.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) values[id] = el.value;
+        });
+        localStorage.setItem(DRAFT_KEY,
+          JSON.stringify({ t: Date.now(), values: values }));
+      } catch (e) {}
+    }
+    function syncSelectShell(sel) {
+      var shell = sel && sel.nextElementSibling;
+      if (!shell || !shell.classList.contains('select2-container')) return;
+      var rendered = shell.querySelector('.select2-selection__rendered');
+      var opt = sel.options[sel.selectedIndex];
+      if (rendered && opt) rendered.textContent = opt.textContent;
+    }
+    var draftDistrictChanged = false;
+    function draftRestore() {
+      var values = draftRead();
+      if (!values) return;
+      ['billing', 'shipping'].forEach(function (g) {
+        var district = document.getElementById(g + '_state');
+        if (district && values[g + '_state'] != null &&
+            district.value !== values[g + '_state']) {
+          draftDistrictChanged = true;
+          district.value = values[g + '_state'];
+          syncSelectShell(district);
+        }
+        /* Repopulate thana options for the restored district BEFORE
+           setting thana, or the value has no option to land on. */
+        populateThana(g);
+        var thana = document.getElementById(g + '_thana');
+        if (thana && values[g + '_thana'] != null) {
+          thana.value = values[g + '_thana'];
+          populateThana(g);
+          syncSelectShell(thana);
+        }
+      });
+      DRAFT_FIELDS.forEach(function (id) {
+        if (/_state$|_thana$/.test(id)) return;
+        var el = document.getElementById(id);
+        if (el && values[id] != null) el.value = values[id];
+      });
+    }
+    form.addEventListener('input', draftSave);
+    form.addEventListener('change', draftSave);
+    if (jq) jq(form).on('change.ecoDraft select2:select.ecoDraft',
+      'input,select,textarea', draftSave);
+    window.addEventListener('pagehide', draftSaveNow);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) draftSaveNow();
+    });
 
     function initDistrictThana() {
       /* Delegated change handling, bound once on the form: Woo's
@@ -733,7 +828,9 @@
       if (input) phoneCheck(input);
     }, true);
 
+    draftRestore();
     refresh();
+    if (draftDistrictChanged) triggerUpdate();
     if (jq) jq(document.body).on('updated_checkout', refresh);
     var reviewEl = form.querySelector('#order_review');
     if (reviewEl && window.MutationObserver) {

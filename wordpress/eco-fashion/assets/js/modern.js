@@ -415,7 +415,8 @@
     var bar = progressBar();
     if (!bar) return;
     bar.classList.remove('is-done');
-    requestAnimationFrame(function () { bar.classList.add('is-on'); });
+    void bar.offsetWidth;
+    bar.classList.add('is-on');
     clearTimeout(barTimer);
     barTimer = setTimeout(hideProgress, 6000);
   }
