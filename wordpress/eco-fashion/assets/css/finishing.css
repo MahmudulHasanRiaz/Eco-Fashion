@@ -2142,3 +2142,21 @@ body .eco-auth__panel{background:transparent;border:0;
     scroll-padding-inline:var(--eco-gutter)}
   body .eco-pdp{overflow-x:clip}
 }
+
+/* v1.18.9 quick-add sheet polish: compact gaps, equal buttons */
+body .eco-sheet__panel{padding:8px 16px calc(12px + env(safe-area-inset-bottom))}
+body .eco-sheet__handle{width:36px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 10px}
+@media(min-width:640px){body .eco-sheet__handle{display:none}body .eco-sheet__panel{padding-top:14px}}
+body .eco-sheet__head{gap:10px;align-items:center}
+body .eco-sheet__head img{width:48px;height:60px;border-radius:4px}
+body .eco-sheet__head h3{font-size:14.5px}
+body .eco-sheet__price{margin-top:2px;font-size:13.5px}
+body .eco-sheet__group{margin-top:10px}
+body .eco-sheet__group>p{margin:0 0 5px;font-size:12.5px}
+body .eco-sheet__opts{gap:6px}
+body .eco-sheet__opts button{min-height:36px;min-width:44px;padding:0 12px;font-size:13px;border-radius:4px}
+body .eco-sheet__msg{min-height:0;margin:6px 0 0;font-size:12.5px}
+body .eco-sheet__msg:empty{display:none}
+body .eco-sheet__actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+body .eco-sheet__actions .eco-btn{width:100%;min-height:40px;height:40px;padding:0 8px;font-size:13.5px;white-space:nowrap}
+body .eco-sheet__details{min-height:32px;line-height:32px;margin-top:4px;font-size:12.5px;font-weight:500;color:var(--muted)}

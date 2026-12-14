@@ -206,6 +206,7 @@
         if (!res.success) { closeSheet(); if (sheetFallbackUrl) { location.href = sheetFallbackUrl; } else { toast('Product unavailable.'); } return; }
         var d = res.data, chosen = {};
         panel.innerHTML =
+          '<div class="eco-sheet__handle" aria-hidden="true"></div>' +
           '<div class="eco-sheet__head">' + (d.image ? '<img src="' + esc(d.image) + '" alt="">' : '') +
           '<div><h3>' + esc(d.name) + '</h3><p class="eco-sheet__price" data-eco-sheet-price>' + esc(dec(d.price)) + '</p></div>' +
           '<button type="button" class="eco-icon-btn eco-sheet__close" data-eco-sheet-close aria-label="Close"><svg class="eco-ic" viewBox="0 0 24 24" width="18" height="18" style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>' +
