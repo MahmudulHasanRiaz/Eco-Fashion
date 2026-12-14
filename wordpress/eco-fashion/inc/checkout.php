@@ -239,7 +239,7 @@ add_filter( 'woocommerce_states', 'eco_fashion_bd_states' );
  * @return string[]
  */
 function eco_fashion_checkout_field_order() {
-	$known   = array( 'phone', 'name', 'address', 'district', 'thana' );
+	$known   = array( 'phone', 'name', 'address', 'district', 'thana', 'email', 'country', 'company', 'address2', 'city', 'postcode' );
 	$raw     = (string) get_theme_mod( 'eco_checkout_field_order', implode( ',', $known ) );
 	// v1.16.12: the old saved default migrates to the Boss order;
 	// a genuinely custom order is still honoured.
@@ -399,7 +399,7 @@ function eco_fashion_checkout_address_fields( $fields, $group ) {
 				'class'        => array( 'form-row-wide', 'eco-co-field', 'eco-co-email' ),
 				'autocomplete' => 'email',
 				'custom_attributes' => array( 'inputmode' => 'email' ),
-				'priority'     => 60,
+				'priority'     => 10 + $pos( 'email' ),
 			)
 		);
 	}
@@ -483,7 +483,7 @@ function eco_fashion_checkout_address_fields( $fields, $group ) {
 		} else {
 			$fields[ $group . '_' . $geo ]['required'] = 'required' === $m;
 			$fields[ $group . '_' . $geo ]['class']    = array( 'form-row-wide', 'eco-co-field' );
-			$fields[ $group . '_' . $geo ]['priority'] = 70;
+			$fields[ $group . '_' . $geo ]['priority'] = 10 + $pos( $cfg );
 		}
 	}
 	if ( isset( $fields[ $group . '_country' ] ) ) {
@@ -499,7 +499,7 @@ function eco_fashion_checkout_address_fields( $fields, $group ) {
 			$fields[ $group . '_country' ]['required'] = true;
 			$fields[ $group . '_country' ]['class']    = array( 'form-row-wide', 'eco-co-field', 'eco-co-country' );
 		}
-		$fields[ $group . '_country' ]['priority'] = 65;
+		$fields[ $group . '_country' ]['priority'] = eco_fashion_checkout_country_hidden() ? 90 : 10 + $pos( 'country' );
 	}
 	return $fields;
 }
@@ -580,7 +580,9 @@ function eco_fashion_checkout_locale_fields( $locale ) {
 	$eco_prio = array(
 		'phone' => 10 + $eco_pos( 'phone' ), 'first_name' => 10 + $eco_pos( 'name' ),
 		'address_1' => 10 + $eco_pos( 'address' ), 'state' => 10 + $eco_pos( 'district' ),
-		'country' => 80, 'city' => 85, 'postcode' => 86, 'company' => 87, 'address_2' => 88,
+		'country' => 10 + $eco_pos( 'country' ), 'city' => 10 + $eco_pos( 'city' ),
+		'postcode' => 10 + $eco_pos( 'postcode' ), 'company' => 10 + $eco_pos( 'company' ),
+		'address_2' => 10 + $eco_pos( 'address2' ),
 	);
 	foreach ( $eco_prio as $eco_key => $eco_priority ) {
 		if ( ! isset( $locale[ $eco_key ] ) ) { $locale[ $eco_key ] = array(); }

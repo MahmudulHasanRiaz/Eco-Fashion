@@ -71,7 +71,7 @@ function eco_fashion_customize( $wp_customize ) {
 		array( 'eco_shop_quick_view', 'eco_fashion_shop', __( 'Quick view button on product cards', 'eco-fashion' ), 'checkbox', true ),
 		array( 'eco_shop_rating_filter', 'eco_fashion_shop', __( 'Rating filter on shop page', 'eco-fashion' ), 'checkbox', true ),
 		array( 'eco_checkout_render_mode', 'eco_fashion_checkout', __( 'Checkout rendering', 'eco-fashion' ), 'select', 'classic' ),
-		array( 'eco_checkout_field_order', 'eco_fashion_checkout', __( 'Field order (phone,name,address,district,thana)', 'eco-fashion' ), 'text', 'phone,name,address,district,thana' ),
+		array( 'eco_checkout_field_order', 'eco_fashion_checkout', __( 'Checkout field sequence — drag to reorder', 'eco-fashion' ), 'text', 'phone,name,address,district,thana,email,country,company,address2,city,postcode' ),
 		array( 'eco_co_field_name', 'eco_fashion_checkout', __( 'Field: Name', 'eco-fashion' ), 'select', 'required' ),
 		array( 'eco_co_field_phone', 'eco_fashion_checkout', __( 'Field: Mobile', 'eco-fashion' ), 'select', 'required' ),
 		array( 'eco_co_field_email', 'eco_fashion_checkout', __( 'Field: Email (block checkout: email stays as Woo contact field)', 'eco-fashion' ), 'select', 'optional' ),
@@ -168,7 +168,7 @@ function eco_fashion_customize( $wp_customize ) {
 		}
 		if ( 'eco_checkout_field_order' === $key ) {
 			$sanitize = function ( $value ) {
-				$known = array( 'phone', 'name', 'district', 'thana', 'address' );
+				$known = array( 'phone', 'name', 'address', 'district', 'thana', 'email', 'country', 'company', 'address2', 'city', 'postcode' );
 				$out   = array();
 				foreach ( preg_split( '/[\s,]+/', strtolower( (string) $value ) ) as $part ) {
 					if ( in_array( $part, $known, true ) && ! in_array( $part, $out, true ) ) {
@@ -232,7 +232,9 @@ function eco_fashion_customize( $wp_customize ) {
 		if ( 'number' === $type ) {
 			$args['input_attrs'] = array( 'min' => 1, 'max' => 12, 'step' => 1 );
 		}
-		if ( 'color' === $type ) {
+		if ( 'eco_checkout_field_order' === $key ) {
+			$wp_customize->add_control( new Eco_Fashion_Sortable_Field_Control( $wp_customize, $key, $args ) );
+		} elseif ( 'color' === $type ) {
 			$wp_customize->add_control( new WP_Customize_Color_Control( $wp_customize, $key, $args ) );
 		} else {
 			$wp_customize->add_control( $key, $args );
@@ -265,3 +267,96 @@ function eco_fashion_sanitize_checkbox( $value ) {
 function eco_fashion_sanitize_rec_count( $value ) {
 	return max( 1, min( 12, absint( $value ) ) );
 }
+
+/**
+ * Drag & drop checkout field sequence control (Boss): merchant drags
+ * fields into their own order (phone first / name first / …); the
+ * saved value stays the same comma list the checkout already reads,
+ * default = our sequence. Up/down buttons keep it usable on touch
+ * screens and keyboards where drag does not work.
+ */
+if ( class_exists( 'WP_Customize_Control' ) ) {
+	class Eco_Fashion_Sortable_Field_Control extends WP_Customize_Control {
+		public $type = 'eco_sortable_fields';
+
+		public function render_content() {
+			$labels = array(
+				'phone'    => __( 'Mobile', 'eco-fashion' ),
+				'name'     => __( 'Name', 'eco-fashion' ),
+				'address'  => __( 'Full address', 'eco-fashion' ),
+				'district' => __( 'District', 'eco-fashion' ),
+				'thana'    => __( 'Thana / Upazila', 'eco-fashion' ),
+				'email'    => __( 'Email', 'eco-fashion' ),
+				'country'  => __( 'Country / Region', 'eco-fashion' ),
+				'company'  => __( 'Company', 'eco-fashion' ),
+				'address2' => __( 'Address line 2', 'eco-fashion' ),
+				'city'     => __( 'City', 'eco-fashion' ),
+				'postcode' => __( 'Postcode', 'eco-fashion' ),
+			);
+			$order = array();
+			foreach ( preg_split( '/[\s,]+/', strtolower( (string) $this->value() ) ) as $key ) {
+				if ( isset( $labels[ $key ] ) && ! in_array( $key, $order, true ) ) {
+					$order[] = $key;
+				}
+			}
+			foreach ( array_keys( $labels ) as $key ) {
+				if ( ! in_array( $key, $order, true ) ) {
+					$order[] = $key;
+				}
+			}
+			?>
+			<span class="customize-control-title"><?php echo esc_html( $this->label ); ?></span>
+			<span class="description customize-control-description">
+				<?php esc_html_e( 'Drag fields into your preferred order. Hidden fields stay in the list so their place is ready when you enable them. District + Thana sit side by side when they are next to each other.', 'eco-fashion' ); ?>
+			</span>
+			<ul class="eco-sortable-fields">
+				<?php foreach ( $order as $key ) : ?>
+					<li class="eco-sortable-fields__item" data-key="<?php echo esc_attr( $key ); ?>">
+						<span class="eco-sortable-fields__handle" aria-hidden="true">&#9776;</span>
+						<span class="eco-sortable-fields__label"><?php echo esc_html( $labels[ $key ] ); ?></span>
+						<button type="button" class="eco-sortable-fields__move" data-dir="-1" aria-label="<?php echo esc_attr( sprintf( __( 'Move %s up', 'eco-fashion' ), $labels[ $key ] ) ); ?>">&#8593;</button>
+						<button type="button" class="eco-sortable-fields__move" data-dir="1" aria-label="<?php echo esc_attr( sprintf( __( 'Move %s down', 'eco-fashion' ), $labels[ $key ] ) ); ?>">&#8595;</button>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+			<input type="hidden" class="eco-sortable-fields__value" <?php $this->link(); ?> value="<?php echo esc_attr( implode( ',', $order ) ); ?>">
+			<?php
+		}
+	}
+}
+
+/** Sortable behaviour + styling inside the Customizer only. */
+function eco_fashion_customizer_sortable_assets() {
+	wp_enqueue_script( 'jquery-ui-sortable' );
+	$css = '.eco-sortable-fields{margin:8px 0 0;padding:0;list-style:none}'
+		. '.eco-sortable-fields__item{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #dcdcde;border-radius:4px;padding:7px 10px;margin:0 0 5px;cursor:grab}'
+		. '.eco-sortable-fields__item.ui-sortable-helper{cursor:grabbing;box-shadow:0 4px 14px rgba(0,0,0,.15)}'
+		. '.eco-sortable-fields__handle{color:#787c82;flex:none}'
+		. '.eco-sortable-fields__label{flex:1;font-weight:600}'
+		. '.eco-sortable-fields__move{border:1px solid #dcdcde;background:#f6f7f7;border-radius:4px;width:26px;height:26px;cursor:pointer;flex:none;line-height:1}'
+		. '.eco-sortable-fields__move:hover{background:#fff}';
+	wp_add_inline_style( 'customize-controls', $css );
+	$js = <<<'JS'
+jQuery(function ($) {
+	$('.eco-sortable-fields').each(function () {
+		var $list = $(this);
+		var $input = $list.next('.eco-sortable-fields__value');
+		function sync() {
+			var keys = $list.children('.eco-sortable-fields__item').map(function () {
+				return $(this).data('key');
+			}).get();
+			$input.val(keys.join(',')).trigger('change');
+		}
+		$list.sortable({ handle: '.eco-sortable-fields__handle', axis: 'y', update: sync });
+		$list.on('click', '.eco-sortable-fields__move', function () {
+			var $item = $(this).closest('.eco-sortable-fields__item');
+			if ('-1' === $(this).data('dir').toString()) { $item.prev().before($item); }
+			else { $item.next().after($item); }
+			sync();
+		});
+	});
+});
+JS;
+	wp_add_inline_script( 'customize-controls', $js );
+}
+add_action( 'customize_controls_enqueue_scripts', 'eco_fashion_customizer_sortable_assets' );
