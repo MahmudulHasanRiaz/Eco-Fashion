@@ -443,13 +443,31 @@
         slot.appendChild(payment);
       }
       if (payment && slot && slot.contains(payment)) document.body.classList.add('eco-payment-moved');
-      var shippingList = form.querySelector('#order_review ul#shipping_method') ||
-        form.querySelector('[data-eco-co-shipping-slot] ul#shipping_method');
+      /* Idempotent shipping render (v1.16.17). Woo's update_checkout
+         fragment replaces the review TABLE, which carries a brand-new
+         ul#shipping_method, while the previous list already lives in
+         our slot (moved out of the old table). Appending the new one
+         without removing the old stacked a fresh set of delivery
+         cards on every refresh: 3 on load, 6 after Woo's auto
+         update_checkout, 9 after selecting a method. Always keep
+         exactly one list — the newest fragment list when present
+         (it carries Woo's checked state), otherwise the slot's —
+         and remove every other copy, wherever it sits. Running
+         moveNodes() any number of times now changes nothing. */
       var shipSlot = form.querySelector('[data-eco-co-shipping-slot]');
+      var shippingLists = form.querySelectorAll('ul#shipping_method');
+      var shippingList = form.querySelector('#order_review ul#shipping_method') ||
+        (shipSlot ? shipSlot.querySelector('ul#shipping_method') : null) ||
+        shippingLists[0] || null;
       if (shippingList && shipSlot) {
+        shippingLists.forEach(function (list) {
+          if (list !== shippingList) list.remove();
+        });
         if (shippingList.parentNode !== shipSlot) shipSlot.appendChild(shippingList);
         var methodCount = shippingList.querySelectorAll('li').length;
-        var shipTitle = shipSlot.querySelector('.eco-co-shipping-title');
+        var shipTitles = shipSlot.querySelectorAll('.eco-co-shipping-title');
+        var shipTitle = shipTitles[0] || null;
+        shipTitles.forEach(function (t, i) { if (i > 0) t.remove(); });
         if (methodCount > 1 && !shipTitle) {
           shipTitle = document.createElement('div');
           shipTitle.className = 'eco-co-shipping-title';
@@ -458,10 +476,14 @@
         } else if (methodCount <= 1 && shipTitle) shipTitle.remove();
         shipSlot.classList.toggle('has-methods', methodCount > 0);
         var row = form.querySelector('#order_review tr.shipping td');
-        if (row && !row.querySelector('.eco-co-shipping-chosen')) {
-          var chosen = document.createElement('span');
-          chosen.className = 'eco-co-shipping-chosen';
-          row.appendChild(chosen);
+        if (row) {
+          var chosens = row.querySelectorAll('.eco-co-shipping-chosen');
+          chosens.forEach(function (c, i) { if (i > 0) c.remove(); });
+          if (!chosens.length) {
+            var chosen = document.createElement('span');
+            chosen.className = 'eco-co-shipping-chosen';
+            row.appendChild(chosen);
+          }
         }
       }
       var shipHead = form.querySelector('#order_review tr.shipping th');
@@ -604,8 +626,7 @@
       if (topBody && table) {
         var clone = table.cloneNode(true);
         clone.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
-        var list = clone.querySelector('ul#shipping_method');
-        if (list) list.remove();
+        clone.querySelectorAll('ul#shipping_method').forEach(function (list) { list.remove(); });
         topBody.innerHTML = '';
         topBody.appendChild(clone);
       }
