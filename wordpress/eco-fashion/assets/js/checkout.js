@@ -388,6 +388,7 @@
         }
         slot.appendChild(payment);
       }
+      if (payment && slot && slot.contains(payment)) document.body.classList.add('eco-payment-moved');
       var shippingList = form.querySelector('#order_review ul#shipping_method');
       var shipSlot = form.querySelector('[data-eco-co-shipping-slot]');
       if (shippingList && shipSlot) {

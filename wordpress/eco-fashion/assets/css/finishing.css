@@ -1538,3 +1538,15 @@ body .eco-checkout #payment li.wc_payment_method>label{min-height:0}
   body .eco-checkout-sticky .eco-btn{flex:1;min-height:44px}
 }
 @media(min-width:1024px){body .eco-checkout-sticky{display:none!important}}
+
+/* v1.16.11: no empty grey shell under the main Place order.
+   Root: checkout.js moves #payment out of #order_review; on mobile
+   the review table/title are hidden (top summary instead), but
+   modern.css body .eco-woo #order_review padding/background
+   outranked the finishing reset, leaving an empty grey bar.
+   Hide the emptied review box outright on mobile and drop the
+   sticky spacer (sticky hides when the main button is in view). */
+@media(max-width:1023.98px){
+  body.eco-payment-moved .eco-woo #order_review.eco-checkout__review{display:none!important}
+  body.eco-checkout-minimal .eco-checkout{padding-bottom:0!important}
+}
