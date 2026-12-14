@@ -444,12 +444,21 @@
           toggle.querySelector('span').textContent = open ? '\u2013' : '+';
           if (open) input.focus();
         });
+        function couponState() {
+          var table = review.querySelector('table.eco-review-table, table.shop_table');
+          var discount = table ? table.querySelector('tr.cart-discount, tr.coupon-discount, [class*="cart-discount"]') : null;
+          return {
+            total: typeof totalText === 'function' ? totalText() : '',
+            discount: discount ? discount.textContent.replace(/\s+/g, ' ').trim() : ''
+          };
+        }
         function applyCoupon() {
           var code = input.value.trim();
           if (!code) { msg.textContent = 'Enter a coupon code.'; msg.className = 'eco-co-coupon__msg is-error'; input.focus(); return; }
           var params = window.wc_checkout_params || {};
           var url = params.ajax_url || '/?wc-ajax=%%endpoint%%';
           url = url.replace('%%endpoint%%', 'apply_coupon');
+          var before = couponState();
           applyBtn.disabled = true; applyBtn.textContent = 'Applying\u2026';
           msg.textContent = ''; msg.className = 'eco-co-coupon__msg';
           var body = new URLSearchParams();
@@ -460,18 +469,46 @@
             body: body.toString() })
             .then(function (r) { return r.text(); })
             .then(function (html) {
-              var tmp = document.createElement('div'); tmp.innerHTML = html;
-              var err = tmp.querySelector('.woocommerce-error li, .woocommerce-error');
-              var ok = tmp.querySelector('.woocommerce-message');
-              if (err) {
-                msg.textContent = err.textContent.replace(/\s+/g, ' ').trim();
-                msg.className = 'eco-co-coupon__msg is-error';
-              } else {
-                msg.textContent = ok ? ok.textContent.replace(/\s+/g, ' ').trim() : 'Coupon applied.';
-                msg.className = 'eco-co-coupon__msg is-ok';
-                input.value = '';
+              /* v1.16.15: never claim success on absence of an error.
+                 Woo's apply_coupon returns notice HTML only; an
+                 invalid code must surface as error, and success is
+                 proven only by a discount row / changed total after
+                 the checkout fragments refresh. */
+              var tmp = document.createElement('div'); tmp.innerHTML = html || '';
+              var err = tmp.querySelector('.woocommerce-error li, .woocommerce-error, .wc-block-components-notice-banner.is-error, [role="alert"] li, [role="alert"]');
+              var ok = tmp.querySelector('.woocommerce-message, .wc-block-components-notice-banner.is-success');
+              var plain = tmp.textContent.replace(/\s+/g, ' ').trim();
+              if (!err && /does not exist|invalid|expired|not valid|already applied|usage limit|minimum spend|maximum spend|cannot be applied|not applicable/i.test(plain)) {
+                err = tmp;
               }
-              if (jq) jq(document.body).trigger('update_checkout');
+              if (err) {
+                msg.textContent = err.textContent.replace(/\s+/g, ' ').trim() || 'This coupon could not be applied.';
+                msg.className = 'eco-co-coupon__msg is-error';
+                if (jq) jq(document.body).trigger('update_checkout');
+                return;
+              }
+              var settled = false;
+              function verdict() {
+                if (settled) return; settled = true;
+                var after = couponState();
+                var proven = (!!after.discount && after.discount !== before.discount) ||
+                  (!!after.total && !!before.total && after.total !== before.total);
+                if (proven) {
+                  msg.textContent = ok ? ok.textContent.replace(/\s+/g, ' ').trim() : 'Coupon applied.';
+                  msg.className = 'eco-co-coupon__msg is-ok';
+                  input.value = '';
+                } else {
+                  msg.textContent = 'This coupon could not be applied. Check the code and try again.';
+                  msg.className = 'eco-co-coupon__msg is-error';
+                }
+              }
+              if (jq) {
+                jq(document.body).one('updated_checkout', function () { setTimeout(verdict, 50); });
+                jq(document.body).trigger('update_checkout');
+                setTimeout(verdict, 4000);
+              } else {
+                setTimeout(verdict, 600);
+              }
             })
             .catch(function () {
               msg.textContent = 'Could not apply the coupon. Try again.';
