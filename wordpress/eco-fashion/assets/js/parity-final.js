@@ -56,6 +56,33 @@
     return fetch(cfg.ajaxUrl + '?' + q, { credentials: 'same-origin' }).then(function (r) { return r.json(); });
   }
 
+  /* Colour option = image + name chip (Next ColourChip parity):
+     variation photo leads, else hex/multi block, else initial.
+     Selected state is CSS (.is-on: accent border+ring, check badge). */
+  function colourChipBtn(o) {
+    var face;
+    if (o.image) {
+      face = '<img class="eco-colour-chip__face" src="' + esc(o.image) + '" alt="" loading="lazy" decoding="async">';
+    } else if (o.multi) {
+      face = '<span class="eco-colour-chip__face" aria-hidden="true" style="background:conic-gradient(#dc2626,#facc15,#1e7d46,#2563eb,#7c3aed,#dc2626)"></span>';
+    } else if (o.swatch && /^#[0-9a-f]{6}$/i.test(o.swatch)) {
+      face = '<span class="eco-colour-chip__face" aria-hidden="true" style="background:' + esc(o.swatch) + '"></span>';
+    } else {
+      face = '<span class="eco-colour-chip__face eco-colour-chip__face--initial" aria-hidden="true">' + esc(String(o.label || '?').slice(0, 1).toUpperCase()) + '</span>';
+    }
+    return '<button type="button" class="eco-colour-chip" data-value="' + esc(o.value) + '" data-label="' + esc(o.label) + '"' +
+      ' aria-pressed="false" aria-label="Colour ' + esc(o.label) + '" title="' + esc(o.label) + '">' + face +
+      '<span class="eco-colour-chip__name">' + esc(o.label) + '</span>' +
+      '<span class="eco-colour-chip__check" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></button>';
+  }
+  function groupLabelPaint(wrap, chosenValue) {
+    var labelEl = wrap.parentNode && wrap.parentNode.querySelector('[data-eco-group-label]');
+    if (!labelEl) return;
+    var base = labelEl.getAttribute('data-eco-group-label');
+    var onBtn = chosenValue ? wrap.querySelector('button.is-on') : null;
+    labelEl.textContent = base + (onBtn ? ': ' + (onBtn.dataset.label || onBtn.textContent.trim()) : '');
+  }
+
   /* ---- Bottom nav: active state + hide on scroll down (Next) ---- */
   var nav = document.querySelector('.eco-bottom-nav');
   if (nav) {
@@ -211,8 +238,8 @@
           '<div><h3>' + esc(d.name) + '</h3><p class="eco-sheet__price" data-eco-sheet-price>' + esc(dec(d.price)) + '</p></div>' +
           '<button type="button" class="eco-icon-btn eco-sheet__close" data-eco-sheet-close aria-label="Close"><svg class="eco-ic" viewBox="0 0 24 24" width="18" height="18" style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>' +
           d.groups.map(function (g) {
-            return '<div class="eco-sheet__group"><p>' + esc(g.label) + '</p><div class="eco-sheet__opts" data-eco-sheet-group="' + esc(g.key) + '">' +
-              g.options.map(function (o) { return '<button type="button" data-value="' + esc(o.value) + '">' + esc(o.label) + '</button>'; }).join('') + '</div></div>';
+            return '<div class="eco-sheet__group"><p data-eco-group-label="' + esc(g.label) + '">' + esc(g.label) + '</p><div class="eco-sheet__opts" data-eco-sheet-group="' + esc(g.key) + '" role="group" aria-label="' + esc(g.label) + '">' +
+              g.options.map(function (o) { return g.is_colour ? colourChipBtn(o) : '<button type="button" data-value="' + esc(o.value) + '" data-label="' + esc(o.label) + '" aria-pressed="false">' + esc(o.label) + '</button>'; }).join('') + '</div></div>';
           }).join('') +
           '<p class="eco-sheet__msg" role="status"></p>' +
           '<div class="eco-sheet__actions"><button type="button" class="eco-btn eco-btn--outline" data-eco-sheet-add><svg class="eco-ic" viewBox="0 0 24 24" width="16" height="16" style="width:16px;height:16px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg> Add to bag</button>' +
@@ -230,15 +257,25 @@
             var key = wrap.getAttribute('data-eco-sheet-group');
             wrap.querySelectorAll('button').forEach(function (b) {
               b.classList.toggle('is-on', chosen[key] === b.dataset.value);
+              b.setAttribute('aria-pressed', chosen[key] === b.dataset.value ? 'true' : 'false');
               var trial = Object.assign({}, chosen); trial[key] = b.dataset.value;
               var possible = d.variations.some(function (v) {
                 return v.in_stock && Object.keys(trial).every(function (k) { return !v.attributes[k] || v.attributes[k] === trial[k]; });
               });
               b.disabled = !possible;
             });
+            groupLabelPaint(wrap, chosen[key]);
           });
           var v = match();
           if (v && v.price) panel.querySelector('[data-eco-sheet-price]').textContent = dec(v.price);
+          var headImg = panel.querySelector('.eco-sheet__head img');
+          var colourGroup = d.groups.find(function (g) { return g.is_colour; });
+          if (headImg && colourGroup) {
+            var cv = chosen[colourGroup.key] ? d.variations.find(function (x) {
+              return x.attributes[colourGroup.key] === chosen[colourGroup.key] && x.own_image && x.image;
+            }) : null;
+            headImg.src = cv ? cv.image : (d.image || headImg.src);
+          }
         }
         panel.querySelectorAll('[data-eco-sheet-group]').forEach(function (wrap) {
           wrap.addEventListener('click', function (e) {
@@ -528,10 +565,11 @@
       '<p class="eco-qv__price" data-eco-qv-price>' + esc(dec(d.price)) + '</p>' +
       (d.short ? '<p class="eco-qv__short">' + esc(dec(d.short)) + '</p>' : '') +
       groups.map(function (g) {
-        return '<div class="eco-sheet__group eco-qv__group"><p>' + esc(g.label) + '</p>' +
+        return '<div class="eco-sheet__group eco-qv__group"><p data-eco-group-label="' + esc(g.label) + '">' + esc(g.label) + '</p>' +
           '<div class="eco-sheet__opts" data-eco-qv-group="' + esc(g.key) + '" role="group" aria-label="' + esc(g.label) + '">' +
           g.options.map(function (o) {
-            return '<button type="button" data-value="' + esc(o.value) + '" aria-pressed="false">' + esc(o.label) + '</button>';
+            return g.is_colour ? colourChipBtn(o)
+              : '<button type="button" data-value="' + esc(o.value) + '" data-label="' + esc(o.label) + '" aria-pressed="false">' + esc(o.label) + '</button>';
           }).join('') + '</div></div>';
       }).join('') +
       '<p class="eco-sheet__msg eco-qv__msg" role="status" aria-live="polite"></p>' +
@@ -583,10 +621,17 @@
           });
           b.disabled = variations.length > 0 && !possible;
         });
+        groupLabelPaint(wrap, chosen[key]);
       });
       var v = match();
       if (v && v.price) priceEl.textContent = dec(v.price);
-      if (v && v.image && imgEl) imgEl.src = v.image;
+      if (imgEl) {
+        var colourGroup = groups.find(function (g) { return g.is_colour; });
+        var cv = colourGroup && chosen[colourGroup.key] ? variations.find(function (x) {
+          return x.attributes[colourGroup.key] === chosen[colourGroup.key] && x.own_image && x.image;
+        }) : null;
+        imgEl.src = (v && v.image) || (cv && cv.image) || d.image || imgEl.src;
+      }
       paintQty();
     }
     panel.querySelectorAll('[data-eco-qv-group]').forEach(function (wrap) {

@@ -349,7 +349,9 @@
             if (o.value) byText[o.textContent.trim()] = o;
           });
           pills.forEach(function (pill) {
-            var opt = byText[pill.textContent.trim()];
+            var opt = pill.dataset.value
+              ? Array.prototype.find.call(sel.options, function (o) { return o.value === pill.dataset.value; })
+              : byText[pill.textContent.trim()];
             if (!opt) return;
             pill.classList.toggle('is-on', sel.value === opt.value);
             pill.classList.toggle('is-disabled', !!opt.disabled);

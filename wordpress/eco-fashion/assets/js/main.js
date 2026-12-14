@@ -422,11 +422,40 @@ var pb=hero.querySelector('[data-eco-hero-pause]');if(pb)pb.addEventListener('cl
 setInterval(function(){if(!paused&&!document.hidden)go((idx+1)%2);},5000);}
 document.querySelectorAll('[data-eco-rail]').forEach(function(b){b.addEventListener('click',function(){var tr=document.querySelector('[data-eco-rail-track]');if(tr)tr.scrollBy({left:(+b.getAttribute('data-eco-rail'))*tr.clientWidth*0.8,behavior:'smooth'});});});
 // PDP size pills + qty stepper + order now
+/* Colour attribute = image + name chip (Next ColourChip parity);
+   other attributes stay plain pills. Chip photo = that colour's own
+   variation image from Woo's data-product_variations; no own photo =
+   hex/multi block, unknown name = initial. Compact 40px. */
+var ECO_SWATCH={black:'#171717',white:'#ffffff',offwhite:'#faf7f0',ivory:'#fffff0',cream:'#fffdd0',beige:'#e8dcc3',brown:'#7c4a2d',chocolate:'#4b2e2b',tan:'#d2b48c',khaki:'#b8a888',olive:'#6b7c3f',green:'#1e7d46',emerald:'#0f7a5c',teal:'#0f766e',mint:'#a7e8c9',sage:'#9caf88',blue:'#2563eb',navy:'#1e2a5a',sky:'#7dd3fc','sky blue':'#7dd3fc',denim:'#3b5b8c',turquoise:'#2bb3a3',purple:'#7c3aed',lavender:'#c4b5fd',violet:'#8b5cf6',pink:'#f472b6','hot pink':'#ec4899',magenta:'#d946ef',red:'#dc2626',maroon:'#7f1d2d',burgundy:'#800020',wine:'#722f37',orange:'#f97316',coral:'#ff7f50',peach:'#ffdab9',yellow:'#facc15',mustard:'#d4a017',gold:'#c9a227',golden:'#daa520',silver:'#c0c0c0',grey:'#8a8a8a',gray:'#8a8a8a',charcoal:'#36454f',ash:'#b2beb5','light blue':'#7dd3fc','dark blue':'#1e3a8a','light green':'#86efac','dark green':'#14532d','light pink':'#fbcfe8','dark red':'#991b1b','light grey':'#d4d4d8','light gray':'#d4d4d8','dark grey':'#52525b','dark gray':'#52525b','baby pink':'#f9a8d4','royal blue':'#1d4ed8','bottle green':'#064e3b','off white':'#faf7f0'};
+function ecoSwatch(name){var k=String(name||'').trim().toLowerCase().replace(/[-_]+/g,' ').replace(/\s+/g,' ');if(ECO_SWATCH[k])return ECO_SWATCH[k];var w=k.split(' ');for(var i=w.length-1;i>=0;i--){if(ECO_SWATCH[w[i]])return ECO_SWATCH[w[i]];}return '';}
 document.querySelectorAll('form.variations_form select, form.cart table.variations select').forEach(function(sel){
  var wrap=document.createElement('div');wrap.className='eco-size-pills';
- Array.prototype.forEach.call(sel.options,function(o){if(!o.value)return;var b=document.createElement('button');b.type='button';b.className='eco-size-pill'+(sel.value===o.value?' is-on':'');b.textContent=o.textContent;
- b.addEventListener('click',function(){sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));wrap.querySelectorAll('.eco-size-pill').forEach(function(x){x.classList.remove('is-on');});b.classList.add('is-on');});wrap.appendChild(b);});
- sel.style.display='none';sel.parentNode.appendChild(wrap);});
+ var attrName=(sel.getAttribute('data-attribute_name')||sel.name||'').replace(/^attribute_/,'');
+ var row=sel.closest('tr');var labelEl=row?row.querySelector('th label, th'):null;
+ var baseLabel=labelEl?labelEl.textContent.trim().replace(/:$/,''):'';
+ var isColour=/^(pa_)?colou?r$/i.test(attrName)||/^colou?r$/i.test(baseLabel);
+ var form=sel.closest('form');var variations=[];
+ if(isColour&&form){try{variations=JSON.parse(form.getAttribute('data-product_variations')||'[]')||[];}catch(e){variations=[];}}
+ var parentImg=form&&form.closest('.eco-pdp')?form.closest('.eco-pdp').querySelector('[data-eco-gallery-img]'):null;
+ function colourImage(value){for(var i=0;i<variations.length;i++){var v=variations[i];if(v.attributes&&v.attributes['attribute_'+attrName]===value&&v.image&&(v.image.thumb_src||v.image.src)){var src=v.image.thumb_src||v.image.src;if(parentImg&&v.image.src&&parentImg.src===v.image.src)continue;return src;}}return '';}
+ function paintLabel(){if(labelEl&&baseLabel){var on=wrap.querySelector('.eco-size-pill.is-on');labelEl.textContent=baseLabel+(on?': '+(on.dataset.label||on.textContent.trim()):'');}}
+ Array.prototype.forEach.call(sel.options,function(o){if(!o.value)return;var b=document.createElement('button');b.type='button';b.dataset.value=o.value;b.dataset.label=o.textContent.trim();
+ b.className='eco-size-pill'+(sel.value===o.value?' is-on':'');b.setAttribute('aria-pressed',sel.value===o.value?'true':'false');
+ if(isColour){b.classList.add('eco-colour-chip');b.setAttribute('aria-label','Colour '+o.textContent.trim());b.title=o.textContent.trim();
+  var img=colourImage(o.value);var face;
+  if(img){face=document.createElement('img');face.className='eco-colour-chip__face';face.src=img;face.alt='';face.loading='lazy';face.decoding='async';}
+  else{face=document.createElement('span');face.className='eco-colour-chip__face';face.setAttribute('aria-hidden','true');
+   if(/^multi/i.test(o.textContent.trim()))face.style.background='conic-gradient(#dc2626,#facc15,#1e7d46,#2563eb,#7c3aed,#dc2626)';
+   else if(ecoSwatch(o.textContent))face.style.background=ecoSwatch(o.textContent);
+   else{face.classList.add('eco-colour-chip__face--initial');face.textContent=o.textContent.trim().slice(0,1).toUpperCase();}}
+  var name=document.createElement('span');name.className='eco-colour-chip__name';name.textContent=o.textContent.trim();
+  var check=document.createElement('span');check.className='eco-colour-chip__check';check.setAttribute('aria-hidden','true');
+  check.innerHTML='<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  b.appendChild(face);b.appendChild(name);b.appendChild(check);
+ }else{b.textContent=o.textContent;}
+ b.addEventListener('click',function(){if(b.disabled)return;sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));wrap.querySelectorAll('.eco-size-pill').forEach(function(x){x.classList.remove('is-on');x.setAttribute('aria-pressed','false');});b.classList.add('is-on');b.setAttribute('aria-pressed','true');paintLabel();});wrap.appendChild(b);});
+ sel.style.display='none';sel.parentNode.appendChild(wrap);paintLabel();
+ sel.addEventListener('change',function(){wrap.querySelectorAll('.eco-size-pill').forEach(function(x){var on=x.dataset.value===sel.value;x.classList.toggle('is-on',on);x.setAttribute('aria-pressed',on?'true':'false');});paintLabel();});});
 document.querySelectorAll('div.product form.cart .quantity').forEach(function(q){var input=q.querySelector('.qty');if(!input)return;
  [['<svg class="eco-ic" viewBox="0 0 24 24" width="13" height="13" style="width:13px;height:13px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg>',-1,'Decrease quantity'],['<svg class="eco-ic" viewBox="0 0 24 24" width="13" height="13" style="width:13px;height:13px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',1,'Increase quantity']].forEach(function(cfg,i){var b=document.createElement('button');b.type='button';b.className='eco-qty-btn';b.innerHTML=cfg[0];b.setAttribute('aria-label',cfg[2]);
  b.addEventListener('click',function(){input.value=Math.max(1,(+input.value||1)+cfg[1]);input.dispatchEvent(new Event('change',{bubbles:true}));});

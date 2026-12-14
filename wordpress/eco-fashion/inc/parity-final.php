@@ -227,32 +227,54 @@ add_action( 'wp_ajax_nopriv_eco_fashion_search_suggest', 'eco_fashion_search_sug
 /* Quick-add sheet data for variable products (Next QuickAddSheet)     */
 /* ------------------------------------------------------------------ */
 
+/* Colour chip face fallback (Next ColourChip parity): known colour
+   name -> hex block; multi -> gradient; unknown -> initial letter.
+   The variation's own photo always leads when one exists. */
+function eco_fashion_colour_swatch( $name ) {
+	$map = array(
+		'black' => '#171717', 'white' => '#ffffff', 'offwhite' => '#faf7f0', 'ivory' => '#fffff0',
+		'cream' => '#fffdd0', 'beige' => '#e8dcc3', 'brown' => '#7c4a2d', 'chocolate' => '#4b2e2b',
+		'tan' => '#d2b48c', 'khaki' => '#b8a888', 'olive' => '#6b7c3f', 'green' => '#1e7d46',
+		'emerald' => '#0f7a5c', 'teal' => '#0f766e', 'mint' => '#a7e8c9', 'sage' => '#9caf88',
+		'blue' => '#2563eb', 'navy' => '#1e2a5a', 'sky' => '#7dd3fc', 'sky blue' => '#7dd3fc',
+		'denim' => '#3b5b8c', 'turquoise' => '#2bb3a3', 'purple' => '#7c3aed', 'lavender' => '#c4b5fd',
+		'violet' => '#8b5cf6', 'pink' => '#f472b6', 'hot pink' => '#ec4899', 'magenta' => '#d946ef',
+		'red' => '#dc2626', 'maroon' => '#7f1d2d', 'burgundy' => '#800020', 'wine' => '#722f37',
+		'orange' => '#f97316', 'coral' => '#ff7f50', 'peach' => '#ffdab9', 'yellow' => '#facc15',
+		'mustard' => '#d4a017', 'gold' => '#c9a227', 'golden' => '#daa520', 'silver' => '#c0c0c0',
+		'grey' => '#8a8a8a', 'gray' => '#8a8a8a', 'charcoal' => '#36454f', 'ash' => '#b2beb5',
+		'light blue' => '#7dd3fc', 'dark blue' => '#1e3a8a', 'light green' => '#86efac',
+		'dark green' => '#14532d', 'light pink' => '#fbcfe8', 'dark red' => '#991b1b',
+		'light grey' => '#d4d4d8', 'light gray' => '#d4d4d8', 'dark grey' => '#52525b',
+		'dark gray' => '#52525b', 'baby pink' => '#f9a8d4', 'royal blue' => '#1d4ed8',
+		'bottle green' => '#064e3b', 'off white' => '#faf7f0',
+	);
+	$key = preg_replace( '/\s+/', ' ', str_replace( array( '-', '_' ), ' ', strtolower( trim( (string) $name ) ) ) );
+	if ( isset( $map[ $key ] ) ) {
+		return $map[ $key ];
+	}
+	$words = explode( ' ', $key );
+	for ( $i = count( $words ) - 1; $i >= 0; $i-- ) {
+		if ( isset( $map[ $words[ $i ] ] ) ) {
+			return $map[ $words[ $i ] ];
+		}
+	}
+	return '';
+}
+
+function eco_fashion_is_colour_attribute( $taxonomy, $label ) {
+	$slug = preg_replace( '/^pa_/', '', strtolower( (string) $taxonomy ) );
+	$slug = str_replace( array( '-', '_' ), ' ', $slug );
+	$lab  = strtolower( trim( (string) $label ) );
+	return in_array( $slug, array( 'color', 'colour' ), true ) || in_array( $lab, array( 'color', 'colour' ), true );
+}
+
 function eco_fashion_sheet_data() {
 	eco_fashion_check_nonce();
 	$id      = isset( $_GET['product_id'] ) ? absint( wp_unslash( $_GET['product_id'] ) ) : 0;
 	$product = $id ? wc_get_product( $id ) : null;
 	if ( ! $product || 'publish' !== $product->get_status() ) {
 		wp_send_json_error( array( 'message' => __( 'Product unavailable.', 'eco-fashion' ) ), 400 );
-	}
-	$groups = array();
-	foreach ( $product->get_variation_attributes() as $name => $values ) {
-		$taxonomy = str_replace( 'attribute_', '', $name );
-		$options  = array();
-		foreach ( $values as $value ) {
-			$label = $value;
-			if ( taxonomy_exists( $taxonomy ) ) {
-				$term = get_term_by( 'slug', $value, $taxonomy );
-				if ( $term ) {
-					$label = $term->name;
-				}
-			}
-			$options[] = array( 'value' => $value, 'label' => $label );
-		}
-		$groups[] = array(
-			'key'     => 'attribute_' . sanitize_title( $taxonomy ),
-			'label'   => wc_attribute_label( $taxonomy ),
-			'options' => $options,
-		);
 	}
 	$variations = array();
 	foreach ( $product->get_available_variations() as $v ) {
@@ -261,8 +283,47 @@ function eco_fashion_sheet_data() {
 			'attributes' => $v['attributes'],
 			'price'      => isset( $v['display_price'] ) ? eco_fashion_plain_price( wc_price( $v['display_price'] ) ) : '',
 			'in_stock'   => ! empty( $v['is_in_stock'] ),
-			'image'      => ! empty( $v['image']['src'] ) ? $v['image']['src'] : ( ! empty( $v['image']['thumb_src'] ) ? $v['image']['thumb_src'] : '' ),
+			'image'      => ! empty( $v['image']['thumb_src'] ) ? $v['image']['thumb_src'] : ( ! empty( $v['image']['src'] ) ? $v['image']['src'] : '' ),
+			'own_image'  => ! empty( $v['image_id'] ) && (int) $v['image_id'] !== (int) $product->get_image_id(),
 			'max_qty'    => isset( $v['max_qty'] ) && '' !== $v['max_qty'] ? max( 1, (int) $v['max_qty'] ) : 99,
+		);
+	}
+	$groups = array();
+	foreach ( $product->get_variation_attributes() as $name => $values ) {
+		$taxonomy  = str_replace( 'attribute_', '', $name );
+		$key       = 'attribute_' . sanitize_title( $taxonomy );
+		$label     = wc_attribute_label( $taxonomy );
+		$is_colour = eco_fashion_is_colour_attribute( $taxonomy, $label );
+		$options   = array();
+		foreach ( $values as $value ) {
+			$opt_label = $value;
+			if ( taxonomy_exists( $taxonomy ) ) {
+				$term = get_term_by( 'slug', $value, $taxonomy );
+				if ( $term ) {
+					$opt_label = $term->name;
+				}
+			}
+			$option = array( 'value' => $value, 'label' => $opt_label );
+			if ( $is_colour ) {
+				/* Chip face = that colour's own variation photo (first
+				   match), else hex/multi/initial from the name. */
+				$option['image']  = '';
+				$option['swatch'] = eco_fashion_colour_swatch( $opt_label );
+				$option['multi']  = (bool) preg_match( '/^multi/i', trim( (string) $opt_label ) );
+				foreach ( $variations as $v ) {
+					if ( isset( $v['attributes'][ $key ] ) && (string) $v['attributes'][ $key ] === (string) $value && ! empty( $v['own_image'] ) && ! empty( $v['image'] ) ) {
+						$option['image'] = $v['image'];
+						break;
+					}
+				}
+			}
+			$options[] = $option;
+		}
+		$groups[] = array(
+			'key'       => $key,
+			'label'     => $label,
+			'is_colour' => $is_colour,
+			'options'   => $options,
 		);
 	}
 	$eco_short = $product->get_short_description();

@@ -2167,3 +2167,26 @@ body .eco-pdp .eco-size-pill{min-height:36px;min-width:44px;padding:0 12px;font-
 body .eco-pdp form.cart table.variations th{padding:0 0 5px;font-size:12.5px}
 body .eco-pdp form.cart table.variations{margin:0 0 8px}
 body .eco-pdp .reset_variations{display:none}
+
+/* v1.18.10 colour chip (Next ColourChip parity, compact): image/hex
+   face + name, accent border+ring+check when selected — never the
+   ink-fill pill, never a dot swatch. Long names wrap, never truncate. */
+body .eco-colour-chip{display:inline-flex;align-items:stretch;gap:7px;min-height:40px;max-width:100%;
+  padding:0 10px 0 0;overflow:hidden;border:1px solid var(--line);border-radius:4px;
+  background:var(--bg);color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;
+  transition:border-color .15s,box-shadow .15s}
+body .eco-colour-chip:hover{border-color:var(--muted)}
+body .eco-colour-chip.is-on{background:var(--bg);color:var(--ink);border-color:var(--accent);
+  box-shadow:0 0 0 1px var(--accent);font-weight:600}
+body .eco-colour-chip:disabled{opacity:.45;cursor:not-allowed}
+body .eco-colour-chip:disabled .eco-colour-chip__name{text-decoration:line-through}
+body .eco-colour-chip__face{width:30px;flex:none;align-self:stretch;object-fit:cover;
+  border-right:1px solid var(--line);display:grid;place-items:center}
+body .eco-colour-chip__face--initial{background:var(--surface);color:var(--muted);font-size:12px;font-weight:700}
+body .eco-colour-chip__name{display:flex;align-items:center;min-width:0;padding-block:5px;
+  line-height:1.25;overflow-wrap:anywhere;text-align:left}
+body .eco-colour-chip__check{display:none;width:16px;height:16px;flex:none;align-self:center;
+  place-items:center;border-radius:999px;background:var(--accent);color:#fff}
+body .eco-colour-chip.is-on .eco-colour-chip__check{display:grid}
+body .eco-pdp .eco-size-pill.eco-colour-chip{min-height:40px;padding:0 10px 0 0}
+body .eco-sheet__opts button.eco-colour-chip,body .eco-qv__group .eco-sheet__opts button.eco-colour-chip{min-height:40px;padding:0 10px 0 0}
