@@ -464,7 +464,7 @@ if ( ! isset( $eco_sort_opts[ $eco_orderby ] ) ) {
 		<div class="eco-shop__scrim" data-eco-filter-close hidden></div>
 		<aside class="eco-shop__sidebar" id="eco-shop-filters" aria-label="<?php esc_attr_e( 'Filters', 'eco-fashion' ); ?>">
 			<div class="eco-shop__sidebar-head">
-				<strong><?php esc_html_e( 'Filters', 'eco-fashion' ); ?></strong>
+				<strong><?php esc_html_e( 'Filters', 'eco-fashion' ); ?><?php if ( $eco_active_chips ) : ?> <span class="eco-shop__filters-count"><?php echo esc_html( count( $eco_active_chips ) ); ?></span><?php endif; ?></strong>
 				<button type="button" class="eco-icon-btn eco-shop__sidebar-close" data-eco-filter-close aria-label="<?php esc_attr_e( 'Close filters', 'eco-fashion' ); ?>"><?php echo eco_fashion_icon( 'x' ); // phpcs:ignore ?></button>
 			</div>
 			<form class="eco-shop__filter-form" method="get" action="<?php echo esc_url( $eco_shop_url ); ?>" data-eco-filter-form>
@@ -473,7 +473,7 @@ if ( ! isset( $eco_sort_opts[ $eco_orderby ] ) ) {
 				<?php if ( $eco_rating ) : ?><input type="hidden" name="rating" value="<?php echo esc_attr( $eco_rating ); ?>"><?php endif; ?>
 
 				<details class="eco-shop__group" open>
-					<summary><?php esc_html_e( 'Search in results', 'eco-fashion' ); ?><?php echo eco_fashion_icon( 'plus', 15, 0, 'eco-filter-plus' ); // phpcs:ignore ?></summary>
+					<summary><?php esc_html_e( 'Search in results', 'eco-fashion' ); ?><?php echo eco_fashion_icon( 'chev-down', 16, 0, 'eco-filter-chev' ); // phpcs:ignore ?></summary>
 					<label class="eco-shop__search-in">
 						<?php echo eco_fashion_icon( 'search' ); // phpcs:ignore ?>
 						<input type="search" name="q" value="<?php echo esc_attr( $eco_search_q ); ?>" placeholder="<?php esc_attr_e( 'Search products', 'eco-fashion' ); ?>" aria-label="<?php esc_attr_e( 'Search in results', 'eco-fashion' ); ?>">
@@ -481,7 +481,7 @@ if ( ! isset( $eco_sort_opts[ $eco_orderby ] ) ) {
 				</details>
 
 				<details class="eco-shop__group" open>
-					<summary><?php esc_html_e( 'Category', 'eco-fashion' ); ?><?php echo eco_fashion_icon( 'plus', 15, 0, 'eco-filter-plus' ); // phpcs:ignore ?></summary>
+					<summary><?php esc_html_e( 'Category', 'eco-fashion' ); ?><?php echo eco_fashion_icon( 'chev-down', 16, 0, 'eco-filter-chev' ); // phpcs:ignore ?></summary>
 					<?php if ( $eco_cat_total > 6 ) : ?>
 					<label class="eco-shop__facet-search">
 						<?php echo eco_fashion_icon( 'search', 15 ); // phpcs:ignore ?>
@@ -496,7 +496,7 @@ if ( ! isset( $eco_sort_opts[ $eco_orderby ] ) ) {
 
 				<?php foreach ( $eco_attr_taxes as $eco_tax => $eco_terms ) : ?>
 					<details class="eco-shop__group" open>
-						<summary><?php echo esc_html( wc_attribute_label( $eco_tax ) ); ?><?php echo eco_fashion_icon( 'plus', 15, 0, 'eco-filter-plus' ); // phpcs:ignore ?></summary>
+						<summary><?php echo esc_html( wc_attribute_label( $eco_tax ) ); ?><?php echo eco_fashion_icon( 'chev-down', 16, 0, 'eco-filter-chev' ); // phpcs:ignore ?></summary>
 						<?php if ( count( $eco_terms ) > 6 ) : ?>
 						<label class="eco-shop__facet-search">
 							<?php echo eco_fashion_icon( 'search', 15 ); // phpcs:ignore ?>
@@ -516,7 +516,7 @@ if ( ! isset( $eco_sort_opts[ $eco_orderby ] ) ) {
 
 				<?php if ( $eco_brand_terms ) : ?>
 				<details class="eco-shop__group" open>
-					<summary><?php esc_html_e( 'Brand', 'eco-fashion' ); ?><?php echo eco_fashion_icon( 'plus', 15, 0, 'eco-filter-plus' ); // phpcs:ignore ?></summary>
+					<summary><?php esc_html_e( 'Brand', 'eco-fashion' ); ?><?php echo eco_fashion_icon( 'chev-down', 16, 0, 'eco-filter-chev' ); // phpcs:ignore ?></summary>
 					<?php if ( count( $eco_brand_terms ) > 6 ) : ?>
 					<label class="eco-shop__facet-search">
 						<?php echo eco_fashion_icon( 'search', 15 ); // phpcs:ignore ?>
@@ -538,7 +538,7 @@ if ( ! isset( $eco_sort_opts[ $eco_orderby ] ) ) {
 				<?php endif; ?>
 
 				<details class="eco-shop__group" open>
-					<summary><?php esc_html_e( 'Price', 'eco-fashion' ); ?><?php echo eco_fashion_icon( 'plus', 15, 0, 'eco-filter-plus' ); // phpcs:ignore ?></summary>
+					<summary><?php esc_html_e( 'Price', 'eco-fashion' ); ?><?php echo eco_fashion_icon( 'chev-down', 16, 0, 'eco-filter-chev' ); // phpcs:ignore ?></summary>
 					<?php
 					$eco_bands = array( array( null, 500 ), array( 500, 1000 ), array( 1000, 2000 ), array( 2000, null ) );
 					?>
@@ -549,7 +549,6 @@ if ( ! isset( $eco_sort_opts[ $eco_orderby ] ) ) {
 							<a class="<?php echo $eco_band_on ? 'is-on' : ''; ?>" href="<?php echo esc_url( eco_arc_url( $eco_shop_url, array_merge( $eco_params, array( 'min_price' => $eco_band[0], 'max_price' => $eco_band[1] ) ) ) ); ?>"><?php echo esc_html( ( null === $eco_band[0] ? '≤ ' : $eco_symbol . number_format_i18n( $eco_band[0] ) . ( null === $eco_band[1] ? '+' : ' – ' ) ) . ( null === $eco_band[1] ? '' : $eco_symbol . number_format_i18n( $eco_band[1] ) ) ); ?></a>
 						<?php endforeach; ?>
 					</div>
-					<p class="eco-shop__band-note"><?php esc_html_e( 'A typed range replaces the band above.', 'eco-fashion' ); ?></p>
 					<div class="eco-shop__price">
 						<label><span class="screen-reader-text"><?php esc_html_e( 'Minimum price', 'eco-fashion' ); ?></span>
 							<input type="number" name="min_price" min="0" step="1" inputmode="numeric" placeholder="<?php echo esc_attr( sprintf( __( 'Min %s', 'eco-fashion' ), $eco_symbol ) ); ?>" value="<?php echo null !== $eco_min_price ? esc_attr( $eco_min_price ) : ''; ?>">
@@ -563,7 +562,7 @@ if ( ! isset( $eco_sort_opts[ $eco_orderby ] ) ) {
 
 				<?php if ( get_theme_mod( 'eco_shop_rating_filter', true ) ) : ?>
 				<details class="eco-shop__group" open>
-					<summary><?php esc_html_e( 'Rating', 'eco-fashion' ); ?><?php echo eco_fashion_icon( 'plus', 15, 0, 'eco-filter-plus' ); // phpcs:ignore ?></summary>
+					<summary><?php esc_html_e( 'Rating', 'eco-fashion' ); ?><?php echo eco_fashion_icon( 'chev-down', 16, 0, 'eco-filter-chev' ); // phpcs:ignore ?></summary>
 					<div class="eco-shop__bands eco-shop__rating">
 						<a class="<?php echo $eco_rating ? '' : 'is-on'; ?>" href="<?php echo esc_url( eco_arc_url( $eco_shop_url, array_merge( $eco_params, array( 'rating' => null ) ) ) ); ?>"><?php esc_html_e( 'Any rating', 'eco-fashion' ); ?></a>
 						<?php foreach ( array( 4, 3 ) as $eco_r ) : ?>
@@ -588,7 +587,7 @@ if ( ! isset( $eco_sort_opts[ $eco_orderby ] ) ) {
 
 				<?php if ( $eco_tag_terms ) : ?>
 				<details class="eco-shop__group"<?php echo $eco_tag_sel ? ' open' : ''; ?>>
-					<summary><?php esc_html_e( 'Tags', 'eco-fashion' ); ?><?php echo eco_fashion_icon( 'plus', 15, 0, 'eco-filter-plus' ); // phpcs:ignore ?></summary>
+					<summary><?php esc_html_e( 'Tags', 'eco-fashion' ); ?><?php echo eco_fashion_icon( 'chev-down', 16, 0, 'eco-filter-chev' ); // phpcs:ignore ?></summary>
 					<?php if ( count( $eco_tag_terms ) > 6 ) : ?>
 					<label class="eco-shop__facet-search">
 						<?php echo eco_fashion_icon( 'search', 15 ); // phpcs:ignore ?>
@@ -609,14 +608,6 @@ if ( ! isset( $eco_sort_opts[ $eco_orderby ] ) ) {
 				</details>
 				<?php endif; ?>
 
-				<div class="eco-shop__group eco-shop__per-page-row">
-					<label for="eco-shop-per-page-side"><?php esc_html_e( 'Products per page', 'eco-fashion' ); ?></label>
-					<select id="eco-shop-per-page-side" name="per_page" data-eco-sort aria-label="<?php esc_attr_e( 'Products per page', 'eco-fashion' ); ?>">
-						<?php foreach ( array_unique( array_merge( array( 12, 24, 48 ), array( $eco_per_page ) ) ) as $eco_pp ) : ?>
-							<option value="<?php echo esc_attr( $eco_pp ); ?>" <?php selected( $eco_per_page, $eco_pp ); ?>><?php echo esc_html( sprintf( __( '%s / page', 'eco-fashion' ), $eco_pp ) ); ?></option>
-						<?php endforeach; ?>
-					</select>
-				</div>
 
 				<div class="eco-shop__filter-actions">
 					<button type="submit" class="eco-btn eco-shop__apply"><?php esc_html_e( 'Apply filters', 'eco-fashion' ); ?></button>

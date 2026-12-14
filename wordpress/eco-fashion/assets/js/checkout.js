@@ -189,7 +189,12 @@
          Select2 re-reads the <option> list on open, so a value/option
          refresh is all a repopulated select needs. */
       if ($sel.hasClass('select2-hidden-accessible')) {
-        $sel.trigger('change.select2');
+        /* v1.17.4: never trigger('change.select2') here — jQuery
+           delivers it to Woo's plain 'change' handlers on address
+           fields, which fire update_checkout, whose refresh called
+           us again: the endless loading spinner Boss filmed.
+           Select2 re-reads options on open; the shell label is
+           synced manually in populateThana. */
         return;
       }
       $sel.selectWoo({
@@ -241,6 +246,8 @@
       if (shell && shell.classList.contains('select2-container')) {
         shell.classList.toggle('select2-container--disabled', thana.disabled);
         shell.setAttribute('aria-disabled', thana.disabled ? 'true' : 'false');
+        var rendered = shell.querySelector('.select2-selection__rendered');
+        if (rendered) rendered.textContent = current || (district.value ? 'Select thana' : 'District first');
       }
       syncCity(group);
     }
@@ -256,10 +263,13 @@
             t.options.length > 1) return;
         if (t) t.value = '';
         populateThana(group);
-        triggerUpdate();
+        /* No triggerUpdate: Woo's own address-field change handler
+           already fires update_checkout for the state select.
+           Ours doubled every update (spinner twice per pick). */
       } else if (id === 'billing_thana' || id === 'shipping_thana') {
+        /* Thana does not affect shipping/totals — no update_checkout
+           at all (native+jQuery+select2 reported each pick 3x). */
         syncCity(id.replace('_thana', ''));
-        triggerUpdate();
       }
     }
 
@@ -587,8 +597,7 @@
               if (err) {
                 msg.textContent = err.textContent.replace(/\s+/g, ' ').trim() || 'This coupon could not be applied.';
                 msg.className = 'eco-co-coupon__msg is-error';
-                if (jq) jq(document.body).trigger('update_checkout');
-                return;
+                return; /* totals unchanged: no update_checkout/spinner */
               }
               var settled = false;
               function verdict() {
@@ -638,7 +647,8 @@
       }
       var topBody = form.querySelector('[data-eco-co-top-body]');
       var table = form.querySelector('#order_review table.eco-review-table, #order_review table.shop_table');
-      if (topBody && table) {
+      if (topBody && table && topBody.dataset.ecoSig !== table.innerHTML.length + ':' + total) {
+        topBody.dataset.ecoSig = table.innerHTML.length + ':' + total;
         var clone = table.cloneNode(true);
         clone.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
         clone.querySelectorAll('ul#shipping_method').forEach(function (list) { list.remove(); });
@@ -681,7 +691,13 @@
       placeRow.appendChild(p);
     }
 
+    var ecoRefreshing = false;
     function refresh() {
+      if (ecoRefreshing) return;
+      ecoRefreshing = true;
+      try { refreshInner(); } finally { ecoRefreshing = false; }
+    }
+    function refreshInner() {
       paintOptionalLabels();
       initAddress();
       paintPaymentDesc();
@@ -709,11 +725,20 @@
     var reviewEl = form.querySelector('#order_review');
     if (reviewEl && window.MutationObserver) {
       var tick = false;
-      new MutationObserver(function () {
+      var reviewObs = new MutationObserver(function () {
         if (tick) return;
         tick = true;
-        requestAnimationFrame(function () { tick = false; refresh(); });
-      }).observe(reviewEl, { childList: true, subtree: false });
+        requestAnimationFrame(function () {
+          tick = false;
+          /* Our own refresh mutates #order_review (coupon/chosen
+             nodes); disconnect while refreshing so we never
+             retrigger ourselves. */
+          reviewObs.disconnect();
+          refresh();
+          reviewObs.observe(reviewEl, { childList: true, subtree: false });
+        });
+      });
+      reviewObs.observe(reviewEl, { childList: true, subtree: false });
     }
     return;
   }

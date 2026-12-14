@@ -1892,3 +1892,22 @@ body .eco-rec-card .eco-heart,body .eco-rec--drawer .eco-heart{
   background:none;border:0;border-radius:0;box-shadow:none;filter:none;outline:none}
 body .eco-card .eco-heart:hover,body .eco-card .eco-qv-btn:hover{
   background:none;box-shadow:none}
+
+/* v1.17.4 filter drawer: sticky head + actions above bottom nav,
+   wider drawer, slim chips, clear toggle, chevron sections */
+body .eco-shop__group summary .eco-filter-chev{transition:transform .2s;color:var(--muted);flex:none}
+body .eco-shop__group[open] summary .eco-filter-chev{transform:rotate(180deg)}
+body .eco-shop__sidebar-head .eco-shop__filters-count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;vertical-align:2px}
+body .eco-shop__bands a{min-height:32px;padding:0 10px;font-size:13px}
+body .eco-switch{width:40px;height:23px;background:color-mix(in srgb,var(--muted) 45%,transparent);border:1px solid var(--line)}
+body .eco-switch::after{top:2px;left:2px;width:17px;height:17px}
+body .eco-switch-row input:checked+.eco-switch{background:var(--ink);border-color:var(--ink)}
+body .eco-switch-row input:checked+.eco-switch::after{transform:translateX(17px)}
+@media(max-width:1023.98px){
+  body .eco-shop__sidebar{width:min(340px,92vw);z-index:95;padding-bottom:0;bottom:calc(var(--bottom-h,56px) + env(safe-area-inset-bottom))}
+  body .eco-shop__scrim{z-index:94}
+  body .eco-shop__sidebar-head{position:sticky;top:0;z-index:3;background:var(--bg)}
+  body .eco-shop__sidebar-close{min-width:40px;min-height:40px}
+  body .eco-shop__filter-actions{position:sticky;bottom:0;z-index:3;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 16px -12px rgba(0,0,0,.25)}
+  body .eco-shop__filter-form{padding-bottom:12px}
+}
