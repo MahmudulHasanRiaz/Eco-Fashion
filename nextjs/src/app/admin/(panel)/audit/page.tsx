@@ -1,5 +1,6 @@
 import { and, count, desc, eq, gte, like, lte, or } from "drizzle-orm";
-import { formatDhakaDateTime } from "@/lib/date";
+import { formatDhakaTime } from "@/lib/date";
+import { auditLabel, groupAuditRows, type AuditTone } from "@/lib/audit-labels";
 import { getDb } from "@/server/db";
 import { adminAuditLog } from "@/server/db/schema";
 import { requireStaffPage } from "@/server/auth/session";
@@ -7,6 +8,10 @@ import { ADMIN_PER_PAGE, clampPage, parsePage } from "@/lib/admin-list";
 import { AdminEmptyState, Card, Field, PageHeader, SubmitButton, filterFieldCls, filterSearchCls, inputCls, selectCls } from "@/components/admin/ui";
 import { ClearFilters, FilterDrawer, Pagination, ResultsSummary } from "@/components/admin/list-ui";
 import { escapeLikePattern } from "@/lib/validate";
+const TONE_DOT: Record<AuditTone, string> = {
+  create: "bg-emerald-500", update: "bg-sky-500", delete: "bg-rose-500",
+  security: "bg-amber-500", neutral: "bg-zinc-400",
+};
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Audit log" };
 /** Owner-only admin audit log (audit M7): who changed gateways, coupons,
@@ -70,7 +75,12 @@ export default async function AuditPage({ searchParams }: {
         <Field label="Action" className={filterFieldCls}>
           <select name="action" defaultValue={action} className={selectCls}>
             <option value="">All actions</option>
-            {actions.map((a) => <option key={a} value={a}>{a}</option>)}
+            {[...new Set(actions.map((a) => auditLabel(a).group))].sort().map((g) => (
+              <optgroup key={g} label={g}>
+                {actions.filter((a) => auditLabel(a).group === g)
+                  .map((a) => <option key={a} value={a}>{auditLabel(a).label}</option>)}
+              </optgroup>
+            ))}
           </select>
         </Field>
         <Field label="User" className={filterFieldCls}>
@@ -93,24 +103,39 @@ export default async function AuditPage({ searchParams }: {
             body="Admin actions — products, media, categories, orders, payments, settings and staff changes — will be recorded here as they happen." />
         )
       ) : (
-        <Card>
-          <ul className="divide-y divide-border text-sm">
-            {rows.map((r) => (
-              <li key={r.id} className="flex flex-wrap gap-x-3 gap-y-0.5 py-2">
-                <span className="font-semibold">{r.action}</span>
-                {r.target && <span className="min-w-0 break-words">{r.target}</span>}
-                {r.detail && <span className="min-w-0 break-words text-muted-foreground">{r.detail}</span>}
-                <span className="min-w-0 truncate text-muted-foreground" title={r.actorEmail ?? undefined}>
-                  {r.actorEmail ?? "unknown"} ({r.actorRole ?? "?"})
-                  {r.ipAddress ? ` · ${r.ipAddress}` : ""}
-                </span>
-                <span className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums">
-                  {formatDhakaDateTime(r.createdAt)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Card>
+        <div className="space-y-4">
+          {groupAuditRows(rows).map((group) => (
+            <section key={group.key} aria-label={group.heading}>
+              <h2 className="mb-1.5 flex items-baseline gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                {group.heading}
+                <span className="font-normal normal-case">{group.rows.length} {group.rows.length === 1 ? "entry" : "entries"}</span>
+              </h2>
+              <Card>
+                <ul className="divide-y divide-border text-sm">
+                  {group.rows.map((r) => {
+                    const { label, group: area, tone } = auditLabel(r.action);
+                    return (
+                      <li key={r.id} className="flex items-baseline gap-2 py-1.5">
+                        <span aria-hidden className={`h-2 w-2 shrink-0 translate-y-px rounded-full ${TONE_DOT[tone]}`} />
+                        <span className="min-w-0 flex-1">
+                          <span className="font-medium">{label}</span>
+                          {r.target && <span className="text-muted-foreground"> · {r.target}</span>}
+                          {r.detail && <span className="block truncate text-xs text-muted-foreground" title={r.detail}>{r.detail}</span>}
+                          <span className="block truncate text-xs text-muted-foreground">
+                            {area} · {r.actorEmail ?? "unknown"}{r.actorRole ? ` (${r.actorRole})` : ""}{r.ipAddress ? ` · ${r.ipAddress}` : ""}
+                          </span>
+                        </span>
+                        <time className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                          {formatDhakaTime(r.createdAt)}
+                        </time>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Card>
+            </section>
+          ))}
+        </div>
       )}
       <Pagination basePath="/admin/audit" params={{ q, action, actor, from: sp.from ?? "", to: sp.to ?? "" }} page={page} total={total} label="Audit pages" />
     </div>
