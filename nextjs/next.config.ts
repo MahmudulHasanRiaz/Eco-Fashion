@@ -56,13 +56,17 @@ const nextConfig: NextConfig = {
     "/admin/products": ["./public/demo/**/*"],
   },
   poweredByHeader: false,
+  // sharp (upload-time image optimization) is a native module: keep it
+  // external so the standalone output ships the prebuilt binary as-is.
+  serverExternalPackages: ["sharp"],
   // Media uploads go through Server Actions: 10 images x 5 MB. Next's
   // default 1 MB action body limit rejected real photos with a generic
   // error page on Hostinger, so raise it to cover the advertised limits.
   experimental: { serverActions: { bodySizeLimit: "55mb" } },
-  // Local-upload resizing only (see src/lib/image.ts): no remotePatterns,
-  // so the optimizer never fetches arbitrary external URLs. WebP only —
-  // AVIF encoding is too CPU-heavy for shared hosting.
+  // Legacy local uploads only (see src/lib/image.ts): new uploads carry
+  // pre-generated WebP variants and bypass the optimizer entirely. No
+  // remotePatterns, so it never fetches arbitrary external URLs. WebP
+  // only — AVIF encoding is too CPU-heavy for shared hosting.
   images: { formats: ["image/webp"], deviceSizes: [320, 480, 640, 828, 1080, 1280, 1600] },
   compress: true,
   async headers() {

@@ -13,9 +13,44 @@ export function isLocalRaster(url: string): boolean {
 export function optimizedSrc(url: string, width: number): string {
   return `/_next/image?url=${encodeURIComponent(url)}&w=${width}&q=75`;
 }
-/** srcset for local uploads; undefined for external/SVG (plain src). */
+/** Widths pre-generated at upload time (see server/storage/optimize.ts).
+ *  320 doubles as the admin/card thumbnail. */
+export const VARIANT_WIDTHS = [320, 480, 640, 828, 1080, 1280, 1600] as const;
+/** Optimized uploads are named `<id>-opt<masterWidth>.webp` with siblings
+ *  `<id>-opt<masterWidth>-<width>.webp` for every variant width below the
+ *  master. Encoding the master width in the name lets srcset stay exact
+ *  (never reference a variant that was not generated) with no DB lookup,
+ *  on local disk and R2 alike. */
+const OPTIMIZED = /^(.*-opt)(\d+)\.webp$/i;
+export function optimizedMasterWidth(url: string): number | null {
+  const m = OPTIMIZED.exec(url.split("?")[0] ?? "");
+  return m ? Number(m[2]) : null;
+}
+export function variantUrl(url: string, width: number): string | null {
+  const clean = url.split("?")[0] ?? "";
+  const m = OPTIMIZED.exec(clean);
+  if (!m || width >= Number(m[2]) || !(VARIANT_WIDTHS as readonly number[]).includes(width))
+    return null;
+  return `${m[1]}${m[2]}-${width}.webp`;
+}
+/** Smallest pre-generated variant (admin grids, cart thumbs), else the URL. */
+export function thumbFor(url: string): string {
+  return variantUrl(url, 320) ?? url;
+}
+/** srcset: pre-generated WebP variants for optimized uploads (any origin,
+ *  zero runtime CPU); Next optimizer for legacy local uploads; undefined
+ *  for external/SVG (plain src, never proxied). */
 export function srcSetFor(url: string, widths: number[] = [320, 480, 640, 828, 1080]): string | undefined {
-  if (!url || !isLocalRaster(url)) return undefined;
+  if (!url) return undefined;
+  const master = optimizedMasterWidth(url);
+  if (master) {
+    const parts = widths
+      .map((w) => { const v = variantUrl(url, w); return v ? `${v} ${w}w` : null; })
+      .filter(Boolean) as string[];
+    parts.push(`${url.split("?")[0]} ${master}w`);
+    return parts.join(", ");
+  }
+  if (!isLocalRaster(url)) return undefined;
   return widths.map((w) => `${optimizedSrc(url, w)} ${w}w`).join(", ");
 }
 export const CARD_SIZES = "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw";

@@ -6,6 +6,7 @@ import { loadStorageConfig } from "@/server/storage";
 import { clampPage, parsePage } from "@/lib/admin-list";
 import { CopyUrlButton, MediaUploader } from "@/components/admin/media-ui";
 import { ForbiddenState, ListSearch, Pagination, ResultsSummary } from "@/components/admin/list-ui";
+import { thumbFor } from "@/lib/image";
 import {
   AdminAlert, AdminEmptyState, Badge, Card, ConfirmButton, PageHeader, SavedBanner,
   btnCompactCls, inputCls,
@@ -63,7 +64,7 @@ export default async function MediaPage({ searchParams }: {
             const inUse = usage.total > 0;
             return (
               <li key={a.id} className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface-raised">
-                <img src={a.url} alt={a.alt ?? ""} loading="lazy"
+                <img src={thumbFor(a.url)} alt={a.alt ?? ""} loading="lazy"
                   className="aspect-[4/3] w-full bg-surface object-cover" />
                 <div className="grid flex-1 content-start gap-1 p-3 text-xs">
                   <p className="line-clamp-2 break-words text-sm font-medium" title={a.originalName ?? a.url}>

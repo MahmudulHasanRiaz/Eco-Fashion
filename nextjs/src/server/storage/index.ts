@@ -4,6 +4,8 @@ import path from "node:path";
 import { decryptSecret } from "@/lib/crypto";
 import { loadRawSetting } from "@/server/settings/load";
 import { assertPublicUrl } from "@/server/ssrf";
+import { optimizeImage } from "./optimize";
+import { VARIANT_WIDTHS } from "@/lib/image";
 
 export interface StorageConfig {
   driver: "local" | "r2";
@@ -178,7 +180,40 @@ export function imageDimensions(buf: Buffer, ext: string): { width: number; heig
   return null;
 }
 
-export async function storeUpload(file: File): Promise<string> {
+export interface StoredUpload {
+  url: string; mime: string; sizeBytes: number;
+  width: number; height: number; optimized: boolean;
+}
+
+/** Write one object to the configured driver; returns its public URL. */
+async function putObject(cfg: StorageConfig, name: string, body: Buffer, mime: string): Promise<string> {
+  if (cfg.driver === "r2") {
+    const cfgError = r2ConfigError(cfg);
+    if (cfgError) throw new Error(`Storage is misconfigured: ${cfgError} Fix Admin \u2192 Settings \u2192 Storage.`);
+    await assertPublicUrl(cfg.endpoint!);
+    const { url, headers } = sigV4Headers(cfg, "PUT", `uploads/${name}`, createHash("sha256").update(body).digest("hex"));
+    const res = await fetch(url, {
+      method: "PUT", headers: { ...headers, "content-type": mime }, body: new Uint8Array(body),
+      redirect: "error", signal: AbortSignal.timeout(30_000),
+    });
+    if (!res.ok) throw new Error(`R2 upload failed (${res.status})`);
+    return `${cfg.publicUrl!.replace(/\/$/, "")}/uploads/${name}`;
+  }
+  const dir = localUploadsDir();
+  try {
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, name), body);
+  } catch (e) { throw localWriteError(e); }
+  return `/uploads/${name}`;
+}
+
+/**
+ * Validate + smart-optimize + store. Raster uploads are re-encoded to a
+ * capped WebP master plus responsive variants (see optimize.ts; original
+ * not kept). Optimization is fail-open: GIFs, already-tight files, or a
+ * host without sharp store the original bytes unchanged.
+ */
+export async function storeUploadDetailed(file: File): Promise<StoredUpload> {
   if (file.size > MAX_UPLOAD_BYTES) throw new Error("Image is too large (max 5 MB).");
   const buf = Buffer.from(await file.arrayBuffer());
   const type = detectImageType(buf);
@@ -189,28 +224,29 @@ export async function storeUpload(file: File): Promise<string> {
   if (dims.width > MAX_IMAGE_DIMENSION || dims.height > MAX_IMAGE_DIMENSION ||
       dims.width * dims.height > MAX_IMAGE_PIXELS)
     throw new Error(`Image dimensions are too large (max ${MAX_IMAGE_DIMENSION}px per side). Resize it and try again.`);
-  const name = `${randomUUID()}.${type.ext}`;
   const cfg = await loadStorageConfig();
-  if (cfg.driver === "r2") {
-    // Fail loud: never silently fall back to local disk when R2 is the
-    // configured driver (files would vanish/diverge on shared hosting).
-    const cfgError = r2ConfigError(cfg);
-    if (cfgError) throw new Error(`Storage is misconfigured: ${cfgError} Fix Admin → Settings → Storage.`);
-    await assertPublicUrl(cfg.endpoint!);
-    const { url, headers } = sigV4Headers(cfg, "PUT", `uploads/${name}`, createHash("sha256").update(buf).digest("hex"));
-    const res = await fetch(url, {
-      method: "PUT", headers: { ...headers, "content-type": type.mime }, body: buf,
-      redirect: "error", signal: AbortSignal.timeout(30_000),
-    });
-    if (!res.ok) throw new Error(`R2 upload failed (${res.status})`);
-    return `${cfg.publicUrl!.replace(/\/$/, "")}/uploads/${name}`;
+  if (cfg.driver === "r2" && r2ConfigError(cfg))
+    throw new Error(`Storage is misconfigured: ${r2ConfigError(cfg)} Fix Admin \u2192 Settings \u2192 Storage.`);
+  const id = randomUUID();
+  const optimized = await optimizeImage(buf, type.ext);
+  if (optimized) {
+    const url = await putObject(cfg, `${id}${optimized.master.suffix}`, optimized.master.body, "image/webp");
+    // Variants are best-effort siblings: a failed variant must not lose
+    // the master (srcset would 404 that width, so log-free retry once).
+    for (const v of optimized.variants) {
+      try { await putObject(cfg, `${id}${v.suffix}`, v.body, "image/webp"); }
+      catch { await putObject(cfg, `${id}${v.suffix}`, v.body, "image/webp").catch(() => {}); }
+    }
+    return { url, mime: "image/webp", sizeBytes: optimized.totalBytes,
+      width: optimized.master.width, height: optimized.master.height, optimized: true };
   }
-  const dir = localUploadsDir();
-  try {
-    await mkdir(dir, { recursive: true });
-    await writeFile(path.join(dir, name), buf);
-  } catch (e) { throw localWriteError(e); }
-  return `/uploads/${name}`;
+  const url = await putObject(cfg, `${id}.${type.ext}`, buf, type.mime);
+  return { url, mime: type.mime, sizeBytes: buf.length,
+    width: dims.width, height: dims.height, optimized: false };
+}
+
+export async function storeUpload(file: File): Promise<string> {
+  return (await storeUploadDetailed(file)).url;
 }
 
 /** Delete a previously stored upload by object key (media library orphan
@@ -220,6 +256,15 @@ export async function storeUpload(file: File): Promise<string> {
 export async function deleteStoredUpload(storageKey: string, driver: string): Promise<void> {
   if (!/^uploads\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(storageKey) || storageKey.includes(".."))
     throw new Error("Invalid storage key.");
+  const opt = /^(.*-opt)(\d+)\.webp$/.exec(storageKey);
+  const keys = [storageKey, ...(opt
+    ? VARIANT_WIDTHS.filter((w) => w < Number(opt[2]))
+        .map((w) => `${opt[1]}${opt[2]}-${w}.webp`)
+    : [])];
+  for (const key of keys) await deleteOneStoredUpload(key, driver);
+}
+
+async function deleteOneStoredUpload(storageKey: string, driver: string): Promise<void> {
   if (driver === "r2") {
     const cfg = await loadStorageConfig();
     if (cfg.driver !== "r2" || r2ConfigError(cfg))

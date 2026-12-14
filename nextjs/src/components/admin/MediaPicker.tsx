@@ -5,6 +5,7 @@ import { listMediaForPicker, uploadMediaForPicker } from "@/server/media/actions
 import type { MediaAssetDto } from "@/server/media/service";
 import { loadMoreWindow } from "@/lib/admin-list";
 import { btnCls, btnCompactCls, btnGhost, inputCls } from "./ui";
+import { thumbFor } from "@/lib/image";
 
 const PICKER_STEP = 30;
 const ACCEPT = "image/jpeg,image/png,image/webp,image/gif,image/avif";
@@ -154,7 +155,7 @@ export function MediaPicker({ name, label, multiple = false, defaultValue, hint 
                           <button type="button" onClick={() => toggle(a.url)}
                             aria-pressed={active} title={a.alt || a.originalName || a.url}
                             className={`relative block w-full overflow-hidden rounded-md border text-left focus-visible:outline-2 focus-visible:outline-ring ${active ? "border-accent ring-2 ring-accent/40" : "border-border"}`}>
-                                          <img src={a.url} alt={a.alt ?? ""} loading="lazy"
+                                          <img src={thumbFor(a.url)} alt={a.alt ?? ""} loading="lazy"
                               className="aspect-square w-full object-cover" />
                             {active && (
                               <span className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-md bg-accent text-accent-foreground">

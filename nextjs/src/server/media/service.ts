@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { and, count, desc, eq, inArray, like, or, sql } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import * as t from "@/server/db/schema";
-import { deleteStoredUpload, detectImageType, imageDimensions, storeUpload } from "@/server/storage";
+import { deleteStoredUpload, detectImageType, imageDimensions, storeUploadDetailed } from "@/server/storage";
 import {
   canDeleteAsset, driverFromUrl, escapeLike, sanitizeAlt, storageKeyFromUrl,
   validateImageMeta, type MediaUsage, type MediaUsageRef,
@@ -115,14 +115,15 @@ export async function uploadAsset(file: File, uploadedBy: string): Promise<Media
     width: dims?.width ?? null, height: dims?.height ?? null,
   });
   if (invalid) throw new Error(invalid);
-  const url = await storeUpload(file); // re-validates + writes local/R2
+  const stored = await storeUploadDetailed(file); // optimize + local/R2
+  const url = stored.url;
   const now = new Date();
   const asset: MediaAsset = {
     id: randomUUID(), url,
     urlHash: createHash("sha256").update(url).digest("hex"),
     storageKey: storageKeyFromUrl(url), driver: driverFromUrl(url),
-    mime: type!.mime, sizeBytes: file.size,
-    width: dims?.width ?? null, height: dims?.height ?? null,
+    mime: stored.mime, sizeBytes: stored.sizeBytes,
+    width: stored.width, height: stored.height,
     alt: null, originalName: file.name.slice(0, 255) || null,
     uploadedBy, isDemo: false, createdAt: now, updatedAt: now,
   };
