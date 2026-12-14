@@ -2090,3 +2090,19 @@ body .eco-thanks__number{font-size:13px;gap:6px}
 body .eco-thanks__rows{margin-top:12px}
 body .eco-thanks__timeline li{padding-bottom:10px}
 @media(max-width:480px){body .eco-steps{padding-inline:14px}}
+
+/* v1.18.3 category card label width (Boss): the legacy
+   `.eco-cat span{inset-inline-end:44px}` rule (arrow clearance) has
+   higher specificity than `.eco-cat__label{left:0;right:0}`, so on
+   narrow mobile cards (23.5%) the label was squeezed to ~16px and
+   names broke letter-by-letter vertically. Arrow is hidden now, so
+   the label owns the full card width again. */
+body .eco-cat .eco-cat__label{inset-inline:0;left:0;right:0;bottom:0;
+  width:auto;max-width:none;box-sizing:border-box}
+body .eco-cat .eco-cat__label strong,
+body .eco-cat .eco-cat__label small{max-width:100%;
+  overflow-wrap:normal;word-break:normal;hyphens:none}
+body .eco-cat .eco-cat__label strong{display:-webkit-box;
+  -webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body .eco-cat .eco-cat__label small{white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
