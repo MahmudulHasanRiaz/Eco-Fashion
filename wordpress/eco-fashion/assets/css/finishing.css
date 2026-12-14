@@ -2037,3 +2037,17 @@ body .eco-switch{background:color-mix(in srgb,var(--muted) 35%,transparent);bord
 body .eco-switch-row input:checked+.eco-switch{background:var(--ink);border-color:var(--ink)}
 body .eco-shop__filter-actions .eco-btn{min-height:40px;height:40px;padding:0 14px}
 body .eco-shop__filters-btn .eco-shop__filters-count,body .eco-shop__sidebar-head .eco-shop__filters-count{background:var(--accent);color:#fff}
+
+/* v1.18.0 drawer category tree: filter-tree pattern on every page
+   (parity-archive.css only loads on archive, so base tree styles
+   for the drawer live here, scoped to the drawer). */
+body .eco-drawer-menu .eco-shop-tree{list-style:none;margin:0;padding:0}
+body .eco-drawer-menu .eco-shop-tree__link{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:1;min-width:0;min-height:40px;padding:4px 8px;border-radius:4px;font-size:15px;font-weight:500;color:var(--ink)}
+body .eco-drawer-menu .eco-shop-tree--d1 .eco-shop-tree__link,body .eco-drawer-menu .eco-shop-tree--d2 .eco-shop-tree__link,body .eco-drawer-menu .eco-shop-tree--d3 .eco-shop-tree__link{min-height:38px;font-size:14px;font-weight:400;color:var(--muted)}
+body .eco-drawer-menu .eco-shop-tree__link span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body .eco-drawer-menu .eco-shop-tree__link small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+body .eco-drawer-menu .eco-shop-tree__link:hover,body .eco-drawer-menu .eco-shop-tree__link:active{background:var(--surface);color:var(--ink)}
+body .eco-drawer-menu .eco-shop-tree__item.is-on>.eco-shop-tree__link,body .eco-drawer-menu .eco-shop-tree__item.is-on>.eco-shop-tree__branch>summary>.eco-shop-tree__link{background:var(--surface);color:var(--ink);font-weight:650}
+body .eco-drawer-menu .eco-shop-tree__branch>summary{display:flex;align-items:center;list-style:none;cursor:pointer}
+body .eco-drawer-menu .eco-shop-tree__branch>summary::-webkit-details-marker{display:none}
+body .eco-drawer-menu .eco-shop-tree__toggle{width:36px;height:36px}

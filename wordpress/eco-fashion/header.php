@@ -90,23 +90,7 @@ if ( $eco_cats && ! is_wp_error( $eco_cats ) ) { $eco_cats = array_values( array
 		<a href="<?php echo esc_url( $eco_shop ); ?>"><?php echo eco_fashion_icon( 'shop' ); // phpcs:ignore ?><?php esc_html_e( 'Shop all', 'eco-fashion' ); ?></a>
 		<a href="<?php echo esc_url( add_query_arg( 'orderby', 'date', $eco_shop ) ); ?>"><?php echo eco_fashion_icon( 'sparkles' ); // phpcs:ignore ?><?php esc_html_e( 'New in', 'eco-fashion' ); ?></a>
 		<a href="<?php echo esc_url( add_query_arg( 'on_sale', '1', $eco_shop ) ); ?>"><?php echo eco_fashion_icon( 'tag' ); // phpcs:ignore ?><?php esc_html_e( 'Sale', 'eco-fashion' ); ?></a>
-		<?php if ( $eco_cats && ! is_wp_error( $eco_cats ) ) : ?>
-			<p class="eco-drawer-menu__label"><?php esc_html_e( 'Categories', 'eco-fashion' ); ?></p>
-			<?php foreach ( $eco_cats as $eco_cat ) : ?>
-				<?php $eco_kids = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => true, 'parent' => $eco_cat->term_id ) ); if ( $eco_kids && ! is_wp_error( $eco_kids ) ) { $eco_kids = array_values( array_filter( $eco_kids, function ( $eco_k ) { return 'uncategorized' !== $eco_k->slug; } ) ); } ?>
-				<?php if ( $eco_kids && ! is_wp_error( $eco_kids ) ) : ?>
-					<details class="eco-drawer-cat">
-						<summary><?php echo esc_html( $eco_cat->name ); ?><?php echo eco_fashion_icon( 'plus', 15 ); // phpcs:ignore ?></summary>
-						<a href="<?php echo esc_url( get_term_link( $eco_cat ) ); ?>"><?php esc_html_e( 'All', 'eco-fashion' ); ?> <?php echo esc_html( $eco_cat->name ); ?></a>
-						<?php foreach ( $eco_kids as $eco_kid ) : ?>
-							<a href="<?php echo esc_url( get_term_link( $eco_kid ) ); ?>"><?php echo esc_html( $eco_kid->name ); ?></a>
-						<?php endforeach; ?>
-					</details>
-				<?php else : ?>
-					<a href="<?php echo esc_url( get_term_link( $eco_cat ) ); ?>"><?php echo esc_html( $eco_cat->name ); ?></a>
-				<?php endif; ?>
-			<?php endforeach; ?>
-		<?php endif; ?>
+		<?php eco_fashion_drawer_cat_tree(); ?>
 		<?php if ( has_nav_menu( 'primary' ) ) : ?>
 			<div class="eco-drawer-menu__extra"><?php wp_nav_menu( array( 'theme_location' => 'primary', 'container' => false ) ); ?></div>
 		<?php endif; ?>

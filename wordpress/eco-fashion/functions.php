@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ECO_FASHION_VERSION', '1.17.9' );
+define( 'ECO_FASHION_VERSION', '1.18.0' );
 
 
 /** Asset cache-bust version: theme version + file mtime.
@@ -228,6 +228,77 @@ function eco_fashion_social_url( $key ) {
  * its own <a>, which nested an anchor inside the brand <a> (invalid
  * HTML, broken click target). Falls back icon -> logo -> leaf+name.
  */
+/**
+ * Mobile drawer category tree: recursive child/grandchild explore
+ * with +/- toggles, same pattern as the shop filter tree. One
+ * get_terms query, pruned in memory: a branch shows only when it
+ * or a descendant has products (empty test categories stay hidden,
+ * Uncategorized never shows). Active category + ancestors open.
+ */
+function eco_fashion_drawer_cat_tree() {
+	if ( ! taxonomy_exists( 'product_cat' ) ) {
+		return;
+	}
+	$terms = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false ) );
+	if ( ! $terms || is_wp_error( $terms ) ) {
+		return;
+	}
+	$by_parent = array();
+	foreach ( $terms as $term ) {
+		if ( 'uncategorized' === $term->slug ) {
+			continue;
+		}
+		$by_parent[ (int) $term->parent ][] = $term;
+	}
+	$visible = array();
+	$mark    = function ( $term ) use ( &$mark, &$visible, $by_parent ) {
+		$show = (int) $term->count > 0;
+		foreach ( $by_parent[ (int) $term->term_id ] ?? array() as $kid ) {
+			if ( $mark( $kid ) ) {
+				$show = true;
+			}
+		}
+		$visible[ (int) $term->term_id ] = $show;
+		return $show;
+	};
+	foreach ( $by_parent[0] ?? array() as $top ) {
+		$mark( $top );
+	}
+	$queried   = get_queried_object();
+	$active_id = ( $queried instanceof WP_Term && 'product_cat' === $queried->taxonomy ) ? (int) $queried->term_id : 0;
+	$ancestors = $active_id ? array_map( 'intval', get_ancestors( $active_id, 'product_cat' ) ) : array();
+	$render    = function ( $parent_id, $depth ) use ( &$render, $by_parent, $visible, $active_id, $ancestors ) {
+		$kids = array_values( array_filter( $by_parent[ $parent_id ] ?? array(), function ( $t ) use ( $visible ) { return ! empty( $visible[ (int) $t->term_id ] ); } ) );
+		if ( ! $kids ) {
+			return;
+		}
+		echo '<ul class="eco-shop-tree eco-drawer-tree eco-shop-tree--d' . esc_attr( $depth ) . '">';
+		foreach ( $kids as $term ) {
+			$has_kids  = ! empty( array_filter( $by_parent[ (int) $term->term_id ] ?? array(), function ( $t ) use ( $visible ) { return ! empty( $visible[ (int) $t->term_id ] ); } ) );
+			$is_active = ( $active_id === (int) $term->term_id );
+			$is_open   = $is_active || in_array( (int) $term->term_id, $ancestors, true );
+			echo '<li class="eco-shop-tree__item' . ( $is_active ? ' is-on' : '' ) . '">';
+			if ( $has_kids ) {
+				echo '<details class="eco-shop-tree__branch"' . ( $is_open ? ' open' : '' ) . '><summary>';
+				echo '<a class="eco-shop-tree__link" href="' . esc_url( get_term_link( $term ) ) . '"' . ( $is_active ? ' aria-current="page"' : '' ) . '><span>' . esc_html( $term->name ) . '</span><small>' . esc_html( number_format_i18n( $term->count ) ) . '</small></a>';
+				echo '<span class="eco-shop-tree__toggle" aria-hidden="true"><span class="eco-shop-tree__plus">' . eco_fashion_icon( 'plus', 15 ) . '</span><span class="eco-shop-tree__minus">' . eco_fashion_icon( 'minus', 15 ) . '</span></span></summary>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- icon helper returns static SVG.
+				$render( (int) $term->term_id, $depth + 1 );
+				echo '</details>';
+			} else {
+				echo '<a class="eco-shop-tree__link" href="' . esc_url( get_term_link( $term ) ) . '"' . ( $is_active ? ' aria-current="page"' : '' ) . '><span>' . esc_html( $term->name ) . '</span><small>' . esc_html( number_format_i18n( $term->count ) ) . '</small></a>';
+			}
+			echo '</li>';
+		}
+		echo '</ul>';
+	};
+	$has_top = ! empty( array_filter( $by_parent[0] ?? array(), function ( $t ) use ( $visible ) { return ! empty( $visible[ (int) $t->term_id ] ); } ) );
+	if ( ! $has_top ) {
+		return;
+	}
+	echo '<p class="eco-drawer-menu__label">' . esc_html__( 'Categories', 'eco-fashion' ) . '</p>';
+	$render( 0, 0 );
+}
+
 function eco_fashion_brand_html() {
 	$mode = eco_fashion_mod( 'eco_logo_mode', 'logo' );
 	$name = '<span class="eco-brand__name">' . esc_html( eco_fashion_brand_name() ) . '</span>';
