@@ -1881,3 +1881,14 @@ body .eco-checkout .eco-co-shipping-title{margin:2px 0 7px}
 /* Summary coupon gap: no dead space above the toggle */
 body .eco-co-coupon{margin-top:4px;padding-top:2px}
 body .eco-co-coupon__toggle{min-height:30px;padding:0}
+/* v1.17.3 card heart/eye: no outer white ring (Boss).
+   Root: modern.css circular backing (bg/border/shadow/radius 999px)
+   was only partly reset later — box-shadow + round radius survived,
+   drawing a white ring around the cream bent-square chip. Shopify/
+   custom show the chip alone. Reset the button shell fully; the
+   ::before cream chip (28px, same as Shopify) is the only visual. */
+body .eco-card .eco-heart,body .eco-card .eco-qv-btn,
+body .eco-rec-card .eco-heart,body .eco-rec--drawer .eco-heart{
+  background:none;border:0;border-radius:0;box-shadow:none;filter:none;outline:none}
+body .eco-card .eco-heart:hover,body .eco-card .eco-qv-btn:hover{
+  background:none;box-shadow:none}
