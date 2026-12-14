@@ -19,7 +19,10 @@ import { CARD_SIZES, srcSetFor } from "@/lib/image";
  * / "Add to bag" bar: one small pebble "+" overlay bottom-right of
  * the image — single-variant adds instantly (icon flips to a check),
  * multi-variant opens the compact size/colour sheet. Image/title tap
- * goes to the PDP. Wishlist heart is a small subtle circle top-right.
+ * goes to the PDP. Wishlist heart top-right: on hover-capable
+ * (desktop) devices it appears only while the card is hovered (or
+ * keyboard-focused); on touch/mobile it is always visible, smaller.
+ * The "+" quick-add is always visible on every device.
  */
 const QuickAddSheet = dynamic(
   () => import("./QuickAddSheet").then((m) => m.QuickAddSheet),
@@ -143,10 +146,13 @@ export function ProductCard({ product, layout = "grid" }: { product: ProductSumm
       aria-pressed={wished}
       onClick={() => { toggleWishlist(product.id); toast(wished ? "Removed from wishlist" : "Saved to wishlist", "info"); }}
       className={overlay
-        ? "absolute right-0.5 top-0.5 grid h-10 w-10 place-items-center rounded-full text-[#262626] transition-transform duration-(--motion-fast) hover:scale-110 focus-visible:outline-2 focus-visible:outline-ring sm:right-1 sm:top-1"
+        // Desktop (hover-capable): heart hidden until the card is hovered
+        // or the button is keyboard-focused; invisible = not clickable.
+        // Touch/mobile: always visible. Tap target stays 40px everywhere.
+        ? "absolute right-0.5 top-0.5 grid h-10 w-10 place-items-center rounded-full text-[#262626] transition-[opacity,transform] duration-(--motion-fast) hover:scale-110 focus-visible:outline-2 focus-visible:outline-ring focus-visible:opacity-100 focus-visible:pointer-events-auto sm:right-1 sm:top-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto"
         : "grid h-10 w-10 shrink-0 place-items-center rounded-full hover:bg-surface focus-visible:outline-2 focus-visible:outline-ring "}>
-      {overlay ? <span aria-hidden className="absolute left-1/2 top-1/2 -ml-[14px] -mt-[14px] h-7 w-7 -rotate-[5deg] -skew-x-[11deg] rounded-[9px] border border-black/10 bg-[#fff7ea] shadow-[0_1px_3px_rgb(0_0_0/0.16)] dark:border-white/15" /> : null}
-      <Heart size={16} strokeWidth={1.6} className={`relative ${wished ? "fill-accent text-accent" : ""}`} />
+      {overlay ? <span aria-hidden className="absolute left-1/2 top-1/2 -ml-3 -mt-3 h-6 w-6 -rotate-[5deg] -skew-x-[11deg] rounded-[8px] border border-black/10 bg-[#fff7ea] shadow-[0_1px_3px_rgb(0_0_0/0.16)] dark:border-white/15 sm:-ml-[14px] sm:-mt-[14px] sm:h-7 sm:w-7 sm:rounded-[9px]" /> : null}
+      <Heart size={16} strokeWidth={1.6} className={`relative ${overlay ? "h-3.5 w-3.5 sm:h-4 sm:w-4" : ""} ${wished ? "fill-accent text-accent" : ""}`} />
     </button>
   );
 
