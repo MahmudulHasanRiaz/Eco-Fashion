@@ -1,0 +1,29 @@
+name: Release · theme zips
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  zips:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Validate Shopify theme
+        run: python3 .github/scripts/validate-shopify.py shopify
+      - name: Build zips
+        run: |
+          (cd wordpress && zip -qr ../eco-fashion-wordpress-theme.zip eco-fashion)
+          (cd shopify && zip -qr ../eco-fashion-shopify-theme.zip . -x '.*')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eco-fashion-themes-${{ github.ref_name }}
+          path: |
+            eco-fashion-wordpress-theme.zip
+            eco-fashion-shopify-theme.zip
+          if-no-files-found: error
