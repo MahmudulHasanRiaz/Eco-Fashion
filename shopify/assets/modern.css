@@ -594,6 +594,29 @@ a.filter-check{text-decoration:none}
 .article-head>*:first-child{margin-top:0}
 @media(max-width:767px){.archive__title h1{line-height:18px}}
 
+/* Archive heading row: breadcrumb left, title+count right on one line
+   without the title being cramped into the leftover space. Root cause
+   was breadcrumb flex:0 1 auto (basis = full content, last crumb up to
+   60vw) vs title flex:1 (basis 0), so the breadcrumb claimed its width
+   first and the title wrapped/squeezed at the right edge. Now the
+   breadcrumb is capped and its last crumb ellipsises, the title gets a
+   real basis/minimum and wraps (never truncates), the count stays muted
+   beside it, and on very narrow screens the whole title block wraps
+   below the breadcrumb instead of overlapping/squeezing. */
+.archive__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:24px;row-gap:2px;min-width:0}
+.archive__head .breadcrumb{flex:0 1 auto;min-width:0;max-width:min(42%,420px)}
+.archive__head .breadcrumb a:last-child{flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.archive__head .archive__title{flex:1 1 260px;min-width:min(260px,100%);margin-left:auto;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-end;column-gap:8px;row-gap:0;text-align:right}
+.archive__title h1{flex:1 1 min(140px,100%);min-width:min(140px,100%);margin:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;word-break:normal;text-align:right}
+.archive__title p{flex:none;margin:0;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+@media(max-width:767px){
+ .archive__head{column-gap:12px}
+ .archive__head .breadcrumb{max-width:38%}
+ .archive__head .archive__title{flex-basis:160px;min-width:min(160px,100%)}
+ .archive__title h1{flex-basis:min(96px,100%);min-width:min(96px,100%);line-height:1.25}
+ .archive__title p{font-size:12.5px}
+}
+
 /* ===== Footer blank-scroll guard (Boss — keep LAST) =====
    Root causes of the huge blank under the footer: PDP sticky clearance
    added .footer{padding-bottom:132px mobile / 96px desktop} ON TOP of
@@ -853,3 +876,27 @@ html[data-theme="dark"] .hero__content p{color:rgba(255,255,255,.92)}
 .cat-card__text strong{display:block;font-size:14px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 @media(min-width:640px){.cat-card__text strong{font-size:16px}}
 .cat-card__text span{display:block;font-size:12px;color:rgba(255,255,255,.85);font-variant-numeric:tabular-nums}
+
+/* Hero truly full-bleed every width (was container-boxed) */
+.hero-wrap{width:100vw;max-width:100vw;margin-inline:calc(50% - 50vw);padding:0!important}
+.hero{border-radius:0!important}
+body{overflow-x:clip}
+
+/* Archive grid: side gap = middle gap = 6px mobile */
+@media(max-width:639.98px){.archive__grid{gap:12px 6px;margin-inline:-10px}[data-archive][data-view="list"] .archive__grid{margin-inline:0}}
+
+/* Card actions (Boss): desktop heart+eye hover-only, mobile small heart
+   always + no eye, plus (quick-add) always visible everywhere.
+   Wishlisted heart stays visible so its state is never hidden. */
+.card .card__media>.quick-add{opacity:1;transform:none}
+@media(hover:hover) and (min-width:768px){
+ .card .card__media>.wishlist,.card .card__media>.quick-view-btn{opacity:0;transform:translateY(-4px);pointer-events:none}
+ .card:hover .card__media>.wishlist,.card:hover .card__media>.quick-view-btn,.card:focus-within .card__media>.wishlist,.card:focus-within .card__media>.quick-view-btn,.card .card__media>.wishlist.is-active{opacity:1;transform:none;pointer-events:auto}
+ .card .card__media>.wishlist:hover,.card .card__media>.quick-view-btn:hover{transform:scale(1.08)}
+}
+@media(max-width:767.98px){
+ .card .card__media>.quick-view-btn{display:none}
+ .card .card__media>.wishlist{opacity:1;transform:none;top:2px;right:2px}
+ .card .card__media>.wishlist::before{width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:8px}
+ .card .card__media>.wishlist svg{width:14px;height:14px}
+}
