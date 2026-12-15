@@ -64,9 +64,9 @@ describe("Tracking (T1/T2/T8/T9)", () => {
   });
   it("Purchase deterministic id + eligible statuses only", () => {
     expect(purchaseEventId("FS-ABC")).toBe("purchase-FS-ABC");
-    for (const s of ["pending", "confirmed", "shipped", "delivered"])
+    for (const s of ["pending", "confirmed", "shipping", "delivered"])
       expect(isPurchaseEligible(s), s).toBe(true);
-    for (const s of ["cancelled", "returned", "refunded"])
+    for (const s of ["cancelled", "return_pending", "returned", "damaged"])
       expect(isPurchaseEligible(s), s).toBe(false);
   });
   it("attribution allowlist incl fbclid/utm_term/utm_content, capped", () => {

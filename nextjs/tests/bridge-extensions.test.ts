@@ -6,16 +6,18 @@ import {
 } from "@/bridge/extensions";
 
 describe("manifest extensions", () => {
-  it("declares widened status targets + lead/review topics", () => {
+  it("declares all 16 EcoMate status targets + lead/review topics", () => {
     const m = manifest("bridge-store-x", "Shop");
     expect(m.capabilities.orderStatusUpdateTargets).toEqual([
-      "cancelled", "completed", "on-hold", "confirmed", "processing",
-      "shipped", "delivered", "returned", "refunded",
+      "pending", "payment_pending", "payment_verifying", "hold", "recall",
+      "no_response", "confirmed", "packed", "packing_hold", "shipping",
+      "delivered", "partial", "return_pending", "returned", "damaged",
+      "cancelled",
     ]);
     expect(m.webhookTopics).toContain("checkout.lead");
     expect(m.webhookTopics).toContain("review.created");
     expect(m.webhookTopics).toContain("order.created");
-    expect(ORDER_STATUS_UPDATE_TARGETS).toHaveLength(9);
+    expect(ORDER_STATUS_UPDATE_TARGETS).toHaveLength(16);
     expect(WEBHOOK_TOPICS).toHaveLength(5);
   });
 });

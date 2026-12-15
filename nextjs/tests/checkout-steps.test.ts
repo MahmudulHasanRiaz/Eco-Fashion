@@ -25,7 +25,7 @@ describe("checkout 3-step progress in the title's place", () => {
     expect(checkout).toContain("<CheckoutSteps current={2} />");
     expect(order).toContain("<CheckoutSteps current={3}");
   });
-  it("h1s stay for a11y/SEO; steps hidden on cancelled/returned/refunded", () => {
+  it("h1s stay for a11y/SEO; steps hidden on cancelled/returned/damaged", () => {
     expect(cart).toContain('<h1 className="sr-only">Your bag</h1>');
     expect(checkout).toContain('<h1 className="sr-only">Checkout</h1>');
     expect(order).toContain("{!badTerminal ? <CheckoutSteps current={3}");

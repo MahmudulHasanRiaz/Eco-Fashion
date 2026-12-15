@@ -96,8 +96,11 @@ button; the sync/webhook log shows recent bridge activity for diagnosis.
   (by URL), SEO fields, slug, weight and dimensions.
 - Stock **status** (in stock / out of stock) per product/variant.
 - Publication state and product deletion.
-- Order status updates: **cancelled, completed, on-hold, confirmed,
-  processing, shipped, delivered, returned, refunded** — with courier
+- Order status updates: EcoMate's exact 16 statuses, same slug
+  same-to-same (**pending, payment_pending, payment_verifying, hold,
+  recall, no_response, confirmed, packed, packing_hold, shipping,
+  delivered, partial, return_pending, returned, damaged, cancelled**) —
+  with courier
   name/tracking ID/tracking URL and a customer-facing note, shown on the
   customer's order-tracking page.
 - Reviews pushed from EcoMate (`POST /bridge/v1/reviews`, upserted by
@@ -133,9 +136,9 @@ Shown live on the **Capabilities and limits** card (Admin → EcoMate):
 - **Stock is status only** (in/out). Quantities stay in EcoMate and are not
   displayed on the storefront.
 - **Combo products are not supported over the bridge.**
-- **Order status from EcoMate** covers cancelled, completed, on-hold,
-  confirmed, processing, shipped, delivered, returned and refunded. This
-  store uses the same status set as EcoMate, so nothing mismatches.
+- **Order status from EcoMate** covers all 16 EcoMate statuses. This
+  store uses the exact same status set and transitions as EcoMate, so
+  nothing mismatches and no mapping is needed.
 - Cost price is not synced.
 
 ## Tracking behaviour (automatic switch)
@@ -149,7 +152,8 @@ you do not change any setting when connecting:
   the browser, plus a server-side **Meta-only** mirror (CAPI, needs
   `META_CAPI_TOKEN`; TikTok/GA4 have no server mirror). Purchase fires once
   per order (deterministic event ID from the order number, so revisits
-  dedupe), value = order total, and never for cancelled/returned/refunded
+  dedupe), value = order total, and never for cancelled/return-pending/
+  returned/damaged
   orders.
 - **EcoMate-connected:** pre-purchase events (PageView, ViewContent, AddToCart,
   InitiateCheckout, Search) still send from this store (browser, plus the

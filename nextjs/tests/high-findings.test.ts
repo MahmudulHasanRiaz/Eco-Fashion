@@ -118,8 +118,8 @@ describe("Commerce 2: empty delivery options never stored / no silent repricing"
 });
 
 describe("Commerce 3: settleOrderPayment status guard", () => {
-  it("cancelled/returned/refunded COD can never settle to paid", () => {
-    for (const status of ["cancelled", "returned", "refunded"])
+  it("cancelled/return-pending/returned/damaged COD can never settle to paid", () => {
+    for (const status of ["cancelled", "return_pending", "returned", "damaged"])
       expect(settlePaymentDecision(status, "cod", "unpaid", "paid")).toBeNull();
     expect(settlePaymentDecision("delivered", "cod", "unpaid", "paid")).toBe("paid");
     expect(settlePaymentDecision("pending", "manual", "unpaid", "paid")).toBeNull();

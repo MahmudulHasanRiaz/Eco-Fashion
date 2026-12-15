@@ -59,7 +59,7 @@ export default async function OrdersPage({ searchParams }: {
   const filtersActive = Boolean(q || status || payment || from || to);
   const params = { q, status, payment, from, to };
   const statusBadge = (o: typeof rows[number]) => (
-    <Badge tone={o.status === "pending" ? "warning" : o.status === "cancelled" || o.status === "returned" || o.status === "refunded" ? "danger" : o.status === "delivered" || o.status === "completed" ? "success" : "info"}>
+    <Badge tone={["pending", "payment_pending", "payment_verifying", "hold", "recall", "no_response", "packing_hold"].includes(o.status) ? "warning" : ["cancelled", "return_pending", "returned", "damaged"].includes(o.status) ? "danger" : o.status === "delivered" ? "success" : "info"}>
       {ORDER_STATUS_LABELS[o.status as keyof typeof ORDER_STATUS_LABELS] ?? o.status}
     </Badge>
   );

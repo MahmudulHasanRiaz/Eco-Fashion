@@ -4,9 +4,18 @@ import { poishaToPrice } from "./crypto";
  * Bridge extension shapes/validation (docs/ecomate-bridge-extensions.md).
  * Pure helpers so unit tests cover them without a database.
  */
+/**
+ * Every EcoMate order status is an accepted push target, same slug
+ * same-to-same (no mapping/translation): pending, payment_pending,
+ * payment_verifying, hold, recall, no_response, confirmed, packed,
+ * packing_hold, shipping, delivered, partial, return_pending, returned,
+ * damaged, cancelled.
+ */
 export const ORDER_STATUS_UPDATE_TARGETS = [
-  "cancelled", "completed", "on-hold", "confirmed", "processing",
-  "shipped", "delivered", "returned", "refunded",
+  "pending", "payment_pending", "payment_verifying", "hold", "recall",
+  "no_response", "confirmed", "packed", "packing_hold", "shipping",
+  "delivered", "partial", "return_pending", "returned", "damaged",
+  "cancelled",
 ] as const;
 export const WEBHOOK_TOPICS = [
   "order.created", "order.updated", "product.updated", "checkout.lead", "review.created",

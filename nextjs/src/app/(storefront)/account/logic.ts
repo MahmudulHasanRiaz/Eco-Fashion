@@ -27,18 +27,24 @@ export type StatusTone = "neutral" | "info" | "success" | "warning" | "danger";
 export function statusTone(status: string): StatusTone {
   switch (status) {
     case "delivered":
-    case "completed":
       return "success";
     case "confirmed":
-    case "processing":
-    case "shipped":
+    case "packed":
+    case "shipping":
+    case "partial":
       return "info";
     case "pending":
-    case "on_hold":
+    case "payment_pending":
+    case "payment_verifying":
+    case "hold":
+    case "recall":
+    case "no_response":
+    case "packing_hold":
       return "warning";
     case "cancelled":
+    case "return_pending":
     case "returned":
-    case "refunded":
+    case "damaged":
       return "danger";
     default:
       return "neutral";
@@ -47,7 +53,10 @@ export function statusTone(status: string): StatusTone {
 
 /** Orders still moving (worth surfacing first / counting as "active"). */
 export function isActiveOrder(status: string): boolean {
-  return ["pending", "confirmed", "processing", "on_hold", "shipped"].includes(status);
+  return [
+    "pending", "payment_pending", "payment_verifying", "hold", "recall",
+    "no_response", "confirmed", "packed", "packing_hold", "shipping", "partial",
+  ].includes(status);
 }
 
 export interface ReorderItem {

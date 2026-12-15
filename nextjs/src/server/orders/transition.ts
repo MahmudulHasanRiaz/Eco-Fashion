@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/server/db";
 import {
-  canTransitionWithPayment, coupledPaymentStatus, isOrderStatus, shouldReleaseStock,
+  canTransitionWithPayment, coupledPaymentStatus, isOrderStatus,
+  shouldReclaimStock, shouldReleaseStock,
   transitionRequiresManager, unpaidManualBlock,
   ORDER_STATUS_LABELS, type OrderStatus,
 } from "@/commerce/order-status";
@@ -25,7 +26,7 @@ export interface TransitionOptions {
   lastPushedStatus?: string;
   /** Explicit manager override: ship/deliver despite unverified manual payment. */
   allowUnpaidManual?: boolean;
-  /** Admin actor role: staff may not cancel/refund (manager+ only). */
+  /** Admin actor role: staff may not cancel (manager+ only). */
   actorRole?: string;
 }
 export type TransitionResult =
@@ -62,7 +63,7 @@ export async function transitionOrder(
     if (opts.source === "admin" && opts.actorRole === "staff" &&
         from !== to && transitionRequiresManager(to)) {
       result = { ok: false, status: 403,
-        error: "Cancelling or refunding an order needs a Manager or Owner." };
+        error: "Cancelling an order needs a Manager or Owner." };
       return;
     }
     if (!isOrderStatus(from) ||
@@ -122,12 +123,41 @@ export async function transitionOrder(
       for (const pid of productIds) await refreshProductDenorm(pid, tx);
     }
 
+    // Reopening a cancelled order re-claims what cancellation released
+    // (tracked stock may go negative = oversold, shown out_of_stock —
+    // EcoMate parity transitions must not be blocked by local stock).
+    const reclaim = shouldReclaimStock(from, to, Boolean(order.stock_released_at));
+    if (reclaim) {
+      const items = rowsOf(await tx.execute(
+        sql`SELECT * FROM order_items WHERE order_id = ${Number(order.id)}`));
+      const productIds = new Set<string>();
+      for (const item of items) {
+        const qty = Number(item.qty);
+        if (item.variant_id) {
+          await tx.execute(sql`UPDATE variants
+            SET stock_status = IF(stock_tracked = 1 AND stock_qty - ${qty} <= 0, 'out_of_stock', stock_status),
+                stock_qty = IF(stock_tracked = 1, stock_qty - ${qty}, stock_qty),
+                updated_at = ${now}
+            WHERE id = ${String(item.variant_id)}`);
+        }
+        if (item.product_id) {
+          await tx.execute(sql`UPDATE products
+            SET sold_count = sold_count + ${qty} WHERE id = ${String(item.product_id)}`);
+          productIds.add(String(item.product_id));
+        }
+      }
+      if (order.coupon_code)
+        await tx.execute(sql`UPDATE coupons SET used_count = used_count + 1
+          WHERE code = ${String(order.coupon_code)}`);
+      for (const pid of productIds) await refreshProductDenorm(pid, tx);
+    }
+
     const coupled = coupledPaymentStatus(to, String(order.payment_method), String(order.payment_status));
     await tx.execute(sql`UPDATE orders SET
       status = ${to},
       payment_status = ${coupled ?? String(order.payment_status)},
       payment_verified_at = ${coupled === "paid" && !order.payment_verified_at ? now : (order.payment_verified_at as Date | null)},
-      stock_released_at = ${release ? now : (order.stock_released_at as Date | null)},
+      stock_released_at = ${release ? now : reclaim ? null : (order.stock_released_at as Date | null)},
       courier_name = ${courierName ?? null},
       courier_tracking_id = ${courierTrackingId ?? null},
       courier_tracking_url = ${courierTrackingUrl ?? null},
@@ -145,7 +175,8 @@ export async function transitionOrder(
 
 /**
  * Manual-payment verification with state/method guards. Local (admin) use:
- * manual + pending_verification only, never on cancelled/returned/refunded.
+ * manual + pending_verification only, never on cancelled/return-pending/
+ * returned/damaged orders.
  * Bridge sync-back may also mark COD paid / reopen verification, but a
  * rejection still requires a manual payment awaiting verification.
  */
@@ -169,7 +200,7 @@ export async function applyPaymentVerdict(
     if (verdict === "refunded") {
       if (current !== "refund_due")
         return guard(`No refund is due on this order (payment is ${current.replaceAll("_", " ")})`);
-    } else if (["cancelled", "returned", "refunded"].includes(status))
+    } else if (["cancelled", "return_pending", "returned", "damaged"].includes(status))
       return guard(`Payment cannot change on a ${status} order`);
     if (verdict === "rejected" && !(method === "manual" && current === "pending_verification"))
       return guard("Only a manual payment awaiting verification can be rejected");

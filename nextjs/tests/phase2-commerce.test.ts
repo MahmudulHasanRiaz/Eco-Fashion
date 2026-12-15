@@ -12,37 +12,39 @@ import { priceToPoisha } from "@/bridge/crypto";
 import { slugify } from "@/lib/slug";
 
 describe("order transitions", () => {
-  it("allows the normal journey, blocks skips and resurrections", () => {
+  it("allows the normal journey, blocks skips (EcoMate transitions)", () => {
     expect(canTransition("pending", "confirmed")).toBe(true);
-    expect(canTransition("confirmed", "processing")).toBe(true);
-    expect(canTransition("processing", "shipped")).toBe(true);
-    expect(canTransition("shipped", "delivered")).toBe(true);
-    expect(canTransition("delivered", "completed")).toBe(true);
+    expect(canTransition("confirmed", "packed")).toBe(true);
+    expect(canTransition("packed", "shipping")).toBe(true);
+    expect(canTransition("shipping", "delivered")).toBe(true);
+    expect(canTransition("delivered", "return_pending")).toBe(true);
     expect(canTransition("pending", "delivered")).toBe(false);
-    expect(canTransition("cancelled", "confirmed")).toBe(false);
-    expect(canTransition("refunded", "pending")).toBe(false);
+    expect(canTransition("cancelled", "confirmed")).toBe(true); // EcoMate reopen
+    expect(canTransition("damaged", "pending")).toBe(false);
     expect(canTransition("delivered", "cancelled")).toBe(false);
     expect(canTransition("pending", "bogus")).toBe(false);
     expect(canTransition("bogus", "pending")).toBe(false);
   });
   it("same -> same is an idempotent no-op (bridge re-push)", () => {
-    expect(canTransition("shipped", "shipped")).toBe(true);
-    expect(allowedNextStatuses("cancelled")).toEqual(["cancelled"]);
+    expect(canTransition("shipping", "shipping")).toBe(true);
+    expect(allowedNextStatuses("cancelled")).toEqual(["cancelled", "hold", "confirmed"]);
+    expect(allowedNextStatuses("damaged")).toEqual(["damaged"]);
   });
   it("restock/coupon release fires once, only entering a release state", () => {
     expect(shouldReleaseStock("confirmed", "cancelled", false)).toBe(true);
-    expect(shouldReleaseStock("delivered", "returned", false)).toBe(true);
-    expect(shouldReleaseStock("returned", "refunded", true)).toBe(false); // already released
-    expect(shouldReleaseStock("returned", "refunded", false)).toBe(false); // from release state
+    expect(shouldReleaseStock("return_pending", "returned", false)).toBe(true);
+    expect(shouldReleaseStock("returned", "damaged", true)).toBe(false); // already released
+    expect(shouldReleaseStock("return_pending", "damaged", false)).toBe(false); // damaged never restocks
     expect(shouldReleaseStock("pending", "confirmed", false)).toBe(false);
     expect(shouldReleaseStock("cancelled", "cancelled", false)).toBe(false);
   });
-  it("delivered COD becomes paid; refunded marks payment refunded", () => {
+  it("delivered COD becomes paid; cancelled/returned/damaged paid owes refund", () => {
     expect(coupledPaymentStatus("delivered", "cod", "unpaid")).toBe("paid");
-    expect(coupledPaymentStatus("completed", "cod", "unpaid")).toBe("paid");
+    expect(coupledPaymentStatus("partial", "cod", "unpaid")).toBeNull();
     expect(coupledPaymentStatus("delivered", "manual", "pending_verification")).toBeNull();
-    expect(coupledPaymentStatus("refunded", "manual", "paid")).toBe("refunded");
-    expect(coupledPaymentStatus("refunded", "cod", "unpaid")).toBeNull();
+    expect(coupledPaymentStatus("returned", "manual", "paid")).toBe("refund_due");
+    expect(coupledPaymentStatus("damaged", "manual", "paid")).toBe("refund_due");
+    expect(coupledPaymentStatus("returned", "cod", "unpaid")).toBeNull();
     expect(coupledPaymentStatus("cancelled", "cod", "unpaid")).toBeNull();
   });
 });
@@ -122,9 +124,9 @@ describe("shipping strictness + config validation", () => {
 });
 
 describe("revenue definition + Dhaka boundary", () => {
-  it("cancelled/returned/refunded never count, everywhere", () => {
+  it("cancelled/return-pending/returned/damaged never count, everywhere", () => {
     const since = new Date("2026-12-01T00:00:00Z");
-    const orders = ["pending", "delivered", "cancelled", "returned", "refunded"].map((status) => ({
+    const orders = ["pending", "delivered", "cancelled", "return_pending", "returned", "damaged"].map((status) => ({
       total: 10000, status, createdAt: new Date("2026-12-10T00:00:00Z"),
     }));
     expect(summariseOrders(orders, since)).toEqual({ orders: 2, revenue: 20000 });

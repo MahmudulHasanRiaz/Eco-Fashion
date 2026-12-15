@@ -658,7 +658,6 @@ async function dispatchBridgeRequest(method: string, path: string, query: URLSea
         const target = String(body.target ?? "");
         if (!(ORDER_STATUS_UPDATE_TARGETS as readonly string[]).includes(target))
           return err(422, "capability_unsupported", `ORDER_STATUS_TARGET_UNSUPPORTED: ${target}`);
-        const mapped = target.replaceAll("-", "_");
         // Explicit null clears courier/note; absent keys keep current values.
         const courierRaw = (body.courier && typeof body.courier === "object" ? body.courier : null) as Row | null;
         const sanitized = sanitizeCourier(body.courier);
@@ -669,10 +668,10 @@ async function dispatchBridgeRequest(method: string, path: string, query: URLSea
           if ("tracking_url" in courierRaw) courier.trackingUrl = sanitized.trackingUrl;
         }
         const note = "note" in body ? sanitizeStatusNote(body.note) : undefined;
-        const result = await transitionOrder(String(order.number), mapped, {
+        const result = await transitionOrder(String(order.number), target, {
           source: "bridge", courier, note, lastPushedStatus: target,
           // Connected mode: EcoMate is the payment-verification authority
-          // (local verify buttons are disabled), so its shipped/delivered
+          // (local verify buttons are disabled), so its shipping/delivered
           // push must not be rejected just because the local copy still
           // says manual + pending_verification — verification may have
           // happened in EcoMate and syncs back separately.

@@ -601,7 +601,7 @@ export async function settleOrderPayment(f: FormData) {
   const rows = await getDb().select().from(t.orders).where(eq(t.orders.number, number)).limit(1);
   const o = rows[0];
   if (!o) fail(`/admin/orders/${number}`, "Order not found.");
-  // Status-aware decision: a cancelled/returned/refunded order can never
+  // Status-aware decision: a cancelled/return-pending/returned/damaged order can never
   // settle to paid (refund_due close-out excepted) — see order-status.ts.
   const next = settlePaymentDecision(o!.status, o!.paymentMethod, o!.paymentStatus, decision);
   if (!next) fail(`/admin/orders/${number}`, "That payment action is not available for this order.");

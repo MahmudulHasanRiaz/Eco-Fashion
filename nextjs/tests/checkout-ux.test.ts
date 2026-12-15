@@ -177,9 +177,9 @@ describe("order confirmation ETA", () => {
     expect(orderEtaText("pending", "Dhaka", "2026-12-11T10:00:00+06:00", DEFAULT_SHIPPING)).toContain("1–2 days");
     expect(orderEtaText("pending", "Sylhet", "2026-12-11T10:00:00+06:00", DEFAULT_SHIPPING)).toContain("2–4 days");
   });
-  it("null for terminal, courier copy when shipped", () => {
+  it("null for terminal, courier copy when shipping", () => {
     expect(orderEtaText("delivered", "Dhaka", "2026-12-11")).toBeNull();
     expect(orderEtaText("cancelled", "Dhaka", "2026-12-11")).toBeNull();
-    expect(orderEtaText("shipped", "Dhaka", "2026-12-11")).toContain("with the courier");
+    expect(orderEtaText("shipping", "Dhaka", "2026-12-11")).toContain("with the courier");
   });
 });

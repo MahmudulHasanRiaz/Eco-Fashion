@@ -73,9 +73,12 @@ export const TIKTOK_EVENT_NAMES: Record<TrackEventName, string> = {
 };
 /** Deterministic Purchase event id: platform dedupe across revisits. */
 export const purchaseEventId = (orderNumber: string) => `purchase-${orderNumber}`;
-/** Purchase counts only for live orders — never cancelled/returned/refunded. */
+/** Purchase counts only for live orders — never cancelled, return-pending,
+ *  returned or damaged (EcoMate status set). */
 export const PURCHASE_ELIGIBLE_STATUSES = [
-  "pending", "confirmed", "processing", "on_hold", "shipped", "delivered", "completed",
+  "pending", "payment_pending", "payment_verifying", "hold", "recall",
+  "no_response", "confirmed", "packed", "packing_hold", "shipping",
+  "delivered", "partial",
 ] as const;
 export function isPurchaseEligible(status: string): boolean {
   return (PURCHASE_ELIGIBLE_STATUSES as readonly string[]).includes(status);

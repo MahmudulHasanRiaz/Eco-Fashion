@@ -58,13 +58,14 @@ describe("shop filter params", () => {
 
 describe("order timeline", () => {
   it("journey states progress honestly", () => {
-    const t = orderTimeline("shipped");
+    const t = orderTimeline("shipping");
     expect(t.map((s) => s.state)).toEqual(["done", "done", "done", "current", "upcoming"]);
     expect(orderTimeline("delivered").every((s) => s.state === "done")).toBe(true);
     // Fresh order: only Order placed current, never Confirmed.
     expect(orderTimeline("pending").map((s) => s.state)).toEqual(["current", "upcoming", "upcoming", "upcoming", "upcoming"]);
-    expect(orderTimeline("on_hold").map((s) => s.state)).toEqual(["current", "upcoming", "upcoming", "upcoming", "upcoming"]);
-    expect(orderTimeline("completed").every((s) => s.state === "done")).toBe(true);
+    expect(orderTimeline("hold").map((s) => s.state)).toEqual(["current", "upcoming", "upcoming", "upcoming", "upcoming"]);
+    expect(orderTimeline("packing_hold").map((s) => s.state)).toEqual(["done", "done", "current", "upcoming", "upcoming"]);
+    expect(orderTimeline("damaged")).toEqual([]);
   });
   it("terminal-bad statuses show no fake journey and no ETA", () => {
     expect(orderTimeline("cancelled")).toEqual([]);
@@ -73,7 +74,7 @@ describe("order timeline", () => {
   });
   it("estimate is a labelled window", () => {
     expect(deliveryEstimate("pending", "2026-12-01T00:00:00Z")).toContain("Estimated delivery");
-    expect(deliveryEstimate("shipped", "2026-12-01T00:00:00Z")).toContain("courier");
+    expect(deliveryEstimate("shipping", "2026-12-01T00:00:00Z")).toContain("courier");
   });
 });
 

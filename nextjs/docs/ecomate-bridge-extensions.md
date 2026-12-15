@@ -91,23 +91,30 @@ allowlists it) as JSON rows. Option B: dedicated
 Recommendation: A now, B if charts need independent lifecycle.
 
 ## 7. Order-tracking journey
-Status push targets: cancelled, completed, on-hold, confirmed, processing,
-shipped, delivered, returned, refunded (manifest-declared). Payload:
+Status push targets: EcoMate's exact 16 order statuses, same slug
+same-to-same, no mapping (manifest-declared): pending, payment_pending,
+payment_verifying, hold, recall, no_response, confirmed, packed,
+packing_hold, shipping, delivered, partial, return_pending, returned,
+damaged, cancelled. Refunded is a payment status only, never an order
+status. Payload:
 ```
 POST /bridge/v1/orders/{id}/status
-{ "target": "confirmed|processing|shipped|delivered|returned|refunded",
+{ "target": "confirmed|packed|shipping|delivered|partial|returned|...",
   "courier": { "name": "Steadfast", "tracking_id": "...", "tracking_url": "..." },
   "note": "optional customer-facing note" }
 ```
 Starter stores courier + note (migration 0005) and shows them on the
 customer order-tracking page; repeat pushes are idempotent (compared
 against the CURRENT status), unsupported targets fail loud with 422, and
-invalid transitions (e.g. cancelled -> shipped, delivered -> cancelled)
+invalid transitions (e.g. cancelled -> shipping, delivered -> cancelled;
+transitions are exactly EcoMate's order-transitions map)
 fail with 422 `invalid_transition`. Explicit `null` courier fields / note
-CLEAR stored values; absent keys keep them. Entering
-cancelled/returned/refunded restocks tracked stock, decrements sold_count
-and releases the coupon use exactly once. Delivered COD becomes paid;
-refunded marks payment refunded. Payment verdicts are guarded (reject
+CLEAR stored values; absent keys keep them. Entering cancelled/returned
+restocks tracked stock, decrements sold_count and releases the coupon use
+exactly once (damaged does not restock — unsellable); reopening a cancelled
+order (cancelled -> hold/confirmed) re-claims them. Delivered COD becomes
+paid; cancelling/returning/damaging a paid order marks payment refund_due
+until it is marked refunded. Payment verdicts are guarded (reject
 requires manual + pending_verification; verified_at stamped on paid AND
 rejected).
 

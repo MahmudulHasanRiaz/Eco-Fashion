@@ -71,11 +71,13 @@ export default async function OrderPage({
   const timeline = orderTimeline(order.status);
   const estimate = orderEtaText(order.status, order.district, order.createdAt, config.shipping);
   const signedIn = Boolean(await getSession().catch(() => null));
-  const awaitingConfirmation = ["pending", "on_hold"].includes(order.status);
-  const terminal = ["delivered", "completed", "cancelled", "returned", "refunded"].includes(
+  const awaitingConfirmation = [
+    "pending", "payment_pending", "payment_verifying", "hold", "recall", "no_response",
+  ].includes(order.status);
+  const terminal = ["delivered", "cancelled", "return_pending", "returned", "damaged"].includes(
     order.status,
   );
-  const badTerminal = ["cancelled", "returned", "refunded"].includes(order.status);
+  const badTerminal = ["cancelled", "return_pending", "returned", "damaged"].includes(order.status);
   const itemCount = order.items.reduce((n, i) => n + i.qty, 0);
   const whatsapp = config.storePhone
     ? `https://wa.me/${normalizePhone(config.storePhone).replace("+", "")}?text=${encodeURIComponent(`Hi, I need help with order ${order.number}`)}`
@@ -100,7 +102,7 @@ export default async function OrderPage({
       />
       <section className="rounded-lg border border-border bg-surface p-4 text-center sm:p-5">
         {/* Journey steps in the title block; hidden for cancelled/returned/
-            refunded orders where "Thank you" would mislead. */}
+            returned/damaged orders where "Thank you" would mislead. */}
         {!badTerminal ? <CheckoutSteps current={3} className="mx-auto mb-3.5" /> : null}
         <span
           aria-hidden
@@ -111,15 +113,15 @@ export default async function OrderPage({
           <PackageCheck size={20} />
         </span>
         <h1 className="mt-2.5 text-xl font-bold leading-snug [overflow-wrap:anywhere]">
-          {order.status === "delivered" || order.status === "completed"
+          {order.status === "delivered"
             ? "Delivered — thank you!"
             : order.status === "cancelled"
               ? "This order was cancelled"
-              : order.status === "returned"
+              : order.status === "returned" || order.status === "return_pending"
                 ? "This order was returned"
-                : order.status === "refunded"
-                  ? "This order was refunded"
-                  : order.status === "shipped"
+                : order.status === "damaged"
+                  ? "This order was damaged"
+                  : order.status === "shipping" || order.status === "partial"
                     ? "Your order is on its way"
                     : `Thank you, ${order.customerName.split(" ")[0]}!`}
         </h1>
@@ -202,7 +204,8 @@ export default async function OrderPage({
                   className={`flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 text-sm leading-5 ${step.state === "upcoming" ? "text-muted-foreground" : "font-semibold"}`}
                 >
                   {step.label}
-                  {step.state === "current" && order.status === "on_hold" ? (
+                  {step.state === "current" &&
+                  (order.status === "hold" || order.status === "packing_hold") ? (
                     <span className="w-full text-[13px] font-normal text-warning">
                       On hold — we will contact you if anything is needed.
                     </span>
@@ -315,7 +318,7 @@ export default async function OrderPage({
           </span>
         </p>
       </section>
-      {!signedIn && !["cancelled", "returned", "refunded"].includes(order.status) ? (
+      {!signedIn && !["cancelled", "return_pending", "returned", "damaged"].includes(order.status) ? (
         <div className={`${cardCls} mt-3 text-sm`}>
           <p className="font-bold">Save your details for next time</p>
           <p className="mt-0.5 text-muted-foreground">

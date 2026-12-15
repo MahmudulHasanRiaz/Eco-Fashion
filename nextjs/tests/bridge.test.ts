@@ -27,11 +27,12 @@ describe("bridge signing (protocol §2)", () => {
   });
 });
 describe("manifest", () => {
-  it("declares combos false, on-hold opt-in, faithful stock", () => {
+  it("declares combos false, EcoMate status targets, faithful stock", () => {
     const m = manifest("bridge-store-x", "Shop");
     expect(m.bridge).toBe("ecomate-bridge/1.0");
     expect(m.capabilities.combos).toBe(false);
-    expect(m.capabilities.orderStatusUpdateTargets).toContain("on-hold");
+    expect(m.capabilities.orderStatusUpdateTargets).toContain("hold");
+    expect(m.capabilities.orderStatusUpdateTargets).toHaveLength(16);
     expect(m.capabilities.stockStatusFidelity).toBe("faithful");
   });
 });

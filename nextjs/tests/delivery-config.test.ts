@@ -34,7 +34,7 @@ describe("delivery info follows admin settings", () => {
   it("order ETA uses configured area ETA", () => {
     expect(orderEtaText("confirmed", "Chattogram", "2026-12-11T00:00:00Z", custom))
       .toContain("12–24 hours");
-    expect(orderEtaText("shipped", "Khulna", "2026-12-11T00:00:00Z", custom))
+    expect(orderEtaText("shipping", "Khulna", "2026-12-11T00:00:00Z", custom))
       .toContain("3–5 days");
   });
   it("validate keeps eta/free/label, defaults old configs", () => {

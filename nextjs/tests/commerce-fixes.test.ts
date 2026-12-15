@@ -29,21 +29,23 @@ describe("1. refund_due + ship/deliver gate", () => {
     expect(coupledPaymentStatus("cancelled", "manual", "paid")).toBe("refund_due");
     expect(coupledPaymentStatus("cancelled", "manual", "pending_verification")).toBe("refund_due");
     expect(coupledPaymentStatus("cancelled", "cod", "unpaid")).toBeNull();
-    expect(coupledPaymentStatus("refunded", "manual", "refund_due")).toBe("refunded");
+    expect(coupledPaymentStatus("returned", "manual", "paid")).toBe("refund_due");
+    expect(coupledPaymentStatus("damaged", "manual", "pending_verification")).toBe("refund_due");
     expect(paymentStatusLabel("refund_due")).toBe("Refund due");
   });
-  it("cancelled -> refunded only closes a refund_due payment", () => {
-    expect(canTransitionWithPayment("cancelled", "refunded", "refund_due")).toBe(true);
-    expect(canTransitionWithPayment("cancelled", "refunded", "paid")).toBe(false);
-    expect(canTransitionWithPayment("cancelled", "confirmed", "refund_due")).toBe(false);
+  it("refunded is payment-only; cancelled reopens to hold/confirmed (EcoMate)", () => {
+    expect(canTransitionWithPayment("cancelled", "refunded", "refund_due")).toBe(false);
+    expect(canTransitionWithPayment("cancelled", "confirmed", "refund_due")).toBe(true);
+    expect(canTransitionWithPayment("cancelled", "hold", "paid")).toBe(true);
+    expect(canTransitionWithPayment("cancelled", "shipping", "paid")).toBe(false);
   });
   it("unpaid manual cannot ship/deliver without explicit override; COD can", () => {
-    for (const to of ["shipped", "delivered", "completed"])
+    for (const to of ["shipping", "delivered"])
       for (const ps of ["unpaid", "pending_verification", "rejected", "refund_due"])
         expect(unpaidManualBlock(to, "manual", ps)).toBeTruthy();
-    expect(unpaidManualBlock("shipped", "manual", "paid")).toBeNull();
-    expect(unpaidManualBlock("shipped", "manual", "unpaid", true)).toBeNull();
-    expect(unpaidManualBlock("shipped", "cod", "unpaid")).toBeNull();
+    expect(unpaidManualBlock("shipping", "manual", "paid")).toBeNull();
+    expect(unpaidManualBlock("shipping", "manual", "unpaid", true)).toBeNull();
+    expect(unpaidManualBlock("shipping", "cod", "unpaid")).toBeNull();
     expect(unpaidManualBlock("confirmed", "manual", "unpaid")).toBeNull();
   });
   it("transition service + verdict wire the gates", () => {
@@ -232,11 +234,11 @@ describe("8. manual free-delivery preview matches server", () => {
   });
 });
 
-describe("9. staff cannot cancel/refund", () => {
+describe("9. staff cannot cancel", () => {
   it("manager-only targets", () => {
     expect(transitionRequiresManager("cancelled")).toBe(true);
-    expect(transitionRequiresManager("refunded")).toBe(true);
-    expect(transitionRequiresManager("shipped")).toBe(false);
+    expect(transitionRequiresManager("refunded")).toBe(false); // payment-only, not an order status
+    expect(transitionRequiresManager("shipping")).toBe(false);
     expect(transitionRequiresManager("returned")).toBe(false);
     const t = src("src/server/orders/transition.ts");
     expect(t).toContain('opts.actorRole === "staff"');

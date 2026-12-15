@@ -373,10 +373,10 @@ export const DEMO_CUSTOMERS: [name: string, phone: string, email: string, distri
 export const DEMO_ORDERS: [number: string, customer: number, slug: string, qty: number, status: string, source: string, payment: string, daysAgo: number][] = [
   ["DEMO-1001", 0, "cotton-kurti-floral", 1, "delivered", "website", "paid", 9],
   ["DEMO-1002", 1, "premium-panjabi-ivory", 1, "delivered", "facebook", "paid", 7],
-  ["DEMO-1003", 2, "jamdani-saree-classic", 1, "shipped", "website", "unpaid", 3],
+  ["DEMO-1003", 2, "jamdani-saree-classic", 1, "shipping", "website", "unpaid", 3],
   ["DEMO-1004", 3, "linen-shirt-sky", 2, "confirmed", "phone", "unpaid", 2],
   ["DEMO-1005", 4, "summer-midi-dress", 1, "pending", "website", "unpaid", 1],
-  ["DEMO-1006", 5, "graphic-tee-dhaka", 2, "processing", "whatsapp", "pending_verification", 1],
+  ["DEMO-1006", 5, "graphic-tee-dhaka", 2, "packed", "whatsapp", "pending_verification", 1],
   ["DEMO-1007", 0, "embroidered-kurti-eid", 1, "pending", "website", "unpaid", 0],
   ["DEMO-1008", 1, "kids-graphic-tee", 1, "cancelled", "walk_in", "unpaid", 5],
 ];

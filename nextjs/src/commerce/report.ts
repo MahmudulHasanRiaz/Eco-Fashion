@@ -1,8 +1,9 @@
 /** Basic sales report aggregation. Money integer poisha.
  *  ONE revenue definition everywhere (dashboard, reports, top products):
- *  booked orders count, cancelled/returned/refunded never do. Day boundary
+ *  booked orders count; cancelled, return-pending, returned and damaged
+ *  never do. Day boundary
  *  is Asia/Dhaka (UTC+6, no DST), not the server timezone. */
-export const REVENUE_EXCLUDED_STATUSES = ["cancelled", "returned", "refunded"] as const;
+export const REVENUE_EXCLUDED_STATUSES = ["cancelled", "return_pending", "returned", "damaged"] as const;
 export const isRevenueStatus = (status: string): boolean =>
   !(REVENUE_EXCLUDED_STATUSES as readonly string[]).includes(status);
 export interface ReportOrder { total: number; status: string; createdAt: Date; isDemo?: boolean }

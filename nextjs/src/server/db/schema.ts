@@ -330,9 +330,11 @@ export const orders = mysqlTable("orders", {
   district: varchar("district", { length: 128 }),
   thana: varchar("thana", { length: 128 }),
   addressLine: text("address_line").notNull(),
+  // EcoMate's exact 16 order statuses (slug form; longest payment_verifying
+  // = 17 chars, fits varchar(32) — see commerce/order-status.ts).
   status: varchar("status", { length: 32 }).notNull().default("pending"),
   paymentMethod: varchar("payment_method", { length: 32 }).notNull().default("cod"), // cod | manual
-  paymentStatus: varchar("payment_status", { length: 32 }).notNull().default("unpaid"), // unpaid | pending_verification | paid | rejected
+  paymentStatus: varchar("payment_status", { length: 32 }).notNull().default("unpaid"), // unpaid | pending_verification | paid | rejected | refund_due | refunded
   manualGatewayId: varchar("manual_gateway_id", { length: 36 }),
   manualGatewayName: varchar("manual_gateway_name", { length: 128 }),
   transactionId: varchar("transaction_id", { length: 128 }),

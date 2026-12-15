@@ -76,13 +76,13 @@ export default async function OrderDetailPage({ params, searchParams }: { params
       </div>
       <div className="grid content-start gap-4">
         <Card title="Status">
-          {(nextStatuses.includes("shipped") || nextStatuses.includes("delivered")) && (
+          {(nextStatuses.includes("shipping") || nextStatuses.includes("delivered")) && (
             <div className="mb-3 flex flex-wrap gap-2">
-              {nextStatuses.includes("shipped") && (
+              {nextStatuses.includes("shipping") && (
                 <form action={updateOrderStatus}>
                   <input type="hidden" name="number" value={o.number} />
-                  <input type="hidden" name="status" value="shipped" />
-                  <SubmitButton admin>Mark shipped</SubmitButton>
+                  <input type="hidden" name="status" value="shipping" />
+                  <SubmitButton admin>Mark shipping</SubmitButton>
                 </form>
               )}
               {nextStatuses.includes("delivered") && (
@@ -94,7 +94,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
               )}
             </div>
           )}
-          <OrderStatusForm number={o.number} status={o.status} canCancelRefund={!isStaffOnly} paymentMethod={o.paymentMethod} paymentStatus={o.paymentStatus} />
+          <OrderStatusForm number={o.number} status={o.status} canCancel={!isStaffOnly} paymentMethod={o.paymentMethod} paymentStatus={o.paymentStatus} />
           <p className="mt-3 text-xs text-muted-foreground">Source: {orderSourceLabel(o.source)} · EcoMate sync: <span className="capitalize">{o.syncState}</span></p>
         </Card>
         <Card title="Payment">

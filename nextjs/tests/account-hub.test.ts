@@ -36,15 +36,15 @@ describe("account hub initials / roles", () => {
 describe("order status helpers", () => {
   it("tones every known status, unknown stays neutral", () => {
     expect(statusTone("delivered")).toBe("success");
-    expect(statusTone("shipped")).toBe("info");
+    expect(statusTone("shipping")).toBe("info");
     expect(statusTone("pending")).toBe("warning");
     expect(statusTone("cancelled")).toBe("danger");
     expect(statusTone("mystery")).toBe("neutral");
   });
   it("active = still moving", () => {
-    expect(isActiveOrder("processing")).toBe(true);
+    expect(isActiveOrder("packed")).toBe(true);
     expect(isActiveOrder("delivered")).toBe(false);
-    expect(isActiveOrder("refunded")).toBe(false);
+    expect(isActiveOrder("damaged")).toBe(false);
   });
 });
 

@@ -24,15 +24,17 @@ At-a-glance store health:
 
 - List with search/filter by status; columns show order, customer, total,
   payment, status and EcoMate sync state.
-- Order statuses match EcoMate's set: Pending, Confirmed, Processing, On hold,
-  Shipped, Delivered, Completed, Cancelled, Returned, Refunded.
+- Order statuses are EcoMate's exact 16, same-to-same: Pending, Payment
+  Pending, Payment Verifying, Hold, Recall, No Response, Confirmed, Packed,
+  Packing Hold, Shipping, Delivered, Partial, Return Pending, Returned,
+  Damaged, Cancelled. (Refunded is a payment status only.)
 - Open an order for the detail view: items, customer and address, delivery
   charge, coupon/discount, and payment state (method, gateway, transaction ID,
   sender number for manual payments).
 - Update the order status from the detail view. In EcoMate-connected mode,
   orders are delivered to EcoMate by webhook (watch the sync state; failures
   retry automatically — see [ecomate-connection.md](ecomate-connection.md)),
-  and cancelled/completed/on-hold changes made in EcoMate flow back here.
+  and status changes made in EcoMate flow back here same-to-same.
 - **New order (manual):** Manager/Owner can create a phone/WhatsApp/
   Facebook/walk-in order from **Orders → New order**: search products and
   variants, quantity, customer name/mobile (any BD format, normalised),
@@ -123,7 +125,7 @@ Everything editorial that is local to this store (in both modes):
 Basic sales reporting (detailed analytics live in EcoMate when connected):
 
 - Orders and revenue for today and recent periods (Asia/Dhaka day
-  boundary; cancelled/returned/refunded orders never count as revenue),
+  boundary; cancelled/return-pending/returned/damaged never count as revenue),
   pending/cancelled counts, published product count, and a "Needs
   attention" summary.
 - **CSV export:** Export products CSV, Export orders CSV, Export customers CSV

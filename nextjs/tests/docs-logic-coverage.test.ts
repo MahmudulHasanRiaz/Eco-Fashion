@@ -216,9 +216,9 @@ describe("tracking switch edges", () => {
   });
   it("Purchase id is deterministic; eligibility excludes dead orders", () => {
     expect(purchaseEventId("FS-ABC")).toBe(purchaseEventId("FS-ABC"));
-    for (const s of ["pending", "confirmed", "processing", "on_hold", "shipped", "delivered", "completed"])
+    for (const s of ["pending", "payment_pending", "payment_verifying", "hold", "recall", "no_response", "confirmed", "packed", "packing_hold", "shipping", "delivered", "partial"])
       expect(isPurchaseEligible(s)).toBe(true);
-    for (const s of ["cancelled", "returned", "refunded", "", "bogus"])
+    for (const s of ["cancelled", "return_pending", "returned", "damaged", "", "bogus"])
       expect(isPurchaseEligible(s)).toBe(false);
   });
   it("attribution allowlist drops unknown keys and caps length", () => {
@@ -238,7 +238,7 @@ describe("report edges", () => {
       { total: 1000, status: "delivered", createdAt: since },
       { total: 2000, status: "pending", createdAt: new Date("2026-12-11T10:00:00Z") },
       { total: 4000, status: "cancelled", createdAt: new Date("2026-12-11T10:00:00Z") },
-      { total: 8000, status: "refunded", createdAt: new Date("2026-12-11T10:00:00Z") },
+      { total: 8000, status: "damaged", createdAt: new Date("2026-12-11T10:00:00Z") },
       { total: 16000, status: "delivered", createdAt: new Date("2026-12-10T23:59:59Z") },
     ];
     expect(summariseOrders(orders, since)).toEqual({ orders: 2, revenue: 3000 });

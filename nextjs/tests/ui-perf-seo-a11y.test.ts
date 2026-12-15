@@ -97,7 +97,7 @@ describe("confirm, ids, carousel, search limits, seo", () => {
 describe("live findings batch", () => {
   it("order detail has ship/deliver, courier, payment and timeline actions", () => {
     const page = read("src/app/admin/(panel)/orders/[number]/page.tsx");
-    for (const s of ["Mark shipped", "Mark delivered", "Courier & note", "Mark COD paid", "Mark refunded", "Timeline"])
+    for (const s of ["Mark shipping", "Mark delivered", "Courier & note", "Mark COD paid", "Mark refunded", "Timeline"])
       expect(page).toContain(s);
     const actions = read("src/server/admin/actions.ts");
     expect(actions).toContain("saveOrderCourierNote");

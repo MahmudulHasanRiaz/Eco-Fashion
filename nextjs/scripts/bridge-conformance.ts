@@ -67,7 +67,7 @@ async function main() {
     (manifest.body as { capabilities: { combos: boolean } }).capabilities.combos === false);
   check("bad bridge key rejected 401", (await call("GET", "/.well-known/ecomate-bridge", {}, "wrong")).status === 401);
   const mbody = manifest.body as { capabilities: { orderStatusUpdateTargets: string[] }; webhookTopics: string[] };
-  check("manifest widened status targets", ["confirmed", "processing", "shipped", "delivered", "returned", "refunded"].every((t) => mbody.capabilities.orderStatusUpdateTargets.includes(t)));
+  check("manifest all 16 EcoMate status targets", ["pending", "payment_pending", "payment_verifying", "hold", "recall", "no_response", "confirmed", "packed", "packing_hold", "shipping", "delivered", "partial", "return_pending", "returned", "damaged", "cancelled"].every((t) => mbody.capabilities.orderStatusUpdateTargets.includes(t)) && mbody.capabilities.orderStatusUpdateTargets.length === 16);
   check("manifest lead/review topics", mbody.webhookTopics.includes("checkout.lead") && mbody.webhookTopics.includes("review.created"));
 
   // Optional inbound HMAC: bearer-only accepted (above), signed accepted,
@@ -147,19 +147,22 @@ async function main() {
     if (!orders.length) break;
   }
   check("order pull reconcile window", pullFound);
-  const statusPush = await call("POST", `/bridge/v1/orders/${ORDER_NUMBER}/status`, { target: "on-hold" });
-  check("status push on-hold", statusPush.status === 200);
+  const statusPush = await call("POST", `/bridge/v1/orders/${ORDER_NUMBER}/status`, { target: "hold" });
+  check("status push hold", statusPush.status === 200);
+  // EcoMate transitions: hold -> confirmed -> packed -> shipping.
+  await call("POST", `/bridge/v1/orders/${ORDER_NUMBER}/status`, { target: "confirmed" });
+  await call("POST", `/bridge/v1/orders/${ORDER_NUMBER}/status`, { target: "packed" });
   const shipped = await call("POST", `/bridge/v1/orders/${ORDER_NUMBER}/status`,
-    { target: "shipped", courier: { name: "Steadfast", tracking_id: "SF-99", tracking_url: "https://steadfast.com.bd/t/SF-99" }, note: "Parcel handed to courier" });
-  check("status push shipped + courier", shipped.status === 200);
+    { target: "shipping", courier: { name: "Steadfast", tracking_id: "SF-99", tracking_url: "https://steadfast.com.bd/t/SF-99" }, note: "Parcel handed to courier" });
+  check("status push shipping + courier", shipped.status === 200);
   const shippedAgain = await call("POST", `/bridge/v1/orders/${ORDER_NUMBER}/status`,
-    { target: "shipped", courier: { name: "Steadfast", tracking_id: "SF-99", tracking_url: "https://steadfast.com.bd/t/SF-99" }, note: "Parcel handed to courier" });
+    { target: "shipping", courier: { name: "Steadfast", tracking_id: "SF-99", tracking_url: "https://steadfast.com.bd/t/SF-99" }, note: "Parcel handed to courier" });
   check("status push idempotent repeat", shippedAgain.status === 200);
   const badTarget = await call("POST", `/bridge/v1/orders/${ORDER_NUMBER}/status`, { target: "teleported" });
   check("unsupported status target fails loud", badTarget.status === 422);
   const readBack = await call("GET", `/bridge/v1/orders/${ORDER_NUMBER}`);
   const rb = readBack.body as { status: string; courier: { tracking_id: string } | null; status_note: string | null };
-  check("order read-back shows shipped + courier + note", rb.status === "shipped" && rb.courier?.tracking_id === "SF-99" && rb.status_note === "Parcel handed to courier");
+  check("order read-back shows shipping + courier + note", rb.status === "shipping" && rb.courier?.tracking_id === "SF-99" && rb.status_note === "Parcel handed to courier");
   const paySync = await call("POST", `/bridge/v1/orders/${ORDER_NUMBER}/payment`, { status: "paid" });
   check("payment verify sync-back", paySync.status === 200);
 

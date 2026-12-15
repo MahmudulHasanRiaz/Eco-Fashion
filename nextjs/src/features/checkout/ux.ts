@@ -177,9 +177,9 @@ export function orderEtaText(
   shipping?: ShippingConfig,
   optionId?: string,
 ): string | null {
-  if (["delivered", "completed", "cancelled", "returned", "refunded"].includes(status)) return null;
+  if (["delivered", "cancelled", "return_pending", "returned", "damaged"].includes(status)) return null;
   const eta = shipping ? etaFor(shipping, { district: district ?? undefined, optionId }) : { min: 2, max: 4, unit: "days" as const };
-  if (status === "shipped")
+  if (status === "shipping" || status === "partial")
     return `Your parcel is with the courier — usually delivered within ${formatEta(eta)}.`;
   const created = new Date(createdAtIso);
   const area = shipping && district
