@@ -143,7 +143,7 @@ export const PAYMENT_SETTLE_BLOCKED_STATUSES: readonly OrderStatus[] = [
  * available. COD cash can only be settled on a live order — a cancelled,
  * return-pending, returned or damaged order must never flip to paid. A
  * refund_due close-out stays available on those orders (that is how the
- * money owed gets marked returned), matching applyPaymentVerdict.
+ * money owed gets marked refunded), matching applyPaymentVerdict.
  */
 export function settlePaymentDecision(
   status: string, method: string, paymentStatus: string, decision: string,

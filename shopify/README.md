@@ -68,6 +68,14 @@ A wrong phone and a missing order show the same generic message, so the
 page never reveals whether an order exists. `?order=` in the page URL
 prefills the order number (for thank-you/email links).
 
+**Refund ≠ Returned (app contract):** the endpoint's `status` /
+`statusLabel` is the physical order status — `returned` only when goods
+physically came back. Money state travels separately as `paymentLabel`
+(e.g. "Refunded", "Partially refunded"); the theme renders it as a
+separate "Payment:" line. Shopify's financial status (`refunded`) must
+never be mapped to `returned`, and a refund alone must never close the
+timeline as a return.
+
 ## Archive filters
 Collection pages (Shop / `collection/all` and every collection) have a
 sticky desktop filter sidebar (or a desktop drawer, section setting

@@ -86,9 +86,12 @@ describe("EcoMate order-status parity", () => {
     for (const pair of [
       "'processing' THEN 'packed'", "'on_hold' THEN 'hold'",
       "'shipped' THEN 'shipping'", "'completed' THEN 'delivered'",
-      "'refunded' THEN 'returned'",
+      "'refunded' THEN 'cancelled'",
     ]) expect(sql).toContain(pair);
     expect(sql).toContain("`payment_status` = 'refunded'");
+    // Refund is payment-only: a refunded order is NOT a returned order
+    // (goods may never have come back), so migration must not say so.
+    expect(sql).not.toContain("'refunded' THEN 'returned'");
     expect(sql).toContain("last_pushed_status");
   });
 });

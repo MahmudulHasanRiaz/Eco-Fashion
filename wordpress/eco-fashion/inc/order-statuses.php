@@ -310,6 +310,29 @@ function eco_fashion_returned_via_cancelled( $order_id, $from, $to, $order ) {
 add_action( 'woocommerce_order_status_changed', 'eco_fashion_returned_via_cancelled', 20, 4 );
 
 /**
+ * Refund is a payment event, Returned is a physical one — never let
+ * one overwrite the other. WooCommerce moves a fully refunded order
+ * to its native Refunded status, which would erase the physical
+ * truth (Returned goods, Delivered, Cancelled, Damaged...). When the
+ * order already sits in a physical/terminal EcoMate status, keep
+ * that status and let the refund record + note carry the money side.
+ * Orders still being worked (processing/confirmed/shipping...) keep
+ * Woo's native Refunded behaviour, as standalone stores expect.
+ * Returning false from this filter keeps the current status.
+ */
+function eco_fashion_refund_keeps_physical_status( $parent_status, $order_id ) {
+	if ( eco_fashion_order_statuses_managed_externally() ) {
+		return $parent_status;
+	}
+	$order = wc_get_order( $order_id );
+	if ( $order && $order->has_status( array( 'returned', 'return-pending', 'partial', 'damaged', 'cancelled', 'completed' ) ) ) {
+		return false;
+	}
+	return $parent_status;
+}
+add_filter( 'woocommerce_order_fully_refunded_status', 'eco_fashion_refund_keeps_physical_status', 20, 2 );
+
+/**
  * Adjust stock when a line item is added/edited/deleted while the
  * order sits in a stock-held custom status. Uses Woo's own
  * diff-based adjuster, so a quantity change moves stock by exactly

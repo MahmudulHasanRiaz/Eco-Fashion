@@ -3,7 +3,11 @@
    Theme settings). The app does the phone match server-side; this file
    only renders what it returns. A phone mismatch and a missing order get
    the same generic message — existence is never revealed. No status is
-   ever invented here: endpoint missing/404 = "not connected" state. */
+   ever invented here: endpoint missing/404 = "not connected" state.
+   Status contract: data.status/statusLabel is the PHYSICAL EcoMate
+   order status (returned = goods physically came back). Money state
+   is separate (data.paymentLabel, e.g. "Refunded") — a refunded
+   payment must never be rendered as Returned. */
 (function () {
   'use strict';
   var STEPS = ['Order placed', 'Preparing', 'On its way', 'Delivered'];
@@ -88,12 +92,20 @@
     if (numbers.children.length) panel.appendChild(numbers);
 
     var meta = [];
+    /* Payment state is shown separately from the physical status:
+       "Refunded" here means money went back, not goods. */
+    if (data.paymentLabel) meta.push('Payment: ' + data.paymentLabel);
     if (data.itemCount != null) meta.push(data.itemCount + (data.itemCount === 1 ? ' item' : ' items'));
     var total = fmtTotal(data.total);
     if (total) meta.push('Total ' + total);
     if (meta.length) panel.appendChild(el('p', 'track-result__meta', meta.join(' · ')));
 
-    if (data.terminal || data.timelineStage == null) {
+    if (data.status === 'refunded' || data.status === 'partially_refunded') {
+      /* Defensive: an app returning the Shopify FINANCIAL status as the
+         order status. Refund is payment-only — say money, never goods. */
+      panel.appendChild(el('p', 'track-result__note',
+        'The payment for this order was refunded. If you need help, please contact us with your order number.'));
+    } else if (data.terminal || data.timelineStage == null) {
       panel.appendChild(el('p', 'track-result__note',
         'This order is ' + String(data.statusLabel || 'closed').toLowerCase() + '. If you need help, please contact us with your order number.'));
     } else {

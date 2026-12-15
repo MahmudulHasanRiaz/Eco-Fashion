@@ -8,9 +8,13 @@
 --   on_hold    -> hold
 --   shipped    -> shipping
 --   completed  -> delivered
---   refunded   -> returned    (refunded is a payment status only now;
---                              payment_status is set to 'refunded' below
---                              where money had been taken, preserving it)
+--   refunded   -> cancelled   (refunded is a PAYMENT event, not a
+--                              physical return: goods may never have
+--                              shipped or come back, so it must never
+--                              become 'returned'. payment_status is set
+--                              to 'refunded' below where money had been
+--                              taken, preserving it. Only a real goods
+--                              return earns the 'returned' status.)
 -- pending/confirmed/delivered/cancelled/returned are unchanged.
 UPDATE `orders` SET `payment_status` = 'refunded'
   WHERE `status` = 'refunded'
@@ -20,7 +24,7 @@ UPDATE `orders` SET `status` = CASE `status`
     WHEN 'on_hold' THEN 'hold'
     WHEN 'shipped' THEN 'shipping'
     WHEN 'completed' THEN 'delivered'
-    WHEN 'refunded' THEN 'returned'
+    WHEN 'refunded' THEN 'cancelled'
     ELSE `status` END
   WHERE `status` IN ('processing', 'on_hold', 'shipped', 'completed', 'refunded');--> statement-breakpoint
 UPDATE `orders` SET `last_pushed_status` = CASE `last_pushed_status`
@@ -29,6 +33,6 @@ UPDATE `orders` SET `last_pushed_status` = CASE `last_pushed_status`
     WHEN 'on-hold' THEN 'hold'
     WHEN 'shipped' THEN 'shipping'
     WHEN 'completed' THEN 'delivered'
-    WHEN 'refunded' THEN 'returned'
+    WHEN 'refunded' THEN 'cancelled'
     ELSE `last_pushed_status` END
   WHERE `last_pushed_status` IN ('processing', 'on_hold', 'on-hold', 'shipped', 'completed', 'refunded');
