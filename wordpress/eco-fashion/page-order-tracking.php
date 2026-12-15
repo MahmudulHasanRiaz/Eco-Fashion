@@ -1,55 +1,181 @@
 <?php
 /**
- * Guest order tracking (slug: order-tracking) — Next /orders parity:
- * order number + mobile number, verified against the order's billing
- * phone before any status is shown. Logged-in customers also get a
- * direct link to their account orders.
+ * Guest order tracking (slug: order-tracking) — dual-number lookup
+ * (Boss, 2026-12-15): standalone stores track with the WooCommerce
+ * order number; EcoMate-connected stores ALSO have an EcoMate order
+ * number. Either number works, always with the matching billing
+ * mobile. A phone mismatch reveals nothing — the same generic
+ * not-found message covers unknown number and wrong phone alike.
+ *
+ * EcoMate number contract: the companion plugin (or EcoMate backend
+ * write-back) stores the EcoMate order number on the Woo order in
+ * meta `_ecomate_order_number`. Aliases `_ecomate_order_id` and
+ * `ecomate_order_number` are read-only fallbacks for compatibility;
+ * writers must use the canonical key only. Logged-in customers also
+ * get a direct link to their account orders.
  *
  * @package Eco_Fashion
  */
 
 defined( 'ABSPATH' ) || exit;
 
+if ( ! function_exists( 'eco_fashion_tracking_ascii_digits' ) ) {
+	/** Bangla/Arabic-Indic digits → ASCII, so either keyboard works. */
+	function eco_fashion_tracking_ascii_digits( $value ) {
+		return strtr(
+			(string) $value,
+			array(
+				'০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4',
+				'৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9',
+				'٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+				'٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+			)
+		);
+	}
+}
+
+if ( ! function_exists( 'eco_fashion_tracking_phone' ) ) {
+	/**
+	 * Canonical BD mobile +8801XXXXXXXXX, or '' when invalid.
+	 * Accepts 017…, +88017…, 88017…, bare 17…, Bangla digits and
+	 * spaces/dashes/parentheses. Operator prefix must be 013–019.
+	 */
+	function eco_fashion_tracking_phone( $phone ) {
+		$clean = preg_replace( '/[\s\-()]+/', '', eco_fashion_tracking_ascii_digits( trim( (string) $phone ) ) );
+		if ( null === $clean || '' === $clean ) {
+			return '';
+		}
+		if ( 1 === preg_match( '/^(?:\+880|880|0)?(1[3-9]\d{8})$/', $clean, $m ) ) {
+			return '+880' . $m[1];
+		}
+		return '';
+	}
+}
+
+if ( ! function_exists( 'eco_fashion_tracking_number_key' ) ) {
+	/** Comparison key for an order number: case/hyphen/space-insensitive. */
+	function eco_fashion_tracking_number_key( $number ) {
+		$ascii = eco_fashion_tracking_ascii_digits( trim( (string) $number ) );
+		return strtoupper( (string) preg_replace( '/[^A-Za-z0-9]+/', '', ltrim( $ascii, '#' ) ) );
+	}
+}
+
+if ( ! function_exists( 'eco_fashion_tracking_ecomate_number' ) ) {
+	/** EcoMate order number on a Woo order (canonical key, then aliases). */
+	function eco_fashion_tracking_ecomate_number( $order ) {
+		foreach ( array( '_ecomate_order_number', '_ecomate_order_id', 'ecomate_order_number' ) as $key ) {
+			$value = trim( (string) $order->get_meta( $key ) );
+			if ( '' !== $value ) {
+				return $value;
+			}
+		}
+		return '';
+	}
+}
+
 get_header();
 
 $eco_result = null;
 $eco_error  = '';
-// phpcs:disable WordPress.Security.NonceVerification.Recommended -- public lookup, verified by phone match below.
-$eco_number = isset( $_GET['order_number'] ) ? sanitize_text_field( wp_unslash( $_GET['order_number'] ) ) : '';
-$eco_phone  = isset( $_GET['mobile'] ) ? sanitize_text_field( wp_unslash( $_GET['mobile'] ) ) : '';
-// phpcs:enable
-if ( '' !== $eco_number && '' !== $eco_phone && function_exists( 'wc_get_orders' ) ) {
-	$eco_digits = preg_replace( '/\D+/', '', $eco_phone );
-	$eco_clean  = ltrim( $eco_number, '#' );
-	$eco_orders = array();
-	if ( is_numeric( $eco_clean ) && function_exists( 'wc_get_order' ) ) {
-		$eco_direct = wc_get_order( (int) $eco_clean );
-		if ( $eco_direct ) {
-			$eco_orders[] = $eco_direct;
+$eco_number = '';
+$eco_phone  = '';
+// POST + nonce: phone stays out of the URL/logs and page caches.
+if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'POST' === $_SERVER['REQUEST_METHOD'] ) {
+	// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified just below.
+	$eco_number = isset( $_POST['order_number'] ) ? sanitize_text_field( wp_unslash( $_POST['order_number'] ) ) : '';
+	$eco_phone  = isset( $_POST['mobile'] ) ? sanitize_text_field( wp_unslash( $_POST['mobile'] ) ) : '';
+	$eco_nonce  = isset( $_POST['eco_track_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['eco_track_nonce'] ) ) : '';
+	// phpcs:enable
+	$eco_generic = __( 'Order not found. Check the order number and mobile number, then try again.', 'eco-fashion' );
+	if ( '' !== $eco_number && '' !== $eco_phone && function_exists( 'wc_get_orders' ) ) {
+		// Abuse guard: 30 attempts / 10 min per IP (generous for
+		// carrier NAT). Excess gets the same generic message.
+		$eco_ip        = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		$eco_rate_key  = 'eco_track_' . md5( $eco_ip . wp_salt() );
+		$eco_attempts  = (int) get_transient( $eco_rate_key );
+		$eco_throttled = $eco_attempts >= 30;
+		if ( ! $eco_throttled ) {
+			set_transient( $eco_rate_key, $eco_attempts + 1, 10 * MINUTE_IN_SECONDS );
 		}
-	}
-	if ( ! $eco_orders ) {
-		$eco_orders = wc_get_orders(
-			array(
-				'limit'      => 5,
-				'return'     => 'objects',
-				'meta_query' => array( array( 'key' => '_order_number', 'value' => $eco_clean ) ), // phpcs:ignore WordPress.DB.SlowDBQuery
-			)
-		);
-	}
-	foreach ( $eco_orders as $eco_order ) {
-		if ( (string) $eco_order->get_order_number() !== ltrim( $eco_number, '#' ) ) {
-			continue;
+		$eco_input_phone = eco_fashion_tracking_phone( $eco_phone );
+		$eco_clean       = ltrim( trim( eco_fashion_tracking_ascii_digits( $eco_number ) ), '#' );
+		$eco_wanted      = eco_fashion_tracking_number_key( $eco_clean );
+		if ( ! $eco_throttled && wp_verify_nonce( $eco_nonce, 'eco_track_order' ) && '' !== $eco_input_phone && '' !== $eco_wanted ) {
+			$eco_candidates = array();
+			// 1) WooCommerce order ID / order number.
+			if ( ctype_digit( $eco_clean ) && function_exists( 'wc_get_order' ) ) {
+				$eco_direct = wc_get_order( (int) $eco_clean );
+				if ( $eco_direct ) {
+					$eco_candidates[ $eco_direct->get_id() ] = $eco_direct;
+				}
+			}
+			// 2) EcoMate order number in meta (+ _order_number for
+			// sequential-number plugins). Query the typed form plus
+			// case/hyphen variants; verification below is exact on
+			// the normalized key, so variants never widen a match.
+			$eco_variants = array( $eco_clean, strtoupper( $eco_clean ), strtolower( $eco_clean ) );
+			if ( 1 === preg_match( '/^([A-Za-z]+)-?(\d{6})-?(\d+)$/', $eco_clean, $m ) ) {
+				$eco_variants[] = strtoupper( $m[1] ) . '-' . $m[2] . '-' . $m[3];
+				$eco_variants[] = strtolower( $m[1] ) . '-' . $m[2] . '-' . $m[3];
+				$eco_variants[] = strtoupper( $m[1] ) . $m[2] . $m[3];
+			} elseif ( 1 === preg_match( '/^(\d{6})-?(\d+)$/', $eco_clean, $m ) ) {
+				$eco_variants[] = $m[1] . '-' . $m[2];
+				$eco_variants[] = $m[1] . $m[2];
+			}
+			$eco_meta_query = array( 'relation' => 'OR' );
+			foreach ( array( '_ecomate_order_number', '_ecomate_order_id', 'ecomate_order_number', '_order_number' ) as $eco_meta_key ) {
+				$eco_meta_query[] = array(
+					'key'     => $eco_meta_key,
+					'value'   => array_values( array_unique( $eco_variants ) ),
+					'compare' => 'IN',
+				);
+			}
+			$eco_found = wc_get_orders(
+				array(
+					'limit'      => 10,
+					'return'     => 'objects',
+					'meta_query' => $eco_meta_query, // phpcs:ignore WordPress.DB.SlowDBQuery
+				)
+			);
+			foreach ( (array) $eco_found as $eco_candidate ) {
+				$eco_candidates[ $eco_candidate->get_id() ] = $eco_candidate;
+			}
+			foreach ( $eco_candidates as $eco_order ) {
+				$eco_identifiers = array(
+					(string) $eco_order->get_id(),
+					(string) $eco_order->get_order_number(),
+					eco_fashion_tracking_ecomate_number( $eco_order ),
+				);
+				$eco_id_match = false;
+				foreach ( $eco_identifiers as $eco_identifier ) {
+					if ( '' !== $eco_identifier && eco_fashion_tracking_number_key( $eco_identifier ) === $eco_wanted ) {
+						$eco_id_match = true;
+						break;
+					}
+				}
+				if ( ! $eco_id_match ) {
+					continue;
+				}
+				$eco_billing = eco_fashion_tracking_phone( (string) $eco_order->get_billing_phone() );
+				if ( '' === $eco_billing ) {
+					// Legacy billing phone in an odd format: still
+					// require the full 10-digit national number.
+					$eco_billing_digits = preg_replace( '/\D+/', '', eco_fashion_tracking_ascii_digits( (string) $eco_order->get_billing_phone() ) );
+					$eco_billing        = ( null !== $eco_billing_digits && strlen( $eco_billing_digits ) >= 10 )
+						? eco_fashion_tracking_phone( substr( $eco_billing_digits, -10 ) )
+						: '';
+				}
+				if ( '' !== $eco_billing && hash_equals( $eco_billing, $eco_input_phone ) ) {
+					$eco_result = $eco_order;
+					break;
+				}
+				// Identifier matched but phone did not: keep
+				// scanning, reveal nothing.
+			}
 		}
-		$eco_billing = preg_replace( '/\D+/', '', (string) $eco_order->get_billing_phone() );
-		// Compare on the last 10 digits so +880 / 0 prefixes both work.
-		if ( substr( $eco_billing, -10 ) === substr( $eco_digits, -10 ) && strlen( $eco_digits ) >= 10 ) {
-			$eco_result = $eco_order;
+		if ( ! $eco_result ) {
+			$eco_error = $eco_generic;
 		}
-		break;
-	}
-	if ( ! $eco_result ) {
-		$eco_error = __( 'Order not found. Check the order number and mobile number, then try again.', 'eco-fashion' );
 	}
 }
 ?>
@@ -62,9 +188,10 @@ if ( '' !== $eco_number && '' !== $eco_phone && function_exists( 'wc_get_orders'
 			<p class="eco-track__error" role="alert"><?php echo esc_html( $eco_error ); ?></p>
 		<?php endif; ?>
 
-		<form method="get" action="">
-			<label for="eco-track-number"><?php esc_html_e( 'Order number', 'eco-fashion' ); ?></label>
-			<input id="eco-track-number" name="order_number" type="text" inputmode="numeric" placeholder="261212-0001" value="<?php echo esc_attr( $eco_number ); ?>" required>
+		<form method="post" action="">
+			<?php wp_nonce_field( 'eco_track_order', 'eco_track_nonce' ); ?>
+			<label for="eco-track-number"><?php esc_html_e( 'Order number (WooCommerce or EcoMate)', 'eco-fashion' ); ?></label>
+			<input id="eco-track-number" name="order_number" type="text" autocomplete="off" placeholder="1234 or 261212-0001" value="<?php echo esc_attr( $eco_number ); ?>" required>
 			<label for="eco-track-mobile"><?php esc_html_e( 'Mobile number', 'eco-fashion' ); ?></label>
 			<input id="eco-track-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" value="<?php echo esc_attr( $eco_phone ); ?>" required>
 			<button type="submit" class="eco-btn eco-btn--black eco-btn--block"><?php esc_html_e( 'Track order', 'eco-fashion' ); ?></button>
@@ -109,6 +236,10 @@ if ( '' !== $eco_number && '' !== $eco_phone && function_exists( 'wc_get_orders'
 					<h2><?php echo esc_html( sprintf( __( 'Order #%s', 'eco-fashion' ), $eco_result->get_order_number() ) ); ?></h2>
 					<span class="eco-track__pill<?php echo $eco_bad ? ' is-bad' : ( in_array( $eco_status, array( 'on-hold', 'recall', 'no-response', 'packing-hold', 'return-pending' ), true ) ? ' is-hold' : '' ); ?>"><?php echo esc_html( $eco_label ); ?></span>
 				</div>
+				<?php $eco_ecomate_number = eco_fashion_tracking_ecomate_number( $eco_result ); ?>
+				<?php if ( '' !== $eco_ecomate_number ) : ?>
+					<p class="eco-track__meta"><?php echo esc_html( sprintf( __( 'EcoMate order #%s', 'eco-fashion' ), $eco_ecomate_number ) ); ?></p>
+				<?php endif; ?>
 				<p class="eco-track__meta">
 					<?php echo esc_html( wc_format_datetime( $eco_result->get_date_created(), 'j M Y' ) ); ?> ·
 					<?php echo esc_html( sprintf( _n( '%d item', '%d items', $eco_result->get_item_count(), 'eco-fashion' ), $eco_result->get_item_count() ) ); ?> ·

@@ -95,3 +95,16 @@ adjusts stock by the difference; Returned triggers Cancelled first
 (stock restored by Woo) then lands on Returned; Damaged does not
 restore stock. Note: orders left in a custom status need this theme
 (or the companion/WooMate) active to stay visible in order lists.
+
+## v1.20.0 dual-number order tracking
+Guest tracking (`/order-tracking/`, POST + nonce) accepts EITHER the
+WooCommerce order number (with or without `#`) OR the EcoMate order
+number, always with the matching billing mobile (BD formats
+017…/+88017…/88017…/bare 17…, Bangla digits accepted). A wrong phone
+gets the same generic not-found message as an unknown number.
+Meta contract: the EcoMate Companion plugin / EcoMate backend stores
+the EcoMate order number on the Woo order as `_ecomate_order_number`
+(canonical, writers use this key only); the theme also reads
+`_ecomate_order_id` and `ecomate_order_number` as fallbacks. When
+present, the result card shows both numbers. Standalone stores
+without EcoMate simply track by WooCommerce number + phone.
