@@ -77,30 +77,37 @@ if ( '' !== $eco_number && '' !== $eco_phone && function_exists( 'wc_get_orders'
 				'pending'    => __( 'Order received', 'eco-fashion' ),
 				'on-hold'    => __( 'On hold — waiting to confirm', 'eco-fashion' ),
 				'processing' => __( 'Order received', 'eco-fashion' ),
-				'confirmed'  => __( 'Confirmed', 'eco-fashion' ),
-				'preparing'  => __( 'Preparing', 'eco-fashion' ),
-				'shipped'    => __( 'On its way', 'eco-fashion' ),
+				'recall'         => __( 'We will call you again', 'eco-fashion' ),
+				'no-response'    => __( 'We could not reach you', 'eco-fashion' ),
+				'confirmed'      => __( 'Confirmed', 'eco-fashion' ),
+				'packed'         => __( 'Packed', 'eco-fashion' ),
+				'packing-hold'   => __( 'Preparing', 'eco-fashion' ),
+				'shipping'       => __( 'On its way', 'eco-fashion' ),
+				'partial'        => __( 'Partially delivered', 'eco-fashion' ),
+				'return-pending' => __( 'Return in progress', 'eco-fashion' ),
+				'returned'       => __( 'Returned', 'eco-fashion' ),
+				'damaged'        => __( 'Damaged', 'eco-fashion' ),
 				'completed'  => __( 'Delivered', 'eco-fashion' ),
 				'cancelled'  => __( 'Cancelled', 'eco-fashion' ),
 				'refunded'   => __( 'Refunded', 'eco-fashion' ),
 				'failed'     => __( 'Payment failed', 'eco-fashion' ),
 			);
 			$eco_label  = $eco_labels[ $eco_status ] ?? wc_get_order_status_name( $eco_status );
-			$eco_bad    = in_array( $eco_status, array( 'cancelled', 'refunded', 'failed' ), true );
+			$eco_bad    = in_array( $eco_status, array( 'cancelled', 'refunded', 'failed', 'returned', 'damaged' ), true );
 			$eco_journey = array(
 				'placed'    => __( 'Order placed', 'eco-fashion' ),
 				'preparing' => __( 'Preparing', 'eco-fashion' ),
 				'shipped'   => __( 'On its way', 'eco-fashion' ),
 				'delivered' => __( 'Delivered', 'eco-fashion' ),
 			);
-			$eco_effective = 'completed' === $eco_status ? 'delivered' : ( in_array( $eco_status, array( 'confirmed', 'preparing' ), true ) ? 'preparing' : ( 'shipped' === $eco_status ? 'shipped' : 'placed' ) );
+			$eco_effective = 'completed' === $eco_status ? 'delivered' : ( in_array( $eco_status, array( 'confirmed', 'packed', 'packing-hold' ), true ) ? 'preparing' : ( in_array( $eco_status, array( 'shipping', 'partial', 'return-pending' ), true ) ? 'shipped' : 'placed' ) );
 			$eco_current   = array_search( $eco_effective, array_keys( $eco_journey ), true );
 			$eco_current   = false === $eco_current ? 0 : $eco_current;
 			?>
 			<section class="eco-track__result" aria-label="<?php esc_attr_e( 'Order progress', 'eco-fashion' ); ?>">
 				<div class="eco-track__head">
 					<h2><?php echo esc_html( sprintf( __( 'Order #%s', 'eco-fashion' ), $eco_result->get_order_number() ) ); ?></h2>
-					<span class="eco-track__pill<?php echo $eco_bad ? ' is-bad' : ( 'on-hold' === $eco_status ? ' is-hold' : '' ); ?>"><?php echo esc_html( $eco_label ); ?></span>
+					<span class="eco-track__pill<?php echo $eco_bad ? ' is-bad' : ( in_array( $eco_status, array( 'on-hold', 'recall', 'no-response', 'packing-hold', 'return-pending' ), true ) ? ' is-hold' : '' ); ?>"><?php echo esc_html( $eco_label ); ?></span>
 				</div>
 				<p class="eco-track__meta">
 					<?php echo esc_html( wc_format_datetime( $eco_result->get_date_created(), 'j M Y' ) ); ?> ·

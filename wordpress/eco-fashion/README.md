@@ -79,3 +79,19 @@ Radius 4px (dialogs 6px), buttons 40/44px, sticky shop toolbar.
   quick-add plus bottom-right cream pebble (30×29 visual, 40px hit),
   wishlist top-right and quick-view eye bottom-left as small cream
   soft chips, Lucide plus 10/1.8, heart 16/1.6, eye 16/1.8.
+
+## v1.19.0 EcoMate order statuses
+The theme registers the EcoMate statuses WooCommerce lacks — Recall,
+No Response, Confirmed, Packed, Packing Hold, Shipping, Partial,
+Return Pending, Returned, Damaged — with EcoMate slugs. The rest map
+onto Woo defaults: Pending + Payment Verifying → Processing, Payment
+Pending → Pending payment (labelled "Payment pending"), Hold → On
+hold, Delivered → Completed, Cancelled → Cancelled.
+If WooMate is active, or the EcoMate Companion plugin has already
+registered these statuses, the theme registers nothing (no conflict,
+no duplicate labels). Stock: entering a stock-held custom status
+deducts stock like Processing; editing line items in those statuses
+adjusts stock by the difference; Returned triggers Cancelled first
+(stock restored by Woo) then lands on Returned; Damaged does not
+restore stock. Note: orders left in a custom status need this theme
+(or the companion/WooMate) active to stay visible in order lists.

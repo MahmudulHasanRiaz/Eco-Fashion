@@ -75,7 +75,13 @@ a.eco-order-row:hover{background:var(--surface)}
 .eco-status--lg{font-size:13px;padding:6px 12px}
 .eco-status--completed,.eco-status--processing{background:color-mix(in srgb,#16a34a 14%,var(--bg));color:#15803d}
 .eco-status--pending,.eco-status--on-hold{background:color-mix(in srgb,#f59e0b 16%,var(--bg));color:#b45309}
-.eco-status--cancelled,.eco-status--failed,.eco-status--refunded{background:color-mix(in srgb,var(--accent) 12%,var(--bg));color:var(--accent)}
+.eco-status--cancelled,.eco-status--failed,.eco-status--refunded,.eco-status--returned,.eco-status--damaged{background:color-mix(in srgb,var(--accent) 12%,var(--bg));color:var(--accent)}
+.eco-status--confirmed,.eco-status--packed{background:color-mix(in srgb,#2563eb 13%,var(--bg));color:#1d4ed8}
+.eco-status--shipping,.eco-status--partial{background:color-mix(in srgb,#7c3aed 13%,var(--bg));color:#6d28d9}
+.eco-status--recall,.eco-status--no-response,.eco-status--packing-hold,.eco-status--return-pending{background:color-mix(in srgb,#f59e0b 16%,var(--bg));color:#b45309}
+html[data-theme="dark"] .eco-status--confirmed,html[data-theme="dark"] .eco-status--packed{color:#93c5fd}
+html[data-theme="dark"] .eco-status--shipping,html[data-theme="dark"] .eco-status--partial{color:#c4b5fd}
+html[data-theme="dark"] .eco-status--recall,html[data-theme="dark"] .eco-status--no-response,html[data-theme="dark"] .eco-status--packing-hold,html[data-theme="dark"] .eco-status--return-pending{color:#fbbf24}
 html[data-theme="dark"] .eco-status--completed,html[data-theme="dark"] .eco-status--processing{color:#4ade80}
 html[data-theme="dark"] .eco-status--pending,html[data-theme="dark"] .eco-status--on-hold{color:#fbbf24}
 .eco-order-card{display:grid;gap:0}

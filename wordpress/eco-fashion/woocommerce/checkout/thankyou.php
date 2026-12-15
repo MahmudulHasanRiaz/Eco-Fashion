@@ -23,12 +23,12 @@ $eco_shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permali
 
 		$eco_status   = $order->get_status();
 		$eco_failed   = $order->has_status( 'failed' );
-		$eco_bad      = in_array( $eco_status, array( 'cancelled', 'refunded', 'failed' ), true );
+		$eco_bad      = in_array( $eco_status, array( 'cancelled', 'refunded', 'failed', 'returned', 'damaged' ), true );
 		$eco_terminal = $eco_bad || in_array( $eco_status, array( 'completed' ), true );
 		$eco_first    = $order->get_billing_first_name();
 		$eco_phone    = $order->get_billing_phone();
 		$eco_is_cod   = 'cod' === $order->get_payment_method();
-		$eco_awaiting = in_array( $eco_status, array( 'pending', 'on-hold' ), true ) || ( $eco_is_cod && 'processing' === $eco_status ); // COD auto-processing = placed, not yet confirmed.
+		$eco_awaiting = in_array( $eco_status, array( 'pending', 'on-hold', 'recall', 'no-response' ), true ) || ( $eco_is_cod && 'processing' === $eco_status ); // COD auto-processing = placed, not yet confirmed.
 		$eco_eta      = eco_fashion_mod( 'eco_trust_delivery' );
 		$eco_store_email = eco_fashion_mod( 'eco_email' );
 		$eco_store_phone_top = eco_fashion_mod( 'eco_phone' );
@@ -129,18 +129,19 @@ $eco_shop_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permali
 		<?php
 		// Journey timeline (Next orderTimeline mapping onto Woo statuses).
 		if ( ! $eco_bad ) :
-			// Woo has no 'confirmed' status and COD jumps straight to
-			// 'processing' on placement, so pending/on-hold/processing all
-			// mean only 'Order placed' — never claim confirmed/preparing.
-			// A custom confirmed/preparing status (plugin/EcoMate) maps to
-			// Preparing; shipped likewise if present.
+			// COD jumps straight to 'processing' on placement, so
+			// pending/on-hold/processing/recall/no-response all mean only
+			// 'Order placed' — never claim confirmed/preparing. The
+			// EcoMate custom statuses (theme/companion) map onto the
+			// journey: confirmed/packed/packing-hold = Preparing,
+			// shipping/partial/return-pending = On its way.
 			$eco_journey = array(
 				'placed'    => __( 'Order placed', 'eco-fashion' ),
 				'preparing' => __( 'Preparing', 'eco-fashion' ),
 				'shipped'   => __( 'On its way', 'eco-fashion' ),
 				'delivered' => __( 'Delivered', 'eco-fashion' ),
 			);
-			$eco_effective = 'completed' === $eco_status ? 'delivered' : ( in_array( $eco_status, array( 'confirmed', 'preparing' ), true ) ? 'preparing' : ( 'shipped' === $eco_status ? 'shipped' : 'placed' ) );
+			$eco_effective = 'completed' === $eco_status ? 'delivered' : ( in_array( $eco_status, array( 'confirmed', 'packed', 'packing-hold' ), true ) ? 'preparing' : ( in_array( $eco_status, array( 'shipping', 'partial', 'return-pending' ), true ) ? 'shipped' : 'placed' ) );
 			$eco_keys      = array_keys( $eco_journey );
 			$eco_current   = array_search( $eco_effective, $eco_keys, true );
 			$eco_current   = false === $eco_current ? 0 : $eco_current;

@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ECO_FASHION_VERSION', '1.18.11' );
+define( 'ECO_FASHION_VERSION', '1.19.0' );
 
 
 /** Asset cache-bust version: theme version + file mtime.
@@ -23,6 +23,7 @@ function eco_fashion_asset_ver( $path ) {
 require_once get_template_directory() . '/inc/upsell.php';
 require_once get_template_directory() . '/inc/customizer.php';
 require_once get_template_directory() . '/inc/woocommerce.php';
+require_once get_template_directory() . '/inc/order-statuses.php';
 require_once get_template_directory() . '/inc/parity-final.php';
 require_once get_template_directory() . '/inc/checkout.php';
 require_once get_template_directory() . '/inc/legal-pages.php';
