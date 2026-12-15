@@ -199,6 +199,16 @@
         "id": "order_help_text",
         "label": "Order help text (account + order pages)",
         "default": "Need help with an order? Contact us with your order number and we will help with delivery or exchange."
+      },
+      {
+        "type": "paragraph",
+        "content": "Order tracking page (template page.tracking, page handle track-order): shoppers enter the Shopify order number OR the EcoMate order number with their phone. It needs the EcoMate app installed (app proxy) — a theme alone cannot look up orders securely. Clear the endpoint to hide the form."
+      },
+      {
+        "type": "text",
+        "id": "track_endpoint",
+        "label": "Order tracking endpoint (app proxy path)",
+        "default": "/apps/ecomate/track"
       }
     ]
   },

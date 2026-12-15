@@ -23,11 +23,11 @@
 </ul></div>
 <div class="footer__col"><h3>Help</h3><ul>
 <li><a href="{% if pages['account'].title != blank and pages['account'].url != blank %}{{ pages['account'].url }}{% else %}{{ routes.account_url }}{% endif %}">My account</a></li>
-<li><a href="{{ routes.account_url }}">Track order</a></li>
+<li><a href="{% if pages['track-order'].title != blank and pages['track-order'].url != blank %}{{ pages['track-order'].url }}{% else %}{{ routes.account_url }}{% endif %}">Track order</a></li>
 <li><a href="{{ routes.cart_url }}">Bag</a></li>
 {% if pages['wishlist'].title != blank and pages['wishlist'].url != blank %}<li><a href="{{ pages['wishlist'].url }}">Wishlist</a></li>{% endif %}
 {% if pages['contact'].title != blank and pages['contact'].url != blank %}<li><a href="{{ pages['contact'].url }}">Contact</a></li>{% endif %}
-{% for link in linklists['footer'].links %}{% assign link_title = link.title | strip | downcase %}{% unless link.title == blank or link.url == blank or link_title == 'search' or link.url == routes.search_url or link.url == routes.account_url or link.url == routes.cart_url or link.url == pages['account'].url or link.url == pages['wishlist'].url or link.url == pages['contact'].url %}<li><a href="{{ link.url }}">{{ link.title }}</a></li>{% endunless %}{% endfor %}
+{% for link in linklists['footer'].links %}{% assign link_title = link.title | strip | downcase %}{% unless link.title == blank or link.url == blank or link_title == 'search' or link.url == routes.search_url or link.url == routes.account_url or link.url == routes.cart_url or link.url == pages['account'].url or link.url == pages['wishlist'].url or link.url == pages['contact'].url or link.url == pages['track-order'].url %}<li><a href="{{ link.url }}">{{ link.title }}</a></li>{% endunless %}{% endfor %}
 </ul></div>
 {% capture policy_links %}
 {% if shop.terms_of_service.title != blank and shop.terms_of_service.url != blank %}<li><a href="{{ shop.terms_of_service.url }}">{{ shop.terms_of_service.title }}</a></li>{% elsif pages['terms-of-service'].title != blank and pages['terms-of-service'].url != blank %}<li><a href="{{ pages['terms-of-service'].url }}">{{ pages['terms-of-service'].title }}</a></li>{% elsif pages['terms'].title != blank and pages['terms'].url != blank %}<li><a href="{{ pages['terms'].url }}">{{ pages['terms'].title }}</a></li>{% elsif pages['terms-and-conditions'].title != blank and pages['terms-and-conditions'].url != blank %}<li><a href="{{ pages['terms-and-conditions'].url }}">{{ pages['terms-and-conditions'].title }}</a></li>{% endif %}

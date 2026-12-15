@@ -68,6 +68,7 @@
     "youtube": "https://www.youtube.com/",
     "free_shipping_threshold": 2000,
     "body_font": "inter_n4",
-    "heading_font": "playfair_display_n7"
+    "heading_font": "playfair_display_n7",
+    "track_endpoint": "/apps/ecomate/track"
   }
 }

@@ -7,6 +7,7 @@
 
 <div class="account-cards">
 <a class="account-card" href="{{ routes.account_url }}"><span class="account-card__icon">{% render 'icon', name: 'package', size: 18 %}</span><strong>Orders</strong><span>Track, reorder and see order history</span></a>
+{% if pages['track-order'].title != blank and pages['track-order'].url != blank %}<a class="account-card" href="{{ pages['track-order'].url }}"><span class="account-card__icon">{% render 'icon', name: 'truck', size: 18 %}</span><strong>Track order</strong><span>Shopify or EcoMate order number + phone</span></a>{% endif %}
 <a class="account-card" href="{{ routes.account_url }}"><span class="account-card__icon">{% render 'icon', name: 'user-round', size: 18 %}</span><strong>Profile</strong><span>Name, email and sign-in details</span></a>
 <a class="account-card" href="{{ routes.account_addresses_url }}"><span class="account-card__icon">{% render 'icon', name: 'map-pin', size: 18 %}</span><strong>Addresses</strong><span>Saved delivery addresses</span></a>
 {% if pages['wishlist'].title != blank and pages['wishlist'].url != blank %}<a class="account-card" href="{{ pages['wishlist'].url }}"><span class="account-card__icon">{% render 'icon', name: 'heart', size: 18 %}</span><strong>Wishlist</strong><span>Pieces you saved for later</span></a>{% endif %}

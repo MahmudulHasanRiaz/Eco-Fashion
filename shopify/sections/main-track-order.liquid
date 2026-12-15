@@ -1,0 +1,62 @@
+{%- comment -%}
+  Order tracking (dual number, Boss 2026-12-15): the shopper enters the
+  Shopify order number OR the EcoMate order number, always with the phone
+  number used for the order. A theme cannot query orders securely by
+  itself, so the form posts to the EcoMate app proxy endpoint (Theme
+  settings -> Order & thank-you -> Order tracking endpoint, default
+  /apps/ecomate/track). The app verifies the Shopify proxy signature,
+  matches the phone server-side and returns only the public status.
+  Blank endpoint = tracking not connected: the form hides cleanly and no
+  status is ever faked.
+{%- endcomment -%}
+{%- assign track_endpoint = settings.track_endpoint | strip -%}
+<section class="container section track-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="{{ routes.root_url }}">Home</a></nav>
+  <div class="track-wrap">
+    <h1 class="track-title">{{ section.settings.heading | default: 'Track your order' }}</h1>
+    {%- if section.settings.intro != blank -%}
+      <p class="track-intro">{{ section.settings.intro }}</p>
+    {%- endif -%}
+
+    {%- if track_endpoint == blank -%}
+      <div class="track-panel track-panel--notice" role="status">
+        <p><strong>Order tracking is not available on this store yet.</strong></p>
+        <p>Please contact us with your order number and we will check it for you.</p>
+        {%- if settings.phone != blank -%}
+          <p><a class="btn btn--outline" href="tel:{{ settings.phone | remove: ' ' }}">{% render 'icon', name: 'phone', size: 15 %}Call {{ settings.phone }}</a></p>
+        {%- endif -%}
+      </div>
+    {%- else -%}
+      <form class="track-panel" data-track-order data-endpoint="{{ track_endpoint | escape }}" novalidate>
+        <div class="track-field">
+          <label for="TrackOrderNumber-{{ section.id }}">Order number</label>
+          <input id="TrackOrderNumber-{{ section.id }}" name="orderNumber" type="text"
+                 autocomplete="off" autocapitalize="characters" spellcheck="false"
+                 placeholder="#1001 or ORD-…" required data-track-number>
+          <p class="track-hint">Use your Shopify order number or your EcoMate order number — either one works.</p>
+        </div>
+        <div class="track-field">
+          <label for="TrackOrderPhone-{{ section.id }}">Phone number</label>
+          <input id="TrackOrderPhone-{{ section.id }}" name="phone" type="tel"
+                 autocomplete="tel" inputmode="tel" placeholder="01XXXXXXXXX" required data-track-phone>
+          <p class="track-hint">The mobile number you gave when placing the order.</p>
+        </div>
+        <p class="track-error" data-track-error role="alert" hidden></p>
+        <button class="btn btn--accent track-submit" type="submit" data-track-submit>
+          {% render 'icon', name: 'package', size: 16 %}<span data-track-submit-label>Track order</span>
+        </button>
+      </form>
+      <div data-track-result aria-live="polite"></div>
+      <noscript>
+        <div class="track-panel track-panel--notice"><p>Order tracking needs JavaScript. Please contact us with your order number{% if settings.phone != blank %} on <a href="tel:{{ settings.phone | remove: ' ' }}">{{ settings.phone }}</a>{% endif %}.</p></div>
+      </noscript>
+      {%- if settings.phone != blank -%}
+        <p class="track-help">Need help with an order? Call <a href="tel:{{ settings.phone | remove: ' ' }}">{{ settings.phone }}</a> with your order number.</p>
+      {%- endif -%}
+      <script src="{{ 'track-order.js' | asset_url }}" defer></script>
+    {%- endif -%}
+  </div>
+</section>
+
+{% content_for 'blocks' %}
+{% schema %}{"name": "Track order", "settings": [{"type": "text", "id": "heading", "label": "Heading", "default": "Track your order"}, {"type": "textarea", "id": "intro", "label": "Intro text (blank hides it)", "default": "Enter your order number and phone number to see the latest status."}], "blocks": [{"type": "@theme"}, {"type": "@app"}], "presets": [{"name": "Track order"}]}{% endschema %}

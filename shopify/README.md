@@ -40,6 +40,34 @@ What the theme does instead:
    login, register, reset, activate) are themed for stores still on
    classic customer accounts.
 
+## Order tracking (dual number)
+
+Shoppers track with **either** their Shopify order number (`#1001`) **or**
+their EcoMate order number (`ORD-…`) — always together with the phone
+number used for the order. Setup:
+
+1. Create a page titled **Track order** (handle `track-order`) and assign
+   the **tracking** template (`page.tracking`). Footer and account-page
+   Track order links then open it; without the page they fall back to the
+   hosted account, never a dead link.
+2. Install the EcoMate Shopify app — a theme alone cannot look up orders
+   securely (no Admin API in Liquid), so the form posts to the app proxy
+   endpoint in Theme settings → Order & thank-you → **Order tracking
+   endpoint** (default `/apps/ecomate/track`). Clear it to hide the form.
+   If the app is not installed/connected, shoppers see an honest
+   "not connected yet" message — never a fake status.
+3. Standalone stores (app installed, EcoMate not linked) track by Shopify
+   number + phone; the status comes from Shopify fulfillment state
+   (fulfilled = "On its way", never claimed delivered). EcoMate-connected
+   stores also accept the EcoMate number and show the EcoMate status when
+   the backend has written it to the order (tag `ecomate-order:<number>` +
+   `ecomate-status:<status>`, metafields `ecomate.order_number` /
+   `ecomate.status`); both numbers are shown when known.
+
+A wrong phone and a missing order show the same generic message, so the
+page never reveals whether an order exists. `?order=` in the page URL
+prefills the order number (for thank-you/email links).
+
 ## Archive filters
 Collection pages (Shop / `collection/all` and every collection) have a
 sticky desktop filter sidebar (or a desktop drawer, section setting

@@ -1448,3 +1448,51 @@ details[open ]>summary .summary-plus{transform:rotate(45deg)}
 .breadcrumb{min-height:18px}
 .breadcrumb a{min-height:18px}
 }
+
+/* ---------- Order tracking (dual number: Shopify OR EcoMate + phone) ---------- */
+.track-page{padding-top:8px}
+.track-wrap{max-width:560px;margin:0 auto;padding-bottom:8px}
+.track-title{margin:8px 0 6px;font-size:clamp(24px,4vw,32px);line-height:1.15}
+.track-intro{margin:0 0 16px;color:var(--muted);font-size:14px;line-height:1.5}
+.track-panel{border:1px solid var(--line);border-radius:4px;background:var(--surface-raised,var(--bg));padding:16px;margin:0 0 12px}
+.track-panel--notice p{margin:0 0 8px;font-size:14px;line-height:1.5;color:var(--muted)}
+.track-panel--notice p strong{color:var(--fg)}
+.track-panel--notice p:last-child{margin-bottom:0}
+.track-field{margin-bottom:12px}
+.track-field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.track-field input{width:100%;min-height:44px;border:1px solid var(--line-strong);border-radius:4px;padding:10px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--fg)}
+.track-field input:focus-visible{outline:2px solid var(--ring,var(--accent));outline-offset:1px}
+.track-hint{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.track-error{margin:0 0 12px;padding:10px 12px;border-radius:4px;background:var(--danger-surface);color:var(--danger);font-size:13.5px;line-height:1.45}
+.track-submit{width:100%;min-height:44px}
+.track-submit:disabled{opacity:.6;cursor:wait}
+.track-help{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.track-help a{color:var(--fg);font-weight:600}
+.track-result__head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.track-pill{display:inline-flex;align-items:center;min-height:26px;padding:3px 10px;border-radius:999px;background:var(--success-surface);color:var(--success);font-size:12.5px;font-weight:700}
+.track-pill--terminal{background:var(--danger-surface);color:var(--danger)}
+.track-result__date{font-size:13px;color:var(--muted)}
+.track-numbers{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 10px;font-size:14px}
+.track-numbers dt{color:var(--muted)}
+.track-numbers dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.track-result__meta{margin:0 0 14px;font-size:13.5px;color:var(--muted)}
+.track-result__note{margin:12px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.track-result__note a{color:var(--fg);font-weight:600}
+.track-timeline{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;margin:4px 0 0;padding:0}
+.track-step{position:relative;text-align:center;padding-top:2px}
+.track-step::before{content:"";position:absolute;top:11px;left:-50%;width:100%;height:2px;background:var(--line)}
+.track-step:first-child::before{display:none}
+.track-step.is-done::before,.track-step.is-current::before{background:var(--success)}
+.track-step__dot{position:relative;z-index:1;display:grid;place-items:center;width:22px;height:22px;margin:0 auto;border-radius:999px;border:2px solid var(--line-strong);background:var(--bg);color:#fff;font-size:12px;font-weight:700;line-height:1}
+.track-step.is-done .track-step__dot{background:var(--success);border-color:var(--success)}
+.track-step.is-current .track-step__dot{border-color:var(--success);background:var(--success-surface);box-shadow:0 0 0 3px var(--success-surface)}
+.track-step__label{display:block;margin-top:7px;font-size:11.5px;line-height:1.3;color:var(--muted)}
+.track-step.is-done .track-step__label,.track-step.is-current .track-step__label{color:var(--fg);font-weight:600}
+@media(min-width:640px){.track-step__label{font-size:12.5px}.track-panel{padding:20px}}
+.track-skeleton{display:grid;gap:10px}
+.track-skel{display:block;border-radius:4px;background:linear-gradient(90deg,var(--surface) 25%,var(--surface-hover,var(--line)) 50%,var(--surface) 75%);background-size:200% 100%;animation:track-shimmer 1.2s infinite}
+.track-skel--pill{width:110px;height:26px;border-radius:999px}
+.track-skel--line{height:14px}
+.track-skel--short{width:55%}
+@keyframes track-shimmer{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.track-skel{animation:none}}
