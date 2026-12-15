@@ -131,6 +131,14 @@ export default async function OrderPage({
             {label}
           </span>
         </div>
+        {order.ecomateOrderNumber ? (
+          <p className="mt-2 text-[13px] text-muted-foreground">
+            EcoMate order{" "}
+            <span className="font-semibold tabular-nums text-foreground [overflow-wrap:anywhere]">
+              #{order.ecomateOrderNumber}
+            </span>
+          </p>
+        ) : null}
         {!terminal || estimate ? (
           <ul className="mx-auto mt-4 max-w-md divide-y divide-border border-t border-border text-left text-sm">
             {!terminal && order.paymentMethod === "cod" ? (

@@ -30,6 +30,28 @@ export function formatOrderNumber(prefix: string, dayKey: string, seq: number): 
   return `${p ? `${p}-` : ""}${dayKey}-${String(seq).padStart(4, "0")}`;
 }
 
+const BANGLA_DIGITS = "০১২৩৪৫৬৭৮৯";
+
+/**
+ * Normalise a tracking number typed by a customer (or returned by
+ * EcoMate) for storage/lookup: strip a leading "#", drop whitespace,
+ * convert Bangla digits, uppercase. Accepts the starter number
+ * (261212-0001, optional prefix, legacy FS-...) and EcoMate order
+ * numbers alike — guest tracking matches either, always with phone.
+ * Returns "" for input that cannot be an order number.
+ */
+export function normalizeTrackingNumber(raw: unknown): string {
+  if (typeof raw !== "string" && typeof raw !== "number") return "";
+  const clean = String(raw)
+    .replace(/[০-৯]/g, (d) => String(BANGLA_DIGITS.indexOf(d)))
+    .trim()
+    .replace(/^#+/, "")
+    .replace(/\s+/g, "")
+    .toUpperCase()
+    .slice(0, 64);
+  return /^[A-Z0-9][A-Z0-9\-_/.]*$/.test(clean) ? clean : "";
+}
+
 const NEW_RE = /^([A-Z0-9]{2,4}-)?\d{6}-\d{4,}$/;
 const LEGACY_RE = /^FS-[A-Z0-9]+-[A-F0-9]{16}$/;
 export const isNewOrderNumber = (n: string) => NEW_RE.test(n);

@@ -18,14 +18,14 @@ export default async function TrackOrderPage({ searchParams }: { searchParams: P
     const ip = deriveClientIp(await headers());
     if (!(await checkOrderLookupLimit(ip, phone.slice(0, 32))))
       redirect("/orders?error=rate-limited");
-    const order = await getOrder(number.slice(0, 32), phone.slice(0, 32)).catch(() => null);
+    const order = await getOrder(number.slice(0, 64), phone.slice(0, 32)).catch(() => null);
     if (order) redirect(orderAccessClaimPath(order.number, createOrderAccessToken(order.number, order.phone)));
     redirect("/orders?error=not-found");
   }
   return (
     <div className={`${containerNarrow} py-8 sm:py-10`}>
       <h1 className="font-bold">Track your order</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Enter your order number and mobile number.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Enter your order number — or EcoMate order number, if you have one — and mobile number.</p>
       {error ? (
         <p role="alert" className={alertCls("danger", "mt-4 font-medium")}>
           {error === "rate-limited"
@@ -34,7 +34,7 @@ export default async function TrackOrderPage({ searchParams }: { searchParams: P
         </p>
       ) : null}
       <form method="post" action="/api/order-access" className="mt-6 space-y-4">
-        <div><label htmlFor="track-number" className={labelCls}>Order number</label><input id="track-number" name="number" required autoComplete="off" placeholder="261212-0001" className={inputCls} /></div>
+        <div><label htmlFor="track-number" className={labelCls}>Order number</label><input id="track-number" name="number" required autoComplete="off" placeholder="261212-0001 or EcoMate order number" className={inputCls} /></div>
         <div><label htmlFor="track-phone" className={labelCls}>Mobile number</label><input id="track-phone" name="phone" required type="tel" autoComplete="tel" placeholder="01XXXXXXXXX" inputMode="tel" className={inputCls} /></div>
         <SubmitButton pendingLabel="Working...">Track order</SubmitButton>
       </form>

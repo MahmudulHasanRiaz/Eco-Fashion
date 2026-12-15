@@ -5,7 +5,7 @@ import { signContactCheck, signDelivery } from "./crypto";
 import { loadBridgeConfig } from "./config";
 import { bridgeLog, orderShape, productShape } from "./handler";
 import { assertPublicUrl } from "@/server/ssrf";
-import { checkoutLeadShape, reviewShape, shouldEnqueueBridgeWebhook } from "./extensions";
+import { checkoutLeadShape, extractEcomateOrderNumber, reviewShape, shouldEnqueueBridgeWebhook } from "./extensions";
 
 /** Outbound bridge: signed webhook delivery + durable outbox drain (no Redis). */
 /** Retry horizon ~37h across 8 attempts, so a day-long EcoMate outage
@@ -117,7 +117,7 @@ export async function backfillBridgeSync(): Promise<{ orders: number; leads: num
   return { orders, leads: leadCount };
 }
 
-export async function deliverWebhook(topic: string, payload: unknown, fetchFn: typeof fetch = fetch, deliveryId: string = randomUUID()): Promise<{ ok: boolean; error?: string }> {
+export async function deliverWebhook(topic: string, payload: unknown, fetchFn: typeof fetch = fetch, deliveryId: string = randomUUID()): Promise<{ ok: boolean; error?: string; ecomateOrderNumber?: string | null }> {
   // Purchase is EcoMate's event when connected: never emit it on any
   // webhook topic from the starter, whatever a queued row claims.
   if (/purchase/i.test(topic)) return { ok: false, error: "purchase topic suppressed" };
@@ -142,7 +142,11 @@ export async function deliverWebhook(topic: string, payload: unknown, fetchFn: t
       body: rawBody, signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) return { ok: false, error: `EcoMate answered ${res.status}` };
-    return { ok: true };
+    // Dual-number tracking: EcoMate's ack may carry its own order
+    // number ({ ecomate_order_number }) — capture it when present.
+    // A missing/empty/non-JSON ack is fine; it never fails delivery.
+    const ack = await res.json().catch(() => null);
+    return { ok: true, ecomateOrderNumber: extractEcomateOrderNumber(ack) };
   } catch (e) { return { ok: false, error: e instanceof Error ? e.message : "network error" }; }
 }
 
@@ -199,6 +203,10 @@ export async function drainOutbox(
     await getDb().execute(sql`INSERT INTO settings (\`key\`, value, updated_at) VALUES ('bridge_last_delivery_ok', ${JSON.stringify(new Date().toISOString())}, ${new Date()})
       ON DUPLICATE KEY UPDATE value=VALUES(value), updated_at=VALUES(updated_at)`).catch(() => {});
     if (payload?.number) await getDb().execute(sql`UPDATE orders SET sync_state='synced', updated_at=${new Date()} WHERE number=${String(payload.number)}`);
+    // Store EcoMate's order number from the ack; an ack without one
+    // (null) never overwrites a number already captured.
+    if (payload?.number && result.ecomateOrderNumber)
+      await getDb().execute(sql`UPDATE orders SET ecomate_order_number=${result.ecomateOrderNumber}, updated_at=${new Date()} WHERE number=${String(payload.number)}`).catch(() => {});
     if (payload?.leadId) await getDb().execute(sql`UPDATE checkout_leads SET status='synced', updated_at=${new Date()} WHERE id=${String(payload.leadId)} AND status='open'`);
     await bridgeLog("outbound", String(row.type), "ok", String(payload?.number ?? ""));
     return "sent";

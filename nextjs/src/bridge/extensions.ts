@@ -1,4 +1,5 @@
 import { poishaToPrice } from "./crypto";
+import { normalizeTrackingNumber } from "@/commerce/order-number";
 
 /**
  * Bridge extension shapes/validation (docs/ecomate-bridge-extensions.md).
@@ -40,6 +41,36 @@ export function sanitizeCourier(raw: unknown): CourierInfo {
   return { name: str(c.name, 128), trackingId: str(c.tracking_id, 128), trackingUrl };
 }
 export const sanitizeStatusNote = (raw: unknown): string | null => str(raw, 500);
+
+/**
+ * EcoMate's own order number from a bridge ack / status / payment
+ * payload (dual-number tracking, docs §7). Explicit number fields win;
+ * an EcoMate-scoped id is the fallback (stored as returned). A bare
+ * `id` is NEVER used — on order payloads that echoes the starter
+ * number. Empty/garbage returns null so a stored number is never
+ * overwritten with nothing.
+ */
+const ECOMATE_NUMBER_KEYS = [
+  "ecomate_order_number", "ecomateOrderNumber", "order_number",
+  "orderNumber", "external_order_number", "externalOrderNumber",
+  "ecomate_order_id", "ecomateOrderId", "external_order_id",
+] as const;
+export function extractEcomateOrderNumber(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object") return null;
+  const body = payload as Row;
+  for (const key of ECOMATE_NUMBER_KEYS) {
+    const value = normalizeTrackingNumber(body[key] as string);
+    if (value) return value;
+  }
+  for (const nest of ["order", "data", "result"]) {
+    const inner = body[nest];
+    if (inner && typeof inner === "object") {
+      const value = extractEcomateOrderNumber(inner);
+      if (value) return value;
+    }
+  }
+  return null;
+}
 
 export interface ReviewInput {
   externalId: string; productSku: string; authorName: string;

@@ -349,6 +349,11 @@ export const orders = mysqlTable("orders", {
   ipAddress: varchar("ip_address", { length: 64 }),
   attribution: json("attribution"), // fbp/fbc/ttclid/gclid for EcoMate Purchase event
   syncState: varchar("sync_state", { length: 32 }).notNull().default("local"), // local | pending | synced | failed
+  // EcoMate's own order number for connected orders (migration 0020),
+  // captured from the bridge webhook ack / status+payment pushes.
+  // Guest tracking accepts this OR the starter `number`, always with
+  // the matching phone. Null standalone / until EcoMate returns it.
+  ecomateOrderNumber: varchar("ecomate_order_number", { length: 64 }),
   lastPushedStatus: varchar("last_pushed_status", { length: 32 }),
   courierName: varchar("courier_name", { length: 128 }),
   courierTrackingId: varchar("courier_tracking_id", { length: 128 }),
@@ -373,6 +378,7 @@ export const orders = mysqlTable("orders", {
   uniqueIndex("orders_gateway_txn_uq").on(t.manualGatewayId, t.transactionId),
   index("orders_payment_status_idx").on(t.paymentStatus),
   index("orders_sync_state_idx").on(t.syncState),
+  index("orders_ecomate_number_idx").on(t.ecomateOrderNumber),
   index("orders_updated_idx").on(t.updatedAt, t.id),
   index("orders_created_idx").on(t.createdAt, t.id),
   index("orders_source_created_idx").on(t.source, t.createdAt),

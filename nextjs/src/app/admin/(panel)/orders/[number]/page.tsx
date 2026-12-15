@@ -95,7 +95,7 @@ export default async function OrderDetailPage({ params, searchParams }: { params
             </div>
           )}
           <OrderStatusForm number={o.number} status={o.status} canCancel={!isStaffOnly} paymentMethod={o.paymentMethod} paymentStatus={o.paymentStatus} />
-          <p className="mt-3 text-xs text-muted-foreground">Source: {orderSourceLabel(o.source)} · EcoMate sync: <span className="capitalize">{o.syncState}</span></p>
+          <p className="mt-3 text-xs text-muted-foreground">Source: {orderSourceLabel(o.source)} · EcoMate sync: <span className="capitalize">{o.syncState}</span>{o.ecomateOrderNumber ? <> · EcoMate order <span className="font-semibold tabular-nums text-foreground">#{o.ecomateOrderNumber}</span></> : null}</p>
         </Card>
         <Card title="Payment">
           <div className="grid gap-1 text-sm">

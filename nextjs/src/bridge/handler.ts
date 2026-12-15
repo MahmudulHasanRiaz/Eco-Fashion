@@ -5,7 +5,7 @@ import { loadStoreConfig } from "@/server/settings/load";
 import { bearerOk, poishaToPrice, priceToPoisha, scrubSecretText, verifyDelivery } from "./crypto";
 import { assertPublicUrl, privateOutboundAllowed } from "@/server/ssrf";
 import { err, loadBridgeConfig, manifest } from "./config";
-import { ORDER_STATUS_UPDATE_TARGETS, WEBHOOK_TOPICS, sanitizeCourier, sanitizeStatusNote, validateReviewInput } from "./extensions";
+import { ORDER_STATUS_UPDATE_TARGETS, WEBHOOK_TOPICS, extractEcomateOrderNumber, sanitizeCourier, sanitizeStatusNote, validateReviewInput } from "./extensions";
 import { slugify } from "@/lib/slug";
 import { validateCouponRule } from "@/commerce/coupon";
 import { validateCurrency, validateShippingConfigDetailed } from "@/commerce/shipping";
@@ -357,6 +357,8 @@ export async function orderShape(order: Row): Promise<Row> {
   const attribution = pickAttribution(rawAttribution as Record<string, string | undefined>);
   return {
     id: order.number, status: String(order.status).replace("_", "-"),
+    // EcoMate's own number once captured (dual-number tracking).
+    ecomate_order_number: order.ecomate_order_number ?? null,
     total: poishaToPrice(Number(order.total)), currency: cfg.currency.code,
     subtotal: poishaToPrice(Number(order.subtotal)), discount: poishaToPrice(Number(order.discount)),
     delivery_charge: poishaToPrice(Number(order.delivery_charge)), coupon_code: order.coupon_code ?? null,
@@ -654,6 +656,15 @@ async function dispatchBridgeRequest(method: string, path: string, query: URLSea
       const order = (await rows(sql`SELECT * FROM orders WHERE number=${oid} AND is_demo = 0 LIMIT 1`))[0];
       if (!order) return err(404, "not_found", "order not found");
       if (r.length === 2 && method === "GET") return ok(await orderShape(order));
+      // Dual-number tracking: a status/payment push may carry
+      // EcoMate's own order number — store it; absent/empty never
+      // overwrites a number already captured.
+      const captureEcomateNumber = async () => {
+        const value = extractEcomateOrderNumber(body);
+        if (value)
+          await exec(sql`UPDATE orders SET ecomate_order_number=${value}, updated_at=${new Date()} WHERE number=${String(order.number)}`).catch(() => {});
+        return value;
+      };
       if (r[2] === "status" && method === "POST") {
         const target = String(body.target ?? "");
         if (!(ORDER_STATUS_UPDATE_TARGETS as readonly string[]).includes(target))
@@ -678,6 +689,7 @@ async function dispatchBridgeRequest(method: string, path: string, query: URLSea
           allowUnpaidManual: true,
         });
         if (!result.ok) return err(result.status, "invalid_transition", result.error);
+        await captureEcomateNumber();
         return ok({ ok: true, status: target, unchanged: result.unchanged });
       }
       // Extension: payment verification sync-back (see docs/ecomate-bridge-extensions.md)
@@ -687,6 +699,7 @@ async function dispatchBridgeRequest(method: string, path: string, query: URLSea
         const result = await applyPaymentVerdict(
           String(order.number), status as "paid" | "rejected" | "pending_verification" | "refunded", "bridge");
         if (!result.ok) return err(result.status, "invalid_payment_transition", result.error);
+        await captureEcomateNumber();
         return ok({ ok: true, payment_status: status });
       }
     }

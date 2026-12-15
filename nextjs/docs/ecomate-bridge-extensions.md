@@ -118,6 +118,23 @@ until it is marked refunded. Payment verdicts are guarded (reject
 requires manual + pending_verification; verified_at stamped on paid AND
 rejected).
 
+Dual-number tracking (Boss decision 2026-12-15, migration 0020):
+connected orders carry BOTH numbers — the starter number
+(`261212-0001`) and EcoMate's own order number
+(`orders.ecomate_order_number`). Guest tracking accepts EITHER
+number (with/without `#`), always with the matching phone; a phone
+mismatch returns the same generic not-found. EcoMate returns its
+number in either/both places, starter stores it (never overwritten
+by an empty value) and shows it on the tracking result + admin order
+detail:
+```
+order.created/order.updated webhook ack:  { "ok": true, "ecomate_order_number": "..." }
+POST /bridge/v1/orders/{id}/status|payment  { ..., "ecomate_order_number": "..." }
+```
+Until EcoMate sends it, the column stays null and tracking works by
+starter number only. Order payloads/pull include
+`ecomate_order_number` once captured.
+
 ## 8. Phase 2 integrity (2026-12-11)
 - `DELETE /bridge/v1/products/{id}/variants/{variantId}` and
   `DELETE /bridge/v1/variants/{id}` implemented (manifest `variantDelete`
