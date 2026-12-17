@@ -637,3 +637,312 @@ document.querySelectorAll('input[type="password"]').forEach(input=>{
   btn.setAttribute('aria-label',show?'Hide password':'Show password');btn.setAttribute('aria-pressed',String(show));input.focus();});
  wrap.appendChild(btn);
 });
+
+/* ===== COD order popup (eSolver / Releasit style) =====
+   [data-ecomate-cod-open] buttons (PDP Order now, sticky bar, bag drawer,
+   cart page) open one short form: items + quantity, upsell, name, phone,
+   address, district, thana, delivery zone + charge, live total.
+   With an EcoMate app endpoint configured the app creates the order and
+   the thank-you step confirms it. Without one (theme-only) the details
+   are saved as cart attributes + order note, items are added to the bag,
+   and the thank-you step hands over to Shopify checkout — never claiming
+   an order Shopify has not created. Popup absent/disabled in settings =
+   buttons keep their plain add + /checkout behaviour. */
+(function(){
+ const dlg=document.querySelector('[data-cod-popup]');
+ if(!dlg||typeof dlg.showModal!=='function')return;
+ let cfg={};
+ try{cfg=JSON.parse(dlg.querySelector('[data-cod-config]')?.textContent||'{}');}catch(_){}
+ const insideCents=Math.max(0,Number(cfg.insideCharge)||0)*100;
+ const outsideCents=Math.max(0,Number(cfg.outsideCharge)||0)*100;
+ const freeOverCents=Math.max(0,Number(cfg.freeOver)||0)*100;
+ const form=dlg.querySelector('[data-cod-form]');
+ const thanks=dlg.querySelector('[data-cod-thanks]');
+ const itemsEl=dlg.querySelector('[data-cod-items]');
+ const upsellBox=dlg.querySelector('[data-cod-upsell]');
+ const upsellList=dlg.querySelector('[data-cod-upsell-list]');
+ const confirmBtn=dlg.querySelector('[data-cod-confirm]');
+ const confirmLabel=dlg.querySelector('[data-cod-confirm-label]');
+ const formError=dlg.querySelector('[data-cod-form-error]');
+ const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const money=c=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency:window.Shopify?.currency?.active||'BDT',maximumFractionDigits:c%100?2:0}).format(c/100);}catch(_){return '৳'+(c/100).toFixed(c%100?2:0);}};
+ let mode='cart',items=[],upsells=[],cartNote='',lastTrigger=null,placing=false;
+
+ function zone(){return dlg.querySelector('[data-cod-zone]:checked')?.value||'outside';}
+ function subtotal(){
+  return items.reduce((s,i)=>s+i.price*i.qty,0)
+   +upsells.filter(u=>u.checked).reduce((s,u)=>s+u.price,0);
+ }
+ function delivery(){
+  const sub=subtotal();
+  if(freeOverCents>0&&sub>=freeOverCents)return 0;
+  return zone()==='inside'?insideCents:outsideCents;
+ }
+ function renderItems(){
+  itemsEl.innerHTML=items.map((i,idx)=>
+   '<li class="cod-item">'
+   +(i.image?'<img class="cod-item__thumb" src="'+esc(i.image)+'" alt="" loading="lazy">':'<span class="cod-item__thumb cod-item__thumb--empty" aria-hidden="true"></span>')
+   +'<span class="cod-item__meta"><strong>'+esc(i.title)+'</strong>'
+   +(i.variant&&i.variant!=='Default Title'?'<span>'+esc(i.variant)+'</span>':'')
+   +'<span class="cod-item__price">'+money(i.price)
+   +(i.compare>i.price?' <s>'+money(i.compare)+'</s>':'')+'</span></span>'
+   +(i.editable
+     ?'<span class="cod-qty"><button type="button" data-cod-qty="-1" data-cod-qty-idx="'+idx+'" aria-label="Decrease quantity">−</button>'
+      +'<input type="number" min="1" max="99" value="'+i.qty+'" data-cod-qty-input="'+idx+'" aria-label="Quantity">'
+      +'<button type="button" data-cod-qty="1" data-cod-qty-idx="'+idx+'" aria-label="Increase quantity">+</button></span>'
+     :'<span class="cod-item__qty">× '+i.qty+'</span>')
+   +'</li>').join('');
+ }
+ function renderUpsells(){
+  if(!upsellBox)return;
+  upsellBox.hidden=!upsells.length;
+  upsellList.innerHTML=upsells.map((u,idx)=>
+   '<label class="cod-upsell__row">'
+   +'<input type="checkbox" data-cod-upsell-check="'+idx+'"'+(u.checked?' checked':'')+'>'
+   +(u.image?'<img class="cod-item__thumb" src="'+esc(u.image)+'" alt="" loading="lazy">':'<span class="cod-item__thumb cod-item__thumb--empty" aria-hidden="true"></span>')
+   +'<span class="cod-item__meta"><strong>'+esc(u.title)+'</strong>'
+   +(u.variant&&u.variant!=='Default Title'?'<span>'+esc(u.variant)+'</span>':'')+'</span>'
+   +'<span class="cod-upsell__price">+ '+money(u.price)
+   +(u.compare>u.price?' <s>'+money(u.compare)+'</s>':'')+'</span>'
+   +'</label>').join('');
+ }
+ function renderTotals(){
+  const sub=subtotal(),del=delivery(),total=sub+del;
+  dlg.querySelector('[data-cod-subtotal]').textContent=money(sub);
+  dlg.querySelector('[data-cod-delivery]').textContent=del===0?'Free':money(del);
+  dlg.querySelector('[data-cod-total]').textContent=money(total);
+  dlg.querySelector('[data-cod-zone-price="inside"]').textContent=freeOverCents>0&&sub>=freeOverCents?'Free':money(insideCents);
+  dlg.querySelector('[data-cod-zone-price="outside"]').textContent=freeOverCents>0&&sub>=freeOverCents?'Free':money(outsideCents);
+  confirmLabel.textContent=(cfg.confirmLabel||'Confirm order')+' · '+money(total);
+ }
+ function render(){renderItems();renderUpsells();renderTotals();}
+
+ async function loadUpsell(productId){
+  upsells=[];renderUpsells();
+  if(!cfg.showUpsell||!productId)return;
+  try{
+   const r=await ecoFetch('/recommendations/products.json?product_id='+encodeURIComponent(productId)+'&limit=4&intent=related',{headers:{'Accept':'application/json'}},6000);
+   if(!r.ok)return;
+   const data=await r.json();
+   const inOrder=new Set(items.map(i=>i.id));
+   upsells=(data.products||[]).map(p=>{
+    const v=(p.variants||[]).find(v=>v.available);
+    if(!v||inOrder.has(v.id))return null;
+    return {id:v.id,productId:p.id,title:p.title,variant:v.title,
+     image:(v.featured_image&&v.featured_image.url)||p.featured_image||'',
+     price:v.price,compare:v.compare_at_price||0,checked:false};
+   }).filter(Boolean).slice(0,3);
+  }catch(_){upsells=[];}
+  renderUpsells();renderTotals();
+ }
+
+ function prefill(){
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem('eco-cod-details')||'{}');}catch(_){}
+  ['name','phone','address','district','thana'].forEach(k=>{
+   const el=form.elements[k];
+   if(el&&!el.value&&saved[k])el.value=saved[k];
+  });
+  syncZoneFromDistrict();
+ }
+ function syncZoneFromDistrict(){
+  const d=form.elements.district.value;
+  if(!d)return;
+  const want=d==='Dhaka'?'inside':'outside';
+  dlg.querySelectorAll('[data-cod-zone]').forEach(r=>{r.checked=r.value===want;});
+  renderTotals();
+ }
+
+ async function open(trigger){
+  lastTrigger=trigger;
+  form.hidden=false;thanks.hidden=true;
+  formError.hidden=true;
+  const productForm=document.getElementById('ProductForm');
+  const onProduct=!!productForm&&!!document.querySelector('[data-variants]');
+  items=[];upsells=[];cartNote='';
+  if(onProduct){
+   mode='product';
+   let variants=[];
+   try{variants=JSON.parse(document.querySelector('[data-variants]').textContent||'[]');}catch(_){}
+   const vid=Number(productForm.querySelector('[data-variant-id]')?.value);
+   const v=variants.find(x=>x.id===vid)||variants[0];
+   if(!v||!v.available){showToast('This item is unavailable');return;}
+   const qty=Math.max(1,parseInt(productForm.querySelector('[name="quantity"]')?.value)||1);
+   items=[{id:v.id,title:document.querySelector('.pdp h1')?.textContent.trim()||'',
+    variant:v.title||'',image:(v.featured_image&&v.featured_image.src)||document.querySelector('.pdp__slide img')?.src||'',
+    price:v.price,compare:v.compare_at_price||0,qty,editable:true}];
+   render();prefill();
+   if(typeof closeDrawer==='function')closeDrawer();
+   dlg.showModal();
+   loadUpsell(document.querySelector('[data-product-id]')?.dataset.productId);
+  }else{
+   mode='cart';
+   let cart=null;
+   try{const r=await ecoFetch('/cart.js',{headers:{'Accept':'application/json'}},6000);if(r.ok)cart=await r.json();}catch(_){}
+   if(!cart||!cart.items||!cart.items.length){showToast('Your bag is empty');return;}
+   cartNote=cart.note||'';
+   items=cart.items.map(i=>({id:i.variant_id,title:i.product_title,variant:i.variant_title||'',
+    image:i.image||'',price:i.final_price,compare:i.original_price||0,qty:i.quantity,editable:false}));
+   render();prefill();
+   if(typeof closeDrawer==='function')closeDrawer();
+   dlg.showModal();
+   loadUpsell(cart.items[0].product_id);
+  }
+  const firstEmpty=['name','phone','address','district','thana']
+   .map(k=>form.elements[k]).find(el=>el&&!el.value);
+  (firstEmpty||form.elements.name).focus({preventScroll:true});
+ }
+
+ document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-ecomate-cod-open]');
+  if(!b||b.disabled)return;
+  e.preventDefault();e.stopPropagation();
+  open(b);
+ },true);
+
+ dlg.addEventListener('click',e=>{
+  if(e.target===dlg){dlg.close();return;}
+  if(e.target.closest('[data-cod-close]')){dlg.close();return;}
+  const q=e.target.closest('[data-cod-qty]');
+  if(q){
+   const item=items[Number(q.dataset.codQtyIdx)];
+   if(item){item.qty=Math.min(99,Math.max(1,item.qty+Number(q.dataset.codQty)));renderItems();renderTotals();syncPdpQty();}
+  }
+ });
+ dlg.addEventListener('change',e=>{
+  const check=e.target.closest('[data-cod-upsell-check]');
+  if(check){upsells[Number(check.dataset.codUpsellCheck)].checked=check.checked;renderTotals();return;}
+  if(e.target.matches('[data-cod-zone]'))renderTotals();
+  if(e.target===form.elements.district)syncZoneFromDistrict();
+ });
+ dlg.addEventListener('input',e=>{
+  const input=e.target.closest('[data-cod-qty-input]');
+  if(input){
+   const item=items[Number(input.dataset.codQtyInput)];
+   if(item){item.qty=Math.min(99,Math.max(1,parseInt(input.value)||1));renderTotals();syncPdpQty();}
+   return;
+  }
+  const field=e.target.closest('[name]');
+  if(field)setFieldError(field.name,'');
+ });
+ function syncPdpQty(){
+  if(mode!=='product'||!items[0])return;
+  const q=document.getElementById('Quantity');
+  if(q)q.value=items[0].qty;
+ }
+ dlg.addEventListener('close',()=>{if(lastTrigger)lastTrigger.focus({preventScroll:true});});
+
+ function setFieldError(name,msg){
+  const el=form.elements[name];
+  const box=dlg.querySelector('[data-cod-error="'+name+'"]');
+  if(el)el.setAttribute('aria-invalid',msg?'true':'false');
+  if(box){box.textContent=msg;box.hidden=!msg;}
+  return !msg;
+ }
+ function normalizePhone(raw){
+  let p=String(raw||'')
+   .replace(/[০-৯]/g,d=>String(d.charCodeAt(0)-0x09E6))
+   .replace(/[\s\-()]/g,'');
+  if(p.startsWith('+880'))p='0'+p.slice(4);
+  else if(p.startsWith('880'))p='0'+p.slice(3);
+  return p;
+ }
+ function validate(){
+  const d={
+   name:form.elements.name.value.trim(),
+   phone:normalizePhone(form.elements.phone.value),
+   address:form.elements.address.value.trim(),
+   district:form.elements.district.value,
+   thana:form.elements.thana.value.trim()
+  };
+  let firstBad=null;
+  const check=(name,ok,msg)=>{if(!setFieldError(name,ok?'':msg)&&!firstBad)firstBad=form.elements[name];};
+  check('name',d.name.length>=3,'Please enter your full name.');
+  check('phone',/^01[3-9]\d{8}$/.test(d.phone),'Enter a valid mobile number, e.g. 01XXXXXXXXX.');
+  check('address',d.address.length>=8,'Please enter your full address (house, road, area).');
+  check('district',!!d.district,'Please select your district.');
+  check('thana',d.thana.length>=2,'Please enter your thana / upazila.');
+  if(firstBad){firstBad.focus();return null;}
+  form.elements.phone.value=d.phone;
+  return d;
+ }
+
+ function showThanks(customer,placed,orderRef){
+  const sub=subtotal(),del=delivery(),total=sub+del;
+  form.hidden=true;thanks.hidden=false;
+  dlg.querySelector('[data-cod-thanks-title]').textContent=
+   'Thank you, '+customer.name.split(' ')[0]+'!';
+  dlg.querySelector('[data-cod-thanks-text]').textContent=placed
+   ?('Your cash-on-delivery order'+(orderRef?' '+orderRef:'')+' is placed. '
+     +(cfg.thankYouText||'')+' Please keep '+money(total)+' ready to pay on delivery.')
+   :('Your details are saved. '+(cfg.thankYouText||'')
+     +' One last step: complete your order at checkout, then pay '+money(total)+' in cash on delivery.');
+  const lines=items.map(i=>'<div><dt>'+esc(i.title)+(i.variant&&i.variant!=='Default Title'?' ('+esc(i.variant)+')':'')+' × '+i.qty+'</dt><dd>'+money(i.price*i.qty)+'</dd></div>')
+   .concat(upsells.filter(u=>u.checked).map(u=>'<div><dt>'+esc(u.title)+' × 1</dt><dd>'+money(u.price)+'</dd></div>'))
+   .concat(['<div><dt>Delivery charge ('+(zone()==='inside'?'Inside':'Outside')+' Dhaka)</dt><dd>'+(del===0?'Free':money(del))+'</dd></div>',
+            '<div class="cod-totals__grand"><dt>Total (pay on delivery)</dt><dd>'+money(total)+'</dd></div>',
+            '<div><dt>Deliver to</dt><dd>'+esc(customer.address)+', '+esc(customer.thana)+', '+esc(customer.district)+'</dd></div>',
+            '<div><dt>Mobile</dt><dd>'+esc(customer.phone)+'</dd></div>']);
+  dlg.querySelector('[data-cod-thanks-summary]').innerHTML=lines.join('');
+  dlg.querySelector('[data-cod-thanks-checkout]').hidden=placed;
+  dlg.querySelector('.cod-popup__panel').scrollTop=0;
+ }
+
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(placing)return;
+  const customer=validate();
+  if(!customer)return;
+  try{localStorage.setItem('eco-cod-details',JSON.stringify(customer));}catch(_){}
+  placing=true;confirmBtn.disabled=true;confirmBtn.classList.add('is-pending');
+  formError.hidden=true;
+  const chosenUpsells=upsells.filter(u=>u.checked);
+  const sub=subtotal(),del=delivery(),total=sub+del;
+  try{
+   if(cfg.endpoint){
+    const r=await ecoFetch(cfg.endpoint,{method:'POST',
+     headers:{'Content-Type':'application/json','Accept':'application/json'},
+     body:JSON.stringify({
+      customer:{name:customer.name,phone:customer.phone,address:customer.address,
+       district:customer.district,thana:customer.thana},
+      items:items.map(i=>({variant_id:i.id,quantity:i.qty,title:i.title,variant:i.variant,price:i.price}))
+       .concat(chosenUpsells.map(u=>({variant_id:u.id,quantity:1,title:u.title,variant:u.variant,price:u.price}))),
+      delivery_zone:zone(),delivery_charge:del,subtotal:sub,total:total,
+      currency:window.Shopify?.currency?.active||'BDT',source:mode
+     })},12000);
+    let data=null;try{data=await r.json();}catch(_){}
+    if(!r.ok||(data&&data.ok===false))throw new Error((data&&(data.message||data.error))||'Could not place the order. Please try again.');
+    showThanks(customer,true,data&&(data.order_name||data.order_number||''));
+    ecoDrawerDirty=true;
+   }else{
+    const toAdd=(mode==='product'?items.map(i=>({id:i.id,quantity:i.qty})):[])
+     .concat(chosenUpsells.map(u=>({id:u.id,quantity:1})));
+    if(toAdd.length){
+     const {ok,data}=await ecoCartPost('/cart/add.js',{items:toAdd});
+     if(!ok)throw new Error((data&&(data.description||data.message))||'Could not add the item to your bag.');
+     ecoApplyCartSections(data);
+    }
+    const noteLines=['COD order','Name: '+customer.name,'Phone: '+customer.phone,
+     'Address: '+customer.address+', '+customer.thana+', '+customer.district,
+     'Delivery: '+(zone()==='inside'?'Inside':'Outside')+' Dhaka ('+(del===0?'Free':money(del))+')',
+     'Total to collect: '+money(total)];
+    const note=(cartNote&&!cartNote.includes('COD order')?cartNote+'\n':'')+noteLines.join('\n');
+    const upd=await ecoCartPost('/cart/update.js',{
+     attributes:{'Payment':'Cash on delivery','Customer name':customer.name,
+      'Phone':customer.phone,'Address':customer.address,'District':customer.district,
+      'Thana':customer.thana,'Delivery zone':(zone()==='inside'?'Inside':'Outside')+' Dhaka'},
+     note:note});
+    if(!upd.ok)throw new Error('Could not save your details. Please try again.');
+    ecoApplyCartSections(upd.data);
+    const badge=document.querySelector('.cart-count');
+    if(badge&&toAdd.length)ecoBadge(toAdd.reduce((s,i)=>s+i.quantity,0));
+    showThanks(customer,false,'');
+   }
+  }catch(err){
+   formError.textContent=err.message||'Something went wrong. Please try again.';
+   formError.hidden=false;
+  }
+  placing=false;confirmBtn.disabled=false;confirmBtn.classList.remove('is-pending');
+  renderTotals();
+ });
+})();

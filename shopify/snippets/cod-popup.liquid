@@ -1,0 +1,122 @@
+{%- comment -%}
+  COD order popup (eSolver / Releasit style): one short form instead of the
+  full Shopify checkout journey. Opened by any [data-ecomate-cod-open]
+  button (product page Order now, sticky bar, bag drawer, cart page).
+  Theme settings → COD order popup controls heading, delivery charges,
+  upsell and the optional EcoMate app endpoint. Without an endpoint the
+  form saves the customer details as cart attributes + order note and the
+  thank-you step hands over to Shopify checkout (a theme alone cannot
+  create a Shopify order); with an endpoint the app creates the order and
+  the thank-you step confirms it. Disabled in settings = buttons keep
+  their plain /checkout behaviour.
+{%- endcomment -%}
+{%- if settings.cod_popup_enabled != false -%}
+{%- assign districts = 'Bagerhat,Bandarban,Barguna,Barishal,Bhola,Bogura,Brahmanbaria,Chandpur,Chapainawabganj,Chattogram,Chuadanga,Cox’s Bazar,Cumilla,Dhaka,Dinajpur,Faridpur,Feni,Gaibandha,Gazipur,Gopalganj,Habiganj,Jamalpur,Jashore,Jhalokati,Jhenaidah,Joypurhat,Khagrachhari,Khulna,Kishoreganj,Kurigram,Kushtia,Lakshmipur,Lalmonirhat,Madaripur,Magura,Manikganj,Meherpur,Moulvibazar,Munshiganj,Mymensingh,Naogaon,Narail,Narayanganj,Narsingdi,Natore,Netrokona,Nilphamari,Noakhali,Pabna,Panchagarh,Patuakhali,Pirojpur,Rajbari,Rajshahi,Rangamati,Rangpur,Satkhira,Shariatpur,Sherpur,Sirajganj,Sunamganj,Sylhet,Tangail,Thakurgaon' | split: ',' -%}
+<dialog class="cod-popup" data-cod-popup aria-labelledby="CodPopupTitle">
+  <div class="cod-popup__panel">
+    <header class="cod-popup__head">
+      <div>
+        <h2 id="CodPopupTitle">{{ settings.cod_popup_heading | default: 'Cash on delivery' }}</h2>
+        {%- if settings.cod_popup_subtext != blank -%}<p>{{ settings.cod_popup_subtext }}</p>{%- endif -%}
+      </div>
+      <button type="button" class="cod-popup__close" data-cod-close aria-label="Close">{% render 'icon', name: 'x', size: 18 %}</button>
+    </header>
+
+    <form class="cod-popup__form" data-cod-form novalidate>
+      <div class="cod-popup__body">
+        <ul class="cod-items" data-cod-items></ul>
+
+        {%- if settings.cod_show_upsell != false -%}
+        <div class="cod-upsell" data-cod-upsell hidden>
+          <h3>{{ settings.cod_upsell_heading | default: 'Add to your order' }}</h3>
+          <div data-cod-upsell-list></div>
+        </div>
+        {%- endif -%}
+
+        <div class="cod-fields">
+          <div class="cod-field">
+            <label for="CodName">Your name</label>
+            <input id="CodName" name="name" type="text" autocomplete="name" placeholder="Full name" required>
+            <span class="cod-field__error" data-cod-error="name" hidden></span>
+          </div>
+          <div class="cod-field">
+            <label for="CodPhone">Mobile number</label>
+            <input id="CodPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX" required>
+            <span class="cod-field__error" data-cod-error="phone" hidden></span>
+          </div>
+          <div class="cod-field cod-field--wide">
+            <label for="CodAddress">Full address</label>
+            <textarea id="CodAddress" name="address" rows="2" autocomplete="street-address" placeholder="House, road, area" required></textarea>
+            <span class="cod-field__error" data-cod-error="address" hidden></span>
+          </div>
+          <div class="cod-field">
+            <label for="CodDistrict">District</label>
+            <select id="CodDistrict" name="district" required>
+              <option value="">Select district</option>
+              {%- for d in districts -%}<option value="{{ d }}">{{ d }}</option>{%- endfor -%}
+            </select>
+            <span class="cod-field__error" data-cod-error="district" hidden></span>
+          </div>
+          <div class="cod-field">
+            <label for="CodThana">Thana / Upazila</label>
+            <input id="CodThana" name="thana" type="text" autocomplete="address-level2" placeholder="Thana / Upazila" required>
+            <span class="cod-field__error" data-cod-error="thana" hidden></span>
+          </div>
+        </div>
+
+        <fieldset class="cod-zone">
+          <legend>Delivery area</legend>
+          <label class="cod-zone__option">
+            <input type="radio" name="cod-zone" value="inside" data-cod-zone>
+            <span>Inside Dhaka</span>
+            <strong data-cod-zone-price="inside"></strong>
+          </label>
+          <label class="cod-zone__option">
+            <input type="radio" name="cod-zone" value="outside" data-cod-zone checked>
+            <span>Outside Dhaka</span>
+            <strong data-cod-zone-price="outside"></strong>
+          </label>
+        </fieldset>
+
+        <dl class="cod-totals">
+          <div><dt>Subtotal</dt><dd data-cod-subtotal>—</dd></div>
+          <div><dt>Delivery charge</dt><dd data-cod-delivery>—</dd></div>
+          <div class="cod-totals__grand"><dt>Total (pay on delivery)</dt><dd data-cod-total>—</dd></div>
+        </dl>
+
+        <p class="cod-popup__error" data-cod-form-error role="alert" hidden></p>
+      </div>
+
+      <footer class="cod-popup__foot">
+        <button type="submit" class="btn btn--black cod-popup__confirm" data-cod-confirm>
+          {% render 'icon', name: 'banknote', size: 16 %}
+          <span data-cod-confirm-label>{{ settings.cod_confirm_label | default: 'Confirm order' }}</span>
+        </button>
+        {%- assign trust = '' -%}
+        {%- if settings.show_cod and settings.cod_text != blank -%}{%- assign trust = settings.cod_text -%}{%- endif -%}
+        {%- if settings.delivery_text != blank -%}{%- if trust != '' -%}{%- assign trust = trust | append: ' · ' -%}{%- endif -%}{%- assign trust = trust | append: settings.delivery_text -%}{%- endif -%}
+        {%- if settings.exchange_text != blank -%}{%- if trust != '' -%}{%- assign trust = trust | append: ' · ' -%}{%- endif -%}{%- assign trust = trust | append: settings.exchange_text -%}{%- endif -%}
+        {%- if trust != '' -%}<p class="cod-popup__trust">{{ trust }}</p>{%- endif -%}
+      </footer>
+    </form>
+
+    <div class="cod-thanks" data-cod-thanks hidden>
+      <span class="cod-thanks__icon" aria-hidden="true">{% render 'icon', name: 'check', size: 26 %}</span>
+      <h2 data-cod-thanks-title>Thank you!</h2>
+      <p data-cod-thanks-text></p>
+      <dl class="cod-totals cod-thanks__summary" data-cod-thanks-summary></dl>
+      <a class="btn btn--black cod-popup__confirm" href="/checkout" data-cod-thanks-checkout>Complete order at checkout</a>
+      <button type="button" class="btn btn--outline cod-thanks__continue" data-cod-close>Continue shopping</button>
+    </div>
+  </div>
+  <script type="application/json" data-cod-config>{
+    "insideCharge": {{ settings.cod_delivery_inside | default: 60 | json }},
+    "outsideCharge": {{ settings.cod_delivery_outside | default: 120 | json }},
+    "freeOver": {{ settings.free_shipping_threshold | default: 0 | json }},
+    "showUpsell": {% if settings.cod_show_upsell != false %}true{% else %}false{% endif %},
+    "endpoint": {{ settings.cod_order_endpoint | default: '' | json }},
+    "confirmLabel": {{ settings.cod_confirm_label | default: 'Confirm order' | json }},
+    "thankYouText": {{ settings.cod_thank_you_text | default: 'We will call you to confirm your order before delivery.' | json }}
+  }</script>
+</dialog>
+{%- endif -%}

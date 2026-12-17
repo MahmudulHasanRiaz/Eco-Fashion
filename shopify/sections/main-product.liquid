@@ -1,5 +1,5 @@
 {% assign eco_coll = nil %}{% for c in product.collections %}{% unless c.title == 'Home page' or c.handle == 'frontpage' %}{% assign eco_coll = c %}{% break %}{% endunless %}{% endfor %}
-<section class="container section pdp-page pdp-page--gallery-{{ section.settings.gallery_layout | default: 'thumbs' }}">
+<section class="container section pdp-page pdp-page--gallery-{{ section.settings.gallery_layout | default: 'thumbs' }}" data-product-id="{{ product.id }}">
 {% if section.settings.show_breadcrumb != false %}<nav aria-label="Breadcrumb" class="breadcrumb"><a href="{{ routes.root_url }}">Home</a><span aria-hidden="true">/</span><a href="{{ routes.all_products_collection_url }}">Shop</a>{% if eco_coll and eco_coll.title != blank and eco_coll.url != blank %}<span aria-hidden="true">/</span><a href="{{ eco_coll.url }}">{{ eco_coll.title }}</a>{% endif %}</nav>{% endif %}
 <div class="pdp">
 <div class="pdp__gallery-wrap">

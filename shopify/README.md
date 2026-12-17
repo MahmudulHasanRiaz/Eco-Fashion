@@ -160,6 +160,15 @@ into checkout automatically. Match them once, by hand:
    method itself lives here. Delivery zones/rates: Settings → Shipping
    and delivery (the bag's free-delivery bar is display-only; the real
    free-shipping rate must exist here).
+   **COD order popup**: Order now (COD) buttons open a short form
+   (name, phone, address, district, thana, quantity, upsell, inside/
+   outside Dhaka delivery charge, live total, thank-you step) —
+   Theme settings → COD order popup. Keep its delivery charges equal
+   to the shipping rates above. With no app endpoint set, the form
+   saves the details as cart attributes + order note and the customer
+   completes at Shopify checkout (a theme alone cannot create an
+   order); set the EcoMate app endpoint there once the app can create
+   COD orders and the popup places the order itself.
 5. **Policies**: Settings → Policies (shipping, refund, privacy, terms)
    — footer/page links appear automatically once filled; checkout shows
    them too. Until a policy is filled, the footer falls back to a page

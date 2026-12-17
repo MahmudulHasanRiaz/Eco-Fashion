@@ -132,6 +132,75 @@
     ]
   },
   {
+    "name": "COD order popup",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Order now (COD) buttons open a short cash-on-delivery form (name, phone, address, district, thana) with quantity, upsell and delivery charge. Without an app endpoint the details are saved on the cart as attributes + order note and the customer completes the order at Shopify checkout — a theme alone cannot create a Shopify order. Set the EcoMate app endpoint (app proxy path) once the app can create COD orders and the popup will place the order itself. Delivery charges here are what the popup shows; keep them the same as Settings → Shipping and delivery rates."
+      },
+      {
+        "type": "checkbox",
+        "id": "cod_popup_enabled",
+        "label": "Enable COD order popup",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "cod_popup_heading",
+        "label": "Popup heading",
+        "default": "Cash on delivery"
+      },
+      {
+        "type": "text",
+        "id": "cod_popup_subtext",
+        "label": "Popup subtext (blank hides it)",
+        "default": "Fill in your details — pay cash when your order arrives."
+      },
+      {
+        "type": "number",
+        "id": "cod_delivery_inside",
+        "label": "Delivery charge inside Dhaka (BDT)",
+        "default": 60
+      },
+      {
+        "type": "number",
+        "id": "cod_delivery_outside",
+        "label": "Delivery charge outside Dhaka (BDT)",
+        "default": 120
+      },
+      {
+        "type": "checkbox",
+        "id": "cod_show_upsell",
+        "label": "Show upsell products in popup",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "cod_upsell_heading",
+        "label": "Upsell heading",
+        "default": "Add to your order"
+      },
+      {
+        "type": "text",
+        "id": "cod_confirm_label",
+        "label": "Confirm button label",
+        "default": "Confirm order"
+      },
+      {
+        "type": "textarea",
+        "id": "cod_thank_you_text",
+        "label": "Thank-you text",
+        "default": "We will call you to confirm your order before delivery."
+      },
+      {
+        "type": "text",
+        "id": "cod_order_endpoint",
+        "label": "EcoMate COD order endpoint (app proxy path, blank = checkout)",
+        "info": "Example: /apps/ecomate/cod-order. Leave blank until the EcoMate app endpoint is live."
+      }
+    ]
+  },
+  {
     "name": "Store info",
     "settings": [
       {

@@ -45,6 +45,7 @@ html[data-theme="dark"] .bag-page input,html[data-theme="dark"] .bag-page textar
 <form class="bag-discount" data-discount-form>
 <input type="text" name="discount" placeholder="Discount code" aria-label="Discount code" autocomplete="off">
 <button class="btn btn--outline" type="submit">Apply</button></form>
+{% if settings.cod_popup_enabled != false %}<a class="btn btn--black" href="/checkout" data-ecomate-cod-open>{% render 'icon', name: 'zap', size: 15 %}Order now (COD)</a>{% endif %}
 <a class="btn" href="/checkout" data-checkout-link>{{ 'general.checkout' | t }}</a>
         <a class="btn btn--outline" href="{{ routes.all_products_collection_url }}">Continue shopping</a>{% capture wa_url %}{% render 'whatsapp-url', text: 'Hello, I need help with my bag.' %}{% endcapture %}{% assign wa_url = wa_url | strip %}{% if wa_url != blank %}<a class="btn btn--outline" href="{{ wa_url }}" target="_blank" rel="noopener">{% render 'icon', name: 'message-circle', size: 15 %} WhatsApp help with this bag</a>{% endif %}
       </aside>
