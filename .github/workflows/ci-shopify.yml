@@ -1,5 +1,6 @@
 name: CI · Shopify theme
 on:
+  workflow_call:
   push:
     paths: ["shopify/**", ".github/scripts/validate-shopify.py", ".github/workflows/ci-shopify.yml"]
   pull_request:
@@ -30,3 +31,4 @@ jobs:
           name: eco-fashion-shopify-theme
           path: eco-fashion-shopify-theme.zip
           if-no-files-found: error
+

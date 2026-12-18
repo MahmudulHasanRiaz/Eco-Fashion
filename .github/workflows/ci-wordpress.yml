@@ -1,5 +1,6 @@
 name: CI · WordPress theme
 on:
+  workflow_call:
   push:
     paths: ["wordpress/**", ".github/workflows/ci-wordpress.yml"]
   pull_request:
@@ -37,3 +38,4 @@ jobs:
           name: eco-fashion-wordpress-theme
           path: eco-fashion-wordpress-theme.zip
           if-no-files-found: error
+

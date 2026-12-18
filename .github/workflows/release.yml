@@ -1,41 +1,157 @@
-name: Release · project zips
+name: Release · latest downloads
+
+# Every push to main: all three CI workflows must pass for that exact
+# commit first (reusable workflows below). Only then are the three zips
+# rebuilt and published to the rolling "latest" GitHub Release, replacing
+# the previous assets — so the Release page always holds the newest
+# Next.js project, Shopify theme and WordPress theme, each downloadable
+# separately. If any CI fails, the release is not touched.
+# A v* tag still creates its own permanent versioned release as before.
+
 on:
   push:
     branches: [main]
     tags: ["v*"]
   workflow_dispatch:
+
 permissions:
-  contents: write
+  contents: read
+
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref == 'refs/heads/main' }}
+  cancel-in-progress: false
+
 jobs:
-  zips:
+  ci-nextjs:
+    name: CI · Next.js
+    uses: ./.github/workflows/ci-nextjs.yml
+    permissions:
+      contents: read
+
+  ci-shopify:
+    name: CI · Shopify theme
+    uses: ./.github/workflows/ci-shopify.yml
+    permissions:
+      contents: read
+
+  ci-wordpress:
+    name: CI · WordPress theme
+    uses: ./.github/workflows/ci-wordpress.yml
+    permissions:
+      contents: read
+
+  release:
+    name: Build zips + publish release
+    needs: [ci-nextjs, ci-shopify, ci-wordpress]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-      - name: Validate Shopify theme
-        run: python3 .github/scripts/validate-shopify.py shopify
-      - name: Build zips
+
+      - name: Read versions from each project
+        id: versions
         run: |
-          (cd nextjs && zip -qr ../eco-fashion-nextjs.zip . -x 'node_modules/*' '.next/*' 'test-results/*' 'playwright-report/*' 'coverage/*' '.env' '.env.local' '.env.production' '.env.development' '*.log' '*.tsbuildinfo' '.DS_Store' '.github/*')
-          (cd wordpress && zip -qr ../eco-fashion-wordpress-theme.zip eco-fashion)
-          (cd shopify && zip -qr ../eco-fashion-shopify-theme.zip . -x '.*')
+          next_v=$(python3 -c "import json;print(json.load(open('nextjs/package.json'))['version'])")
+          wp_v=$(grep -m1 '^Version:' wordpress/eco-fashion/style.css | awk '{print $2}')
+          shop_v=$(python3 -c "import json;d=json.load(open('shopify/config/settings_schema.json'));print(next(s['theme_version'] for s in d if s.get('name')=='theme_info'))")
+          echo "next=$next_v" >> "$GITHUB_OUTPUT"
+          echo "wordpress=$wp_v" >> "$GITHUB_OUTPUT"
+          echo "shopify=$shop_v" >> "$GITHUB_OUTPUT"
+          echo "Next.js v$next_v · WordPress v$wp_v · Shopify v$shop_v"
+
+      - name: Build the three zips
+        env:
+          NEXT_ZIP: eco-fashion-nextjs-v${{ steps.versions.outputs.next }}.zip
+          WP_ZIP: eco-fashion-wordpress-theme-v${{ steps.versions.outputs.wordpress }}.zip
+          SHOP_ZIP: eco-fashion-shopify-theme-v${{ steps.versions.outputs.shopify }}.zip
+        run: |
+          (cd nextjs && zip -qr "../$NEXT_ZIP" . -x 'node_modules/*' '.next/*' 'test-results/*' 'playwright-report/*' 'coverage/*' '.env' '.env.local' '.env.production' '.env.development' '*.log' '*.tsbuildinfo' '.DS_Store' '.github/*')
+          (cd wordpress && zip -qr "../$WP_ZIP" eco-fashion)
+          (cd shopify && zip -qr "../$SHOP_ZIP" . -x '.*')
           ls -lh eco-fashion-*.zip
+          sha256sum eco-fashion-*.zip | tee checksums.txt
+
       - uses: actions/upload-artifact@v4
         with:
           name: eco-fashion-zips-${{ github.ref_name }}-${{ github.sha }}
-          path: |
-            eco-fashion-nextjs.zip
-            eco-fashion-wordpress-theme.zip
-            eco-fashion-shopify-theme.zip
+          path: eco-fashion-*.zip
           if-no-files-found: error
           retention-days: 90
-      - name: Publish GitHub Release (tags only)
+
+      - name: Write release notes
+        env:
+          NEXT_ZIP: eco-fashion-nextjs-v${{ steps.versions.outputs.next }}.zip
+          WP_ZIP: eco-fashion-wordpress-theme-v${{ steps.versions.outputs.wordpress }}.zip
+          SHOP_ZIP: eco-fashion-shopify-theme-v${{ steps.versions.outputs.shopify }}.zip
+          NEXT_V: ${{ steps.versions.outputs.next }}
+          WP_V: ${{ steps.versions.outputs.wordpress }}
+          SHOP_V: ${{ steps.versions.outputs.shopify }}
+        run: |
+          {
+            echo "## Eco Fashion — latest downloads"
+            echo ""
+            echo "তিনটা project-এর সর্বশেষ version, আলাদা আলাদা download করা যাবে। সবগুলোই একই commit থেকে, তিনটা CI (Next.js, Shopify, WordPress) pass হওয়ার পর automatic তৈরি।"
+            echo ""
+            echo "| File | কী | Version |"
+            echo "|---|---|---|"
+            echo "| \`$NEXT_ZIP\` | Custom Next.js store | v$NEXT_V |"
+            echo "| \`$SHOP_ZIP\` | Shopify theme | v$SHOP_V |"
+            echo "| \`$WP_ZIP\` | WordPress (WooCommerce) theme | v$WP_V |"
+            echo ""
+            echo "### Install"
+            echo "- **Next.js:** zip unzip করে hosting-এ upload, তারপর \`npm install\` ও build/deploy (বিস্তারিত repo-র \`nextjs/docs/\`-এ)।"
+            echo "- **Shopify:** Admin → Online Store → Themes → Add theme → Upload zip file, তারপর Publish।"
+            echo "- **WordPress:** wp-admin → Appearance → Themes → Add New → Upload Theme → zip select → Install → Activate (আগের version থাকলে Replace)।"
+            echo ""
+            echo "---"
+            echo "- Commit: [\`${GITHUB_SHA::8}\`](https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA})"
+            echo "- Built: $(TZ=Asia/Dhaka date '+%Y-%m-%d %H:%M') (Asia/Dhaka)"
+            echo "- CI: Next.js ✅ · Shopify ✅ · WordPress ✅"
+            echo ""
+            echo "SHA256:"
+            echo '```'
+            cat checksums.txt
+            echo '```'
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: Publish rolling "latest" release (main)
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Create the rolling release once; afterwards update it in place
+          # so its URL never changes.
+          if ! gh release view latest >/dev/null 2>&1; then
+            gh release create latest --target "$GITHUB_SHA" \
+              --title "Latest — Eco Fashion downloads" \
+              --notes-file release-notes.md
+          fi
+          # Remove previous assets (names change when a version bumps,
+          # so clobber alone would leave stale zips behind).
+          for id in $(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/latest" --jq '.assets[].id'); do
+            gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${id}"
+          done
+          gh release upload latest eco-fashion-*.zip --clobber
+          gh release edit latest \
+            --title "Latest — Eco Fashion downloads" \
+            --notes-file release-notes.md
+          # Move the "latest" tag to this commit.
+          gh api -X PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/latest" \
+            -f sha="$GITHUB_SHA" -F force=true >/dev/null \
+            || gh api -X POST "repos/${GITHUB_REPOSITORY}/git/refs" \
+                 -f ref="refs/tags/latest" -f sha="$GITHUB_SHA" >/dev/null
+          gh release view latest
+
+      - name: Publish versioned release (v* tag)
         if: startsWith(github.ref, 'refs/tags/v')
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
-          gh release upload "$GITHUB_REF_NAME" eco-fashion-nextjs.zip eco-fashion-wordpress-theme.zip eco-fashion-shopify-theme.zip --clobber
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || \
+            gh release create "$GITHUB_REF_NAME" \
+              --title "Eco Fashion $GITHUB_REF_NAME" \
+              --notes-file release-notes.md
+          gh release upload "$GITHUB_REF_NAME" eco-fashion-*.zip --clobber

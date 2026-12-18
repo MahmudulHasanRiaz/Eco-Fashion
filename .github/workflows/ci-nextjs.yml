@@ -1,5 +1,6 @@
 name: CI · Next.js
 on:
+  workflow_call:
   push:
     paths: ["nextjs/**", ".github/workflows/ci-nextjs.yml"]
   pull_request:
@@ -33,3 +34,4 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+

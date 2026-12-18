@@ -130,14 +130,23 @@ Themes → Add theme → Upload zip. Details in
 
 ## Downloading one project as a zip
 
-Every push to `main` builds three ready-to-upload zips automatically
-(GitHub → **Actions** → latest **Release · project zips** run → **Artifacts**):
+**Latest downloads (always up to date):**
+https://github.com/MahmudulHasanRiaz/Eco-Fashion/releases/tag/latest
 
-- `eco-fashion-nextjs.zip` — the Next.js store, `package.json` at the zip
-  root, no `node_modules`/`.next`. Upload this to your Node host
-  (e.g. Hostinger) and redeploy.
-- `eco-fashion-wordpress-theme.zip` — WordPress theme upload zip.
-- `eco-fashion-shopify-theme.zip` — Shopify theme upload zip.
+Every push to `main` runs all three CI workflows (Next.js, Shopify,
+WordPress). Only when all three pass are the three zips rebuilt and
+published to that rolling **latest** release, replacing the previous
+files — so it always holds the newest version of each project, each
+downloadable separately:
 
-Tagged releases (`v*`) also attach the same three zips to the GitHub
-Release, so a permanent download link exists for each version.
+- `eco-fashion-nextjs-v<version>.zip` — the Next.js store,
+  `package.json` at the zip root, no `node_modules`/`.next`. Upload
+  this to your Node host (e.g. Hostinger) and redeploy.
+- `eco-fashion-shopify-theme-v<version>.zip` — Shopify theme upload zip
+  (theme files at the zip root).
+- `eco-fashion-wordpress-theme-v<version>.zip` — WordPress theme upload
+  zip (`eco-fashion/` folder at the zip root).
+
+If any CI fails, the release is left untouched. Tagged releases
+(`v*`) still create their own permanent versioned release with the
+same three zips.
