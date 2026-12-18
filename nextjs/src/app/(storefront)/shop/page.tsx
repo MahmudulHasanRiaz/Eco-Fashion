@@ -259,7 +259,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   // Archive chips keep a 40px tap target at every width.
   const compactChip = "!min-h-10 !px-3 !text-[13px] sm:!px-3.5 sm:!text-sm";
   const viewBtn = (active: boolean) =>
-    `grid h-10 w-10 place-items-center rounded-[5px] focus-visible:outline-2 focus-visible:outline-ring ${active ? "bg-brand text-brand-foreground" : "hover:bg-surface-hover"}`;
+    `grid h-10 w-10 place-items-center rounded-[4px] focus-visible:outline-2 focus-visible:outline-ring ${active ? "bg-brand text-brand-foreground" : "hover:bg-surface-hover"}`;
   // Category chips: roots on /shop; children (or siblings) inside a category.
   const chipCategories = invalidCategory
     ? categories.filter((c) => !c.parentId && c.count > 0)

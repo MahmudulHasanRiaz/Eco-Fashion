@@ -69,7 +69,7 @@ export function buildAuthEmail(input: {
 <p style="font-size:18px;font-weight:700">${esc(store)}</p>
 <p>Hello ${esc(input.name || "there")},</p>
 <p>${esc(intro)}</p>
-<p><a href="${esc(input.url)}" style="display:inline-block;background:#111;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600">${esc(action)}</a></p>
+<p><a href="${esc(input.url)}" style="display:inline-block;background:#111;color:#fff;padding:12px 20px;border-radius:4px;text-decoration:none;font-weight:600">${esc(action)}</a></p>
 <p style="font-size:13px;color:#555">Or open this link: ${esc(input.url)}</p>
 <p style="font-size:13px;color:#555">${esc(expiry)} If you did not ask for this, you can ignore this email.</p>
 ${support ? `<p style="font-size:13px;color:#555">${esc(support)}</p>` : ""}

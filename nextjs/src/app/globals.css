@@ -24,14 +24,14 @@
   :root { --header-h: 3.5rem; --text-body: 1rem; --leading-body: 1.5; }
 }
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-/* Radius scale (ASOS geometry): controls/cards <= 10px, panels 12px max.
-   Overrides Tailwind defaults (xl was 12px, 2xl 16px) everywhere. */
+/* Radius scale (Boss rule): sm/md/lg 4px max, xl/2xl (dialogs) 6px.
+   Pills/dots use rounded-full. Overrides Tailwind defaults everywhere. */
 @theme {
-  --radius-sm: 0.375rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.625rem;
-  --radius-2xl: 0.75rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.375rem;
 }
 @theme inline {
   --color-brand: var(--brand);

@@ -207,7 +207,7 @@
         "type": "textarea",
         "id": "address",
         "label": "Address (footer address box)",
-        "default": "Mostul, 300 Feet Purbachal Express Highway, Dhaka-1229"
+        "default": ""
       },
       {
         "type": "text",
@@ -228,25 +228,25 @@
         "type": "url",
         "id": "facebook",
         "label": "Facebook URL (footer social)",
-        "default": "https://www.facebook.com/"
+        "default": ""
       },
       {
         "type": "url",
         "id": "instagram",
         "label": "Instagram URL (footer social)",
-        "default": "https://www.instagram.com/"
+        "default": ""
       },
       {
         "type": "url",
         "id": "tiktok",
         "label": "TikTok URL (footer social)",
-        "default": "https://www.tiktok.com/"
+        "default": ""
       },
       {
         "type": "url",
         "id": "youtube",
         "label": "YouTube URL (footer social)",
-        "default": "https://www.youtube.com/"
+        "default": ""
       }
     ]
   },
