@@ -129,7 +129,10 @@ describe("brand wiring", () => {
     expect(read("src/app/layout.tsx")).toContain("config.theme.favicon");
     const manifest = read("src/app/manifest.ts");
     expect(manifest).toContain("config.theme.favicon");
-    expect(manifest).toContain("image/svg+xml");
+    // Install icons are generated PNGs from that favicon (lib/pwa.ts),
+    // never the bundled demo PNGs.
+    expect(manifest).toContain("buildPwaManifest");
+    expect(manifest).not.toContain("/icons/icon-");
   });
   it("demo seed applies the brand insert-only", () => {
     const seed = read("src/server/demo/seed-demo.ts");

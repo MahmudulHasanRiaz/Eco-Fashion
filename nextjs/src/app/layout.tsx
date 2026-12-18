@@ -5,6 +5,7 @@ import { loadStoreConfig } from "@/server/settings/load";
 import { SwRegister } from "@/components/storefront/SwRegister";
 import { ToastProvider } from "@/components/ui/toast";
 import { siteUrl } from "@/lib/seo";
+import { deriveShortName, pwaIconUrl } from "@/lib/pwa";
 
 /* Curated font set (admin picks one id in Settings — see theme/fonts.ts).
    next/font self-hosts + subsets; a face downloads only when used. */
@@ -51,12 +52,15 @@ export async function generateMetadata(): Promise<Metadata> {
       images: config.theme.logo ? [config.theme.logo] : undefined,
     },
     robots: { index: true, follow: true },
+    // iOS install identity from configuration too (name + generated icon).
+    appleWebApp: { capable: true, title: deriveShortName(config.storeName), statusBarStyle: "default" },
     icons: config.theme.favicon
       ? {
           icon: [{ url: config.theme.favicon, ...(config.theme.favicon.endsWith(".svg") ? { type: "image/svg+xml" } : {}) }],
-          apple: config.theme.favicon,
+          apple: pwaIconUrl({ storeName: config.storeName, description: "", brandColor: config.theme.brandColor, mode: config.theme.mode, favicon: config.theme.favicon }, 192),
         }
-      : { icon: "/icons/icon-192.png", apple: "/icons/icon-192.png" },
+      : { icon: pwaIconUrl({ storeName: config.storeName, description: "", brandColor: config.theme.brandColor, mode: config.theme.mode, favicon: "" }, 192),
+          apple: pwaIconUrl({ storeName: config.storeName, description: "", brandColor: config.theme.brandColor, mode: config.theme.mode, favicon: "" }, 192) },
   };
 }
 export async function generateViewport(): Promise<Viewport> {

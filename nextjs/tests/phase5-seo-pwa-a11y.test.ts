@@ -40,13 +40,16 @@ describe("SEO origin + JSON-LD safety", () => {
 });
 
 describe("PWA manifest + icons", () => {
-  it("192/512/maskable icons exist and are declared", () => {
-    for (const f of ["public/icons/icon-192.png", "public/icons/icon-512.png", "public/icons/icon-maskable-512.png"]) {
-      expect(existsSync(path.join(process.cwd(), f)), f).toBe(true);
-    }
+  it("192/512/maskable icons are generated from configuration, never bundled", () => {
+    // Boss 2026-12-19: install identity = configuration (name/icon/colours);
+    // bundled demo PNGs must not be offered to an installer.
     const manifest = read("src/app/manifest.ts");
-    expect(manifest).toContain('"192x192"');
-    expect(manifest).toContain('purpose: "maskable"');
+    expect(manifest).toContain("buildPwaManifest");
+    expect(manifest).not.toContain("/icons/icon-");
+    const builder = read("src/lib/pwa.ts");
+    expect(builder).toContain("${size}x${size}");
+    expect(builder).toContain('"maskable"');
+    expect(existsSync(path.join(process.cwd(), "src/app/pwa-icon/route.ts"))).toBe(true);
   });
   it("SW is versioned with offline fallback", () => {
     const sw = read("public/sw.js");
