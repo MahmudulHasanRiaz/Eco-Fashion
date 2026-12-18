@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ci-nextjs-${{ github.ref }}
+  group: ci-nextjs-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   verify:

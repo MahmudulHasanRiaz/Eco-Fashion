@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ci-wordpress-${{ github.ref }}
+  group: ci-wordpress-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   verify:
