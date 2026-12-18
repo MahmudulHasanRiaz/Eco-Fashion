@@ -1577,3 +1577,14 @@ html[data-theme="dark"] .cod-field input,html[data-theme="dark"] .cod-field sele
 }
 @media(max-width:380px){.cod-fields{grid-template-columns:1fr}.cod-zone{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.cod-popup{transition:none}}
+
+/* Footer newsletter (parity: signup in footer, merchant can hide) */
+.footer__newsletter{margin-top:14px;max-width:360px}
+.footer__newsletter h3{margin:0 0 4px;font-size:15px}
+.footer__newsletter p{margin:0 0 8px;color:var(--muted);font-size:13px;line-height:1.4}
+.footer__newsletter-form{display:flex;gap:6px}
+.footer__newsletter-form input[type=email]{flex:1;min-width:0;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:inherit;font:inherit}
+.footer__newsletter-form .btn{min-height:40px;padding-inline:16px}
+.footer__newsletter-msg{font-size:13px}
+.footer__newsletter-msg--error{color:var(--danger,#c81e1e)}
+@media(max-width:767px){.footer__newsletter{margin-inline:auto;text-align:center}.footer__newsletter-form{text-align:left}}

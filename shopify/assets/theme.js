@@ -579,7 +579,7 @@ function dedupeReco(){
   }catch(_){if(my===seq)location.href=url;}
   finally{if(my===seq)ecoProgress(false);}}
  sec.addEventListener('submit',e=>{
-  const f=e.target.closest('#ArchiveFilters,[data-archive-form],.search-page__form');if(!f)return;
+  const f=e.target.closest('#ArchiveFilters,#SearchFilters,[data-archive-form],.search-page__form');if(!f)return;
   e.preventDefault();
   const params=new URLSearchParams();
   new FormData(f).forEach((v,k)=>{if(v!==''&&v!=null)params.append(k,v);});

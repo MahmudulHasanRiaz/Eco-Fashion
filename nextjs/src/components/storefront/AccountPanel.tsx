@@ -370,7 +370,7 @@ export function AccountPanel({ isAdmin = false, view = "overview" }: { isAdmin?:
           {([
             [Package, "Track every order and buy again in one tap"],
             [MapPin, "Saved addresses for faster checkout"],
-            [Heart, "Wishlist that follows you"],
+            [Heart, "Wishlist saved on this device"],
           ] as const).map(([Icon, text]) => (
             <li key={text} className="flex items-center gap-2.5">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-surface"><Icon size={17} aria-hidden /></span>

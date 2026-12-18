@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShoppingBag, X, Zap } from "lucide-react";
+import { ShoppingBag, Star, X, Zap } from "lucide-react";
 import type { ProductSummary } from "@/features/catalog/types";
 import { formatMoney } from "@/lib/money";
 import { useCart } from "@/features/cart/CartProvider";
@@ -28,9 +28,13 @@ export interface SheetVariant {
 export function QuickAddSheet({
   product,
   onClose,
+  mode = "quick-add",
 }: {
   product: ProductSummary;
   onClose: () => void;
+  /** quick-view = eye button parity with WP/Shopify: big image + rating
+   *  on top of the same variant sheet. */
+  mode?: "quick-add" | "quick-view";
 }) {
   const uid = useId().replace(/[:]/g, "");
   const { add, currencySymbol } = useCart();
@@ -140,7 +144,7 @@ export function QuickAddSheet({
       className="fixed inset-0 z-(--z-dialog)"
       role="dialog"
       aria-modal="true"
-      aria-label={`Quick add ${product.name}`}
+      aria-label={`${mode === "quick-view" ? "Quick view" : "Quick add"} ${product.name}`}
     >
       <button
         aria-label="Close"
@@ -148,8 +152,11 @@ export function QuickAddSheet({
         onClick={onClose}
       />
       <div className="absolute inset-x-0 bottom-0 box-border max-h-[85dvh] w-full overflow-y-auto overflow-x-hidden rounded-t-lg bg-background p-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:p-4 sm:inset-x-auto sm:left-1/2 sm:top-1/2 sm:bottom-auto sm:w-full sm:max-w-md sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg">
+        {mode === "quick-view" && headerImage ? (
+          <img src={headerImage} alt={product.name} className="product-image mb-3 max-h-[46dvh] w-full rounded-md object-cover" />
+        ) : null}
         <div className="flex items-start gap-3">
-          {headerImage ? (
+          {mode === "quick-view" ? null : headerImage ? (
             <img
               src={headerImage}
               alt=""
@@ -161,6 +168,18 @@ export function QuickAddSheet({
           <div className="min-w-0 flex-1">
             <p className="font-bold leading-snug [overflow-wrap:anywhere]">{product.name}</p>
             <p className="mt-0.5 text-sm font-semibold tabular-nums">{priceLabel}</p>
+            {mode === "quick-view" && (product.brand || (product.rating != null && (product.ratingCount ?? 0) > 0)) ? (
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                {product.brand ? <span>{product.brand}</span> : null}
+                {product.rating != null && (product.ratingCount ?? 0) > 0 ? (
+                  <span className="inline-flex items-center gap-1 tabular-nums">
+                    <Star size={11} aria-hidden className="fill-accent text-accent" />
+                    <span className="font-medium text-foreground">{product.rating.toFixed(1)}</span>
+                    <span>({product.ratingCount})</span>
+                  </span>
+                ) : null}
+              </p>
+            ) : null}
             <p role="status" className="mt-0.5 text-xs text-muted-foreground">
               {variants === null
                 ? "Loading options…"

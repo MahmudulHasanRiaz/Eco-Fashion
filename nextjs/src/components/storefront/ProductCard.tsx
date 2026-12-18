@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Check, Heart, Plus, Star } from "lucide-react";
+import { Check, Eye, Heart, Plus, Star } from "lucide-react";
 import { ProductPlaceholder } from "./ProductPlaceholder";
 import type { ProductSummary } from "@/features/catalog/types";
 import { sizeRangeLabel } from "@/features/catalog/size-order";
@@ -36,11 +36,12 @@ function Placeholder({ name }: { name: string }) {
 export function ProductCard({ product, layout = "grid" }: { product: ProductSummary; layout?: "grid" | "list" }) {
   const { add, wishlist, toggleWishlist, currencySymbol } = useCart();
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetMode, setSheetMode] = useState<"quick-add" | "quick-view">("quick-add");
   const [added, setAdded] = useState(false);
   const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (addedTimer.current) clearTimeout(addedTimer.current); }, []);
   const sheet = sheetOpen ? (
-    <QuickAddSheet product={product} onClose={() => setSheetOpen(false)} />
+    <QuickAddSheet product={product} mode={sheetMode} onClose={() => setSheetOpen(false)} />
   ) : null;
   const toast = useToast();
   // Single-variant quick-add adds the default variant: show ITS price, not a
@@ -102,7 +103,7 @@ export function ProductCard({ product, layout = "grid" }: { product: ProductSumm
         aria-label={instant ? `Add ${product.name} to bag` : `Quick add ${product.name}`}
         title="Quick add"
         onClick={(e) => {
-          if (!instant) { setSheetOpen(true); return; }
+          if (!instant) { setSheetMode("quick-add"); setSheetOpen(true); return; }
           add({
             variantId: product.defaultVariantId!, productId: product.id, slug: product.slug,
             name: product.name, sku: product.defaultVariantSku ?? product.sku,
@@ -156,6 +157,17 @@ export function ProductCard({ product, layout = "grid" }: { product: ProductSumm
     </button>
   );
 
+  // Quick view eye below the heart — desktop hover only, same as the
+  // WP/Shopify themes (mobile keeps heart + plus only).
+  const eyeButton = (
+    <button aria-label={`Quick view ${product.name}`} title="Quick view"
+      onClick={() => { setSheetMode("quick-view"); setSheetOpen(true); }}
+      className="absolute right-0.5 top-10 hidden h-10 w-10 place-items-center rounded-full text-[#262626] transition-[opacity,transform] duration-(--motion-fast) hover:scale-110 focus-visible:outline-2 focus-visible:outline-ring focus-visible:opacity-100 focus-visible:pointer-events-auto sm:right-1 [@media(hover:hover)]:grid [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto">
+      <span aria-hidden className="absolute left-1/2 top-1/2 -ml-3 -mt-3 h-6 w-6 -rotate-[5deg] -skew-x-[11deg] rounded-[8px] border border-black/10 bg-[#fff7ea] shadow-[0_1px_3px_rgb(0_0_0/0.16)] dark:border-white/15 sm:-ml-[14px] sm:-mt-[14px] sm:h-7 sm:w-7 sm:rounded-[9px]" />
+      <Eye size={16} strokeWidth={1.6} className="relative h-3.5 w-3.5 sm:h-4 sm:w-4" />
+    </button>
+  );
+
   if (layout === "list") {
     return (<>
       <article className="flex min-w-0 gap-3 border-b border-border py-3 sm:gap-4 sm:py-4">
@@ -187,6 +199,7 @@ export function ProductCard({ product, layout = "grid" }: { product: ProductSumm
             : <Placeholder name={product.name} />}
         </Link>
         {wishButton(true)}
+        {eyeButton}
         {quickAdd(true)}
       </div>
       {/* Small mobile inset so text aligns inside the image edge. */}
