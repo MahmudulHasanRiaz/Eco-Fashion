@@ -428,7 +428,7 @@ export function Header({ storeName, brand, categories, pages = [], popular = [],
           onFocus={() => { setDesktopFocus(true); setRecent(readRecentSearches()); }}
           onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDesktopFocus(false); }}
           onKeyDown={(e) => { if (e.key === "Escape") setDesktopFocus(false); }}
-          className="relative ml-auto hidden min-w-0 max-w-sm flex-1 md:block lg:ml-4 lg:w-64 lg:flex-none xl:w-80 2xl:w-96">
+          className="relative ml-auto hidden min-w-0 max-w-sm flex-1 md:block lg:ml-4 lg:max-w-xl">
           <label htmlFor="header-search" className="sr-only">Search products</label>
           <Search size={16} aria-hidden className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input id="header-search" name="q" type="text" inputMode="search" enterKeyHint="search" autoComplete="off" value={desktopQuery}
@@ -451,7 +451,7 @@ export function Header({ storeName, brand, categories, pages = [], popular = [],
           )}
         </form>
 
-        <div className="ml-auto flex items-center md:ml-0">
+        <div className="ml-auto flex shrink-0 items-center">
           <button ref={searchButtonRef} type="button" aria-label="Search" aria-expanded={searchOpen}
             onClick={() => { setOverlayQuery(searchQuery); setRecent(readRecentSearches()); setSearchOpen(true); }}
             className={`${iconBtnCls} md:hidden`} title="Search">

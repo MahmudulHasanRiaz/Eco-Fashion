@@ -50,7 +50,7 @@
     "db:migrate:prod": "node scripts/migrate.mjs",
     "load-test": "node scripts/load-test.mjs"
   },
-  "version": "0.3.0",
+  "version": "0.3.1",
   "overrides": {
     "esbuild": "^0.28.2"
   }

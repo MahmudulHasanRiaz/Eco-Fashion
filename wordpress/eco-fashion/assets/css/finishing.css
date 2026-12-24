@@ -602,6 +602,12 @@ body .show-password-input{top:50%;transform:translateY(-50%);inset-inline-end:12
 /* Checkout payment / shipping */
 body.woocommerce-checkout #payment,body #add_payment_method #payment{
   background:transparent;border-radius:0;color:var(--ink)}
+/* Boss 2026-12-24: payment section sits on the same surface as the rest
+   of the checkout form — no separate card background/shadow in either
+   theme (parity-final dark rule outranked the transparent rule above). */
+html[data-theme] body.woocommerce-checkout #payment,
+html[data-theme] body #add_payment_method #payment{
+  background:transparent;box-shadow:none;border:0;border-radius:0}
 body.woocommerce-checkout #payment ul.payment_methods{
   list-style:none;margin:0;padding:0;display:grid;gap:8px;border:0}
 body.woocommerce-checkout #payment ul.payment_methods li{
