@@ -22,7 +22,9 @@ describe("checkout 3-step progress in the title's place", () => {
   });
   it("cart = step 1, checkout = step 2, thank-you = step 3", () => {
     expect(cart).toContain("<CheckoutSteps current={1}");
-    expect(checkout).toContain("<CheckoutSteps current={2} />");
+    expect(checkout).toContain("<CheckoutSteps current={2}");
+    expect(steps).toContain("mx-auto w-full max-w-md");
+    expect(checkout).not.toContain("Guest checkout");
     expect(order).toContain("<CheckoutSteps current={3}");
   });
   it("h1s stay for a11y/SEO; steps hidden on cancelled/returned/damaged", () => {

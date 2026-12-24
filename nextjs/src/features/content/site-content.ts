@@ -69,7 +69,6 @@ export const DEFAULT_SITE_CONTENT = {
   // Admin → Settings → Delivery, never from copy.
   deliveryEta: "",
   codLine: "Cash on delivery — pay when your parcel arrives",
-  checkoutGuestNote: "Guest checkout · no account needed",
   checkoutConfirmNote: "We call to confirm",
   checkoutConfirmNoteCod: "No advance · we call to confirm",
   pdpExchangeLine: "Easy size exchange within 7 days",
@@ -228,7 +227,6 @@ export const SITE_CONTENT_GROUPS: SiteContentGroup[] = [
       f("deliveryEta", "Delivery time line", HIDE, true, 300),
       f("codLine", "Cash-on-delivery line", "Shown only while COD is enabled. " + HIDE, true, 300),
       f("pdpExchangeLine", "Product-page exchange line", HIDE, false, 200),
-      f("checkoutGuestNote", "Checkout guest note", HIDE, false, 200),
       f("checkoutConfirmNote", "Checkout confirm note", HIDE, false, 200),
       f("checkoutConfirmNoteCod", "Checkout confirm note (COD chosen)", HIDE, false, 200),
       f("freeDeliveryProgress", "Free-delivery progress line", "Use {amount}. " + HIDE, false, 200),

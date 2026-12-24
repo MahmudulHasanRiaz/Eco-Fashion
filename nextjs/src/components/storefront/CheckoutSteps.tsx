@@ -17,7 +17,7 @@ export function CheckoutSteps({
   className?: string;
 }) {
   return (
-    <nav aria-label="Checkout progress" className={`w-full max-w-md px-4 sm:px-5 ${className}`.trim()}>
+    <nav aria-label="Checkout progress" className={`mx-auto w-full max-w-md px-4 sm:px-5 ${className}`.trim()}>
       <ol className="flex items-center">
         {STEPS.map((label, i) => {
           const step = i + 1;
@@ -32,7 +32,7 @@ export function CheckoutSteps({
               {i > 0 ? (
                 <span
                   aria-hidden
-                  className={`mx-1.5 h-px min-w-2.5 flex-1 sm:mx-2 ${
+                  className={`mx-2 h-[2px] min-w-3 flex-1 rounded-full sm:mx-3 ${
                     done || active ? "bg-success" : "bg-border"
                   }`}
                 />

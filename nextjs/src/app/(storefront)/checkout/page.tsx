@@ -64,10 +64,7 @@ export default async function CheckoutPage() {
       instructions: g.instructions ? String(g.instructions) : null,
     }));
   }
-  const { prefill, signedIn } = await loadPrefill();
-  // One short line max: guests get the no-account reassurance; signed-in
-  // shoppers get the form's own prefill note instead of a second message.
-  const subtitle = signedIn ? null : config.content.checkoutGuestNote || null;
+  const { prefill } = await loadPrefill();
   return (
     <div className={`${containerWide} py-3 sm:py-6`}>
       {/* Slim checkout chrome within page ownership: hide footer + bottom
@@ -77,12 +74,7 @@ export default async function CheckoutPage() {
       <div className="w-full">
       {/* Steps take the title's place (Boss 2026-12-14); h1 stays for a11y/SEO. */}
       <h1 className="sr-only">Checkout</h1>
-      <CheckoutSteps current={2} />
-      {subtitle ? (
-        <p className="mb-3 mt-1.5 text-[13px] text-muted-foreground">{subtitle}</p>
-      ) : (
-        <div className="mb-3" />
-      )}
+      <CheckoutSteps current={2} className="mb-3" />
       <CheckoutForm
         shipping={config.shipping}
         codEnabled={config.codEnabled}
